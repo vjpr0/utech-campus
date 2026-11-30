@@ -448,9 +448,6 @@ export const SalekitFlipbook: React.FC = () => {
                   <span className="sl-row"><em>chọn</em> <strong>TRƯỜNG ĐÚNG</strong></span>
                   <span className="sl-row"><em>vững</em> <strong>TƯƠNG LAI</strong></span>
                 </div>
-                <p className="fb3d-cover-sub">
-                  70% thời lượng thực hành tại xưởng &amp; phòng Lab 22.000m², thực tập có lương và cam kết kết nối việc làm vững chắc.
-                </p>
                 <div className="fb3d-cover-stats-bar">
                   <div><strong>15+</strong><span>Năm thành lập</span></div>
                   <div><strong>12.2K+</strong><span>Sinh viên</span></div>
