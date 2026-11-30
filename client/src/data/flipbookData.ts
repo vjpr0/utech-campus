@@ -224,7 +224,7 @@ export const ROADMAP_STAGES = [
     badge: 'Chặng 05',
     title: 'Việc làm Vững chắc & Liên thông Quốc tế',
     bullets: [
-      '97% – 100% sinh viên CTECH tốt nghiệp được kết nối việc làm đúng chuyên ngành ngay lập tức',
+      '100% sinh viên CTECH ra trường có việc làm đúng chuyên ngành ngay lập tức',
       'Mở rộng cơ hội liên thông lên Đại học hoặc làm việc tại Nhật Bản, Đức, Canada',
     ],
   },
@@ -1807,7 +1807,7 @@ export const FIVE_C_PETALS: FiveCPetal[] = [
   { key: 'C1', title: 'Cơ sở vật chất', shortDesc: 'Khuôn viên 22.000m² với 5 tòa nhà N01–N05, xưởng Ô tô & Lab hiện đại.', metric: '22.000 m²' },
   { key: 'C2', title: 'Chương trình thực tế', shortDesc: '70% thời lượng thực hành tại xưởng & dự án doanh nghiệp ngay từ năm đầu.', metric: '70% Thực hành' },
   { key: 'C3', title: 'Chất lượng giảng viên', shortDesc: 'Giảng viên giàu kinh nghiệm kết hợp chuyên gia trực tiếp từ tập đoàn lớn.', metric: '100% Thực chiến' },
-  { key: 'C4', title: 'Cam kết toàn diện', shortDesc: 'Đồng hành rèn kỹ năng mềm, tác phong 5S và giới thiệu việc làm đầu ra.', metric: '97% Có việc' },
+  { key: 'C4', title: 'Cam kết toàn diện', shortDesc: 'Đồng hành rèn kỹ năng mềm, tác phong 5S và giới thiệu việc làm đầu ra.', metric: '100% Có việc' },
   { key: 'C5', title: 'Chú trọng quốc tế', shortDesc: 'Mở rộng thực tập, học bổng và làm việc tại Nhật Bản, Hàn Quốc, Đức.', metric: '500+ Đối tác' },
 ];
 

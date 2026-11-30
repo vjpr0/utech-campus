@@ -325,7 +325,7 @@ export const TrainingTopicsPage: React.FC = () => {
       tag: 'NGHIỆP VỤ TƯ VẤN',
       title: 'Kiến thức Cốt lõi & Tư vấn 6 Bước',
       desc: 'Kết nối → Khám phá năng lực → Định hướng 1–2 ngành → Chứng minh thực tế → Giải đáp → Chốt lộ trình.',
-      highlights: ['97–100% Việc làm', 'Đồng hành 1:1'],
+      highlights: ['100% Việc làm', 'Đồng hành 1:1'],
       icon: Users,
     },
   ];
@@ -739,7 +739,7 @@ export const QualityProcessPage: React.FC = () => {
 
         <div className="qp-outcome-badge">
           <ClipboardCheck size={18} />
-          <strong>97–100%</strong>
+          <strong>100%</strong>
           <span>VIỆC LÀM ĐẦU RA</span>
         </div>
       </div>

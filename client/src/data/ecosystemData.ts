@@ -526,7 +526,7 @@ export const FLIPBOOK_DECKS: FlipbookDeck[] = [
     ],
     whyPoints: [
       { num: '01', title: 'Thuộc danh mục hỗ trợ 70% học phí', desc: 'Nằm trong 11 ngành trọng điểm được đề cập chính sách miễn giảm theo NĐ 238.' },
-      { num: '02', title: '17 chàng trai CTECH đã sang Nissan', desc: 'Bằng chứng thực tế sinh viên tốt nghiệp bay thẳng sang tập đoàn ô tô Nhật Bản.' },
+      { num: '02', title: '17 chàng trai CTECH đã sang Nissan', desc: 'Kết quả thực tế sinh viên tốt nghiệp bay thẳng sang tập đoàn ô tô Nhật Bản.' },
       { num: '03', title: 'Có đại lý 3S ngay trong Tập đoàn', desc: 'Mitsubishi Việt Hồng thuộc Hải Phong Group là bệ đỡ thực tập thực chiến.' },
     ],
     tuitionNote: 'Ngành Công nghệ Ô tô thuộc nhóm ngành có chính sách hỗ trợ 70% học phí Nhà nước (cần đối chiếu đối tượng & thông báo khóa đang tuyển).',

@@ -76,8 +76,8 @@ export const Home: React.FC = () => {
                 <span>Sinh viên & Học viên</span>
               </div>
               <div className="hero-stat-item">
-                <b><Counter end={98.6} suffix="%" decimals={1} /></b>
-                <span>Có việc làm ngay sau tốt nghiệp</span>
+                <b><Counter end={100} suffix="%" /></b>
+                <span>Sinh viên ra trường có việc làm</span>
               </div>
               <div className="hero-stat-item">
                 <b><Counter end={250} suffix="+" /></b>

@@ -4898,24 +4898,24 @@
 }
 
 .fb3d-foreword-title {
-  font-size: 1.72rem !important;
+  font-size: 1.64rem !important;
   font-weight: 900;
   letter-spacing: -0.02em;
-  margin: 0 0 10px !important;
+  margin: 0 0 12px !important;
   color: #063d2b !important;
 }
 
 .fb3d-foreword-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 10px;
+  margin-bottom: 14px;
 }
 
 .fb3d-foreword-body p {
   margin: 0;
-  font-size: 0.77rem;
-  line-height: 1.5;
+  font-size: 0.90rem !important;
+  line-height: 1.60 !important;
   color: #1f3c2f;
 }
 
@@ -4924,17 +4924,17 @@
   background: linear-gradient(145deg, #063d2b 0%, #0a7a4f 100%);
   color: #ffffff;
   border-radius: 16px;
-  padding: 18px 20px;
+  padding: 15px 18px;
   display: flex;
   flex-direction: column;
   margin-top: auto;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   box-shadow: 0 10px 22px rgba(6, 61, 43, 0.16);
 }
 
 .fb3d-foreword-why h3 {
-  margin: 0 0 10px;
-  font-size: 1.08rem;
+  margin: 0 0 8px;
+  font-size: 1.04rem;
   font-weight: 900;
   color: #f9c640;
 }
@@ -4944,12 +4944,12 @@
   padding-left: 18px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .fb3d-foreword-why li {
-  font-size: 0.8rem;
-  line-height: 1.58;
+  font-size: 0.79rem !important;
+  line-height: 1.48 !important;
   color: #eaf6ef;
 }
 
@@ -4958,13 +4958,14 @@
   display: grid;
   grid-template-columns: 1fr 224px;
   gap: 18px;
-  align-items: center;
+  align-items: start;
+  padding-top: 2px;
   margin-bottom: 12px;
 }
 
 .fb3d-principal-text h3 {
-  margin: 6px 0 10px;
-  font-size: 1.72rem;
+  margin: 4px 0 8px;
+  font-size: 1.64rem !important;
   font-weight: 900;
   font-style: italic;
   color: #063d2b;
@@ -4975,18 +4976,18 @@
   height: 3.5px;
   background: #08734d;
   border-radius: 99px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .fb3d-principal-text p {
-  margin: 0 0 14px;
-  font-size: 1.02rem;
-  line-height: 1.65 !important;
+  margin: 0 0 12px;
+  font-size: 0.92rem !important;
+  line-height: 1.62 !important;
   color: #1f3c2f;
 }
 
 .fb3d-principal-text .p-welcome {
-  font-size: 1.06rem;
+  font-size: 0.95rem !important;
   font-weight: 800;
   color: #063d2b;
   margin-bottom: 0;
@@ -4994,7 +4995,7 @@
 
 .fb3d-principal-photo-wrap {
   position: relative;
-  height: 410px;
+  height: 416px;
   border-radius: 22px;
   overflow: hidden;
   border: 2px solid #d5e7dc;

@@ -474,8 +474,8 @@ export const SalekitFlipbook: React.FC = () => {
               </p>
               <div className="fb3d-highlight-cards">
                 <div className="fb3d-mini-stat">
-                  <strong>98% – 100%</strong>
-                  <span>Sinh viên có việc làm &amp; kết nối Doanh nghiệp</span>
+                  <strong>100%</strong>
+                  <span>Sinh viên ra trường có việc làm</span>
                 </div>
                 <div className="fb3d-mini-stat">
                   <strong>500+</strong>
@@ -796,7 +796,6 @@ export const SalekitFlipbook: React.FC = () => {
                   <div key={grp.title} className={`p-logo-group ${grp.spanClass}`}>
                     <div className="p-logo-group-head">
                       <strong>{grp.title}</strong>
-                      <span>{grp.items.length} đối tác tiêu biểu</span>
                     </div>
                     <div className="p-logo-group-grid">
                       {grp.items.map((it) => (
@@ -830,7 +829,6 @@ export const SalekitFlipbook: React.FC = () => {
                   <div key={grp.title} className={`p-logo-group span-full ${grp.colsClass}`}>
                     <div className="p-logo-group-head">
                       <strong>{grp.title}</strong>
-                      <span>{grp.items.length} học viện / tổ chức</span>
                     </div>
                     <div className="p-logo-group-grid">
                       {grp.items.map((it) => (
@@ -858,18 +856,18 @@ export const SalekitFlipbook: React.FC = () => {
               </div>
             </div>
 
-            {/* PAGE 14: EMPLOYMENT ACHIEVEMENTS & PHOTO EVIDENCE STACK */}
+            {/* PAGE 14: EMPLOYMENT ACHIEVEMENTS & PHOTO STACK */}
             <div className="fb-leaf-node fb3d-page">
-              <span className="fb3d-eyebrow">BẰNG CHỨNG THỰC TẾ</span>
+              <span className="fb3d-eyebrow">THÀNH TÍCH ĐẦU RA</span>
               <h2>Việc làm &amp; Học bổng Quốc tế</h2>
               <div className="fb3d-achievement-kpis">
                 <div className="kpi-box accent">
-                  <strong>98%+</strong>
-                  <span>Sinh viên có việc làm</span>
+                  <strong>100%</strong>
+                  <span>Sinh viên ra trường có việc làm</span>
                 </div>
                 <div className="kpi-box">
-                  <strong>100%</strong>
-                  <span>Sinh viên ra trường</span>
+                  <strong>500+</strong>
+                  <span>Đối tác doanh nghiệp</span>
                 </div>
                 <div className="kpi-box">
                   <strong>12.2K+</strong>
@@ -919,7 +917,7 @@ export const SalekitFlipbook: React.FC = () => {
               while (whyItems.length < 3) {
                 whyItems.push(
                   whyItems.length === 2
-                    ? 'Cam kết kết nối việc làm 97–100%: Được giới thiệu thực tập và tuyển dụng trực tiếp tại mạng lưới 500+ doanh nghiệp đối tác.'
+                    ? 'Cam kết việc làm 100%: 100% sinh viên ra trường có việc làm, được giới thiệu thực tập và tuyển dụng trực tiếp tại mạng lưới 500+ doanh nghiệp đối tác.'
                     : 'Đào tạo thực chiến gắn doanh nghiệp: Giáo trình cập nhật theo đặt hàng nhân lực và giảng viên chuyên gia.'
                 );
               }
@@ -1333,7 +1331,7 @@ export const SalekitFlipbook: React.FC = () => {
                 </li>
                 <li>
                   <span className="cm-num">2.</span>
-                  <p>Nhà trường cam kết <strong>100% sinh viên tốt nghiệp</strong> được kết nối việc làm và <strong>trên 98% sinh viên</strong> có việc làm sau 1 đến 3 tháng kể từ khi ra trường.</p>
+                  <p>Nhà trường cam kết <strong>100% sinh viên ra trường có việc làm</strong>, được kết nối phỏng vấn và tuyển dụng trực tiếp tại mạng lưới doanh nghiệp đối tác ngay sau khi tốt nghiệp.</p>
                 </li>
                 <li>
                   <span className="cm-num">3.</span>
