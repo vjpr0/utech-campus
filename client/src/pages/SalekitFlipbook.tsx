@@ -969,35 +969,13 @@ export const SalekitFlipbook: React.FC = () => {
 
               return (
                 <div key={major.id} className="fb-leaf-node fb3d-page vid-page-single">
-                  <div className="vid-header-row">
-                    <div className="vid-header-left">
-                      <div className="vid-kicker">{stripFacultyPrefix(major.faculty)} · CTECH</div>
-                      <h2 className="vid-title-sm">{major.name}</h2>
-                    </div>
-                    <div className="vid-header-actions" {...stopFlipProps}>
-                      <button
-                        type="button"
-                        className="vid-back-faculty-btn"
-                        onClick={() => flipTo(14)}
-                        title="Quay về Sơ đồ 7 Khoa Đào tạo (Trang 15)"
-                      >
-                        <ArrowLeft size={10} /> Sơ đồ 7 Khoa
-                      </button>
-                      <a
-                        href={major.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="vid-detail-top-btn"
-                        title={`Xem chi tiết ngành ${major.name} trên ctech.edu.vn`}
-                      >
-                        Chi tiết <ExternalLink size={10} />
-                      </a>
-                    </div>
-                  </div>
-
-                  {/* Intro Box with Blur Background */}
+                  {/* Expanded Green Header Box containing Major Title, Code & Crisp Photo */}
                   <div className="vid-intro-split">
                     <div className="vid-intro-left">
+                      <div className="vid-intro-head">
+                        <div className="vid-kicker">{stripFacultyPrefix(major.faculty)} · CTECH</div>
+                        <h2 className="vid-title-sm">{major.name}</h2>
+                      </div>
                       <p>{major.overview}</p>
                       <div className="vid-intro-meta">
                         <span className="vid-code-pill">
@@ -1006,8 +984,29 @@ export const SalekitFlipbook: React.FC = () => {
                         <span className="vid-level-pill">{major.level}</span>
                       </div>
                     </div>
-                    <div className="vid-intro-photo">
-                      <SafeImage src={major.imageLeft} alt={major.name} />
+                    <div className="vid-intro-right">
+                      <div className="vid-header-actions" {...stopFlipProps}>
+                        <button
+                          type="button"
+                          className="vid-back-faculty-btn"
+                          onClick={() => flipTo(14)}
+                          title="Quay về Sơ đồ 7 Khoa Đào tạo (Trang 15)"
+                        >
+                          <ArrowLeft size={10} /> Sơ đồ 7 Khoa
+                        </button>
+                        <a
+                          href={major.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="vid-detail-top-btn"
+                          title={`Xem chi tiết ngành ${major.name} trên ctech.edu.vn`}
+                        >
+                          Chi tiết <ExternalLink size={10} />
+                        </a>
+                      </div>
+                      <div className="vid-intro-photo">
+                        <SafeImage src={major.imageLeft} alt={major.name} />
+                      </div>
                     </div>
                   </div>
 
