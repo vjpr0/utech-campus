@@ -435,7 +435,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "732",
     "practicePct": 70,
     "careerNote": "Lập trình viên Web/Mobile, Kỹ thuật viên phát triển phần mềm ứng dụng, Chuyên viên kiểm thử phần mềm (Tester), Quản trị hệ thống mạng và cơ sở dữ liệu doanh nghiệp.",
-    "imageLeft": "/brochure/ctech_official/p03_01.jpg",
+    "imageLeft": "/brochure/ctech_majors/01_cntt_pm.jpg",
     "imageRight": "/brochure/ctech_official/p03_02.jpg"
   },
   {
@@ -476,7 +476,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "718",
     "practicePct": 71,
     "careerNote": "Lập trình viên Backend/Frontend, Chuyên viên phát triển ứng dụng di động, Nhân viên kiểm thử phần mềm, Quản trị hệ thống website và mạng nội bộ.",
-    "imageLeft": "/brochure/ctech_official/p03_02.jpg",
+    "imageLeft": "/brochure/ctech_majors/02_lap_trinh.jpg",
     "imageRight": "/brochure/ctech_official/p07_01.jpg"
   },
   {
@@ -517,7 +517,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "892",
     "practicePct": 68,
     "careerNote": "Chuyên viên thiết kế nhận diện thương hiệu, Họa sĩ minh họa số, Chuyên viên thiết kế quảng cáo & in ấn, Thiết kế bao bì sản phẩm, Biên tập viên kỹ xảo video và đồ họa chuyển động.",
-    "imageLeft": "/brochure/ctech_official/p03_01.jpg",
+    "imageLeft": "/brochure/ctech_majors/03_thiet_ke_dh.jpg",
     "imageRight": "/brochure/ctech_official/p10_01.jpg"
   },
   {
@@ -558,7 +558,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "821",
     "practicePct": 65,
     "careerNote": "Kỹ thuật viên bảo dưỡng & sửa chữa ô tô (xe xăng, xe điện), Cố vấn dịch vụ khách hàng, Kỹ thuật viên chẩn đoán điện ô tô, Giám định viên xe, Quản lý xưởng dịch vụ.",
-    "imageLeft": "/brochure/ctech_official/p15_01.jpg",
+    "imageLeft": "/brochure/ctech_majors/04_cong_nghe_oto.jpg",
     "imageRight": "/brochure/ctech_official/p10_02.jpg"
   },
   {
@@ -599,7 +599,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "902",
     "practicePct": 65,
     "careerNote": "Kỹ thuật viên vận hành dây chuyền sản xuất chip bán dẫn, Kỹ thuật viên kiểm thử vi mạch, Kỹ thuật viên lập trình thiết kế bo mạch FPGA/RTL, Kỹ thuật viên quản lý phòng sạch và đóng gói linh kiện.",
-    "imageLeft": "/brochure/ctech_official/p10_05.jpg",
+    "imageLeft": "/brochure/ctech_majors/05_vi_mach.jpg",
     "imageRight": "/brochure/ctech_official/p10_03.jpg"
   },
   {
@@ -640,7 +640,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "646",
     "practicePct": 68,
     "careerNote": "Kỹ thuật viên lắp ráp – vận hành hệ thống cơ điện tử, Kỹ thuật viên lập trình robot công nghiệp, Kỹ thuật viên gia công CNC, Kỹ thuật viên bảo trì dây chuyền sản xuất tự động.",
-    "imageLeft": "/brochure/ctech_official/p35_02.jpg",
+    "imageLeft": "/brochure/ctech_majors/06_co_dien_tu.jpg",
     "imageRight": "/brochure/ctech_official/p10_04.jpg"
   },
   {
@@ -681,7 +681,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "625",
     "practicePct": 69,
     "careerNote": "Kỹ thuật viên lập trình điều khiển tự động hóa, Kỹ thuật viên thiết kế và lắp ráp tủ điện công nghiệp, Nhân viên bảo trì tự động hóa tại các nhà máy FDI, Chuyên viên kinh doanh thiết bị kỹ thuật.",
-    "imageLeft": "/brochure/ctech_official/p10_05.jpg",
+    "imageLeft": "/brochure/ctech_majors/07_tu_dong_hoa.jpg",
     "imageRight": "/brochure/ctech_official/p10_06.jpg"
   },
   {
@@ -722,7 +722,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "762",
     "practicePct": 65,
     "careerNote": "Kỹ thuật viên bảo trì hệ thống điện nhà máy, Kỹ thuật viên sửa chữa bo mạch điện tử công nghiệp, Nhân viên vận hành trạm phân phối điện, Tự nhận thầu thi công hoặc mở cơ sở dịch vụ kỹ thuật.",
-    "imageLeft": "/brochure/ctech_official/p11_01.jpg",
+    "imageLeft": "/brochure/ctech_majors/08_dien_dien_tu.jpg",
     "imageRight": "/brochure/ctech_official/p11_02.jpg"
   },
   {
@@ -763,7 +763,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "861",
     "practicePct": 71,
     "careerNote": "Kỹ thuật viên lập trình và vận hành máy CNC, Thợ tiện – phay cơ khí bậc cao, Cán bộ lập quy trình công nghệ CAD/CAM, Tổ trưởng sản xuất tại các nhà máy cơ khí chế tạo.",
-    "imageLeft": "/brochure/ctech_official/p13_01.jpg",
+    "imageLeft": "/brochure/ctech_majors/09_cnc.jpg",
     "imageRight": "/brochure/ctech_official/p13_02.jpg"
   },
   {
@@ -804,7 +804,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "777",
     "practicePct": 74,
     "careerNote": "Cán bộ kỹ thuật chế tạo kết cấu thép, Thợ hàn công nghệ cao, Cán bộ khai triển phôi kim loại tấm, Tổ trưởng sản xuất tại các nhà máy cơ khí chế tạo và nhà máy xi măng, nhiệt điện.",
-    "imageLeft": "/brochure/ctech_official/p13_03.jpg",
+    "imageLeft": "/brochure/ctech_majors/10_che_tao_ck.jpg",
     "imageRight": "/brochure/ctech_official/p13_04.jpg"
   },
   {
@@ -845,7 +845,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "712",
     "practicePct": 65,
     "careerNote": "Chuyên viên phòng kinh doanh, Quản lý cửa hàng/chuỗi bán lẻ, Thư ký ban giám đốc, Chuyên viên phòng nhân sự, Khởi sự kinh doanh tự thân.",
-    "imageLeft": "/brochure/ctech_official/p13_05.jpg",
+    "imageLeft": "/brochure/ctech_majors/11_qtkd.jpg",
     "imageRight": "/brochure/ctech_official/p13_06.jpg"
   },
   {
@@ -886,7 +886,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "614",
     "practicePct": 69,
     "careerNote": "Chuyên viên Digital Marketing, Chuyên viên sáng tạo nội dung (Content Creator), Chuyên viên quản lý nhãn hàng, Nhân viên nghiên cứu thị trường, Chuyên viên chăm sóc khách hàng.",
-    "imageLeft": "/brochure/ctech_official/p13_05.jpg",
+    "imageLeft": "/brochure/ctech_majors/12_marketing.jpg",
     "imageRight": "/brochure/ctech_official/p13_07.jpg"
   },
   {
@@ -927,7 +927,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "616",
     "practicePct": 66,
     "careerNote": "Nhân viên chứng từ xuất nhập khẩu (Docs), Nhân viên hiện trường hải quan (Ops), Nhân viên điều độ vận tải & kho bãi, Chuyên viên thu mua (Procurement), Nhân viên kinh doanh cước vận tải (Logistics Sales).",
-    "imageLeft": "/brochure/ctech_official/p13_06.jpg",
+    "imageLeft": "/brochure/ctech_majors/13_logistics.jpg",
     "imageRight": "/brochure/ctech_official/p13_08.jpg"
   },
   {
@@ -968,7 +968,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "741",
     "practicePct": 67,
     "careerNote": "Chuyên viên Quan hệ công chúng (PR), Chuyên viên tổ chức sự kiện, Người dẫn chương trình (MC), Chuyên viên truyền thông nội bộ, Phóng viên/Biên tập viên truyền thông số.",
-    "imageLeft": "/brochure/ctech_official/p13_09.jpg",
+    "imageLeft": "/brochure/ctech_majors/14_pr.jpg",
     "imageRight": "/brochure/ctech_official/p13_10.jpg"
   },
   {
@@ -1009,7 +1009,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "697",
     "practicePct": 67,
     "careerNote": "Biên tập viên dựng phim (Video Editor), Chuyên viên kỹ xảo hình ảnh, Chuyên viên sáng tạo nội dung số (Content Creator), Quản trị mạng xã hội, Đạo diễn hình ảnh/Quay phim.",
-    "imageLeft": "/brochure/ctech_official/p14_01.jpg",
+    "imageLeft": "/brochure/ctech_majors/15_truyen_thong.jpg",
     "imageRight": "/brochure/ctech_official/p14_02.jpg"
   },
   {
@@ -1050,7 +1050,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "722",
     "practicePct": 61,
     "careerNote": "Hướng dẫn viên du lịch nội địa & quốc tế, Chuyên viên điều hành tour (Tour Operator), Chuyên viên kinh doanh lữ hành, Trưởng đoàn du lịch nước ngoài (Tour Leader), Quản lý điểm tham quan.",
-    "imageLeft": "/brochure/ctech_official/p14_03.jpg",
+    "imageLeft": "/brochure/ctech_majors/16_du_lich.jpg",
     "imageRight": "/brochure/ctech_official/p14_04.jpg"
   },
   {
@@ -1091,7 +1091,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "745",
     "practicePct": 60,
     "careerNote": "Đầu bếp chính (Bếp Á, Bếp Âu, Bếp Việt, Bếp Bánh), Bếp trưởng điều hành, Quản trị bộ phận ẩm thực (F&B), Chuyên viên tư vấn thực đơn tiệc, Tự mở cơ sở kinh doanh ăn uống.",
-    "imageLeft": "/brochure/ctech_official/p14_05.jpg",
+    "imageLeft": "/brochure/ctech_majors/17_che_bien_mon.jpg",
     "imageRight": "/brochure/ctech_official/p14_06.jpg"
   },
   {
@@ -1134,7 +1134,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "929",
     "practicePct": 60,
     "careerNote": "Điều dưỡng viên tại các bệnh viện công lập và tư nhân, phòng khám đa khoa, trung tâm y tế dự phòng, viện dưỡng lão, phòng y tế học đường và doanh nghiệp.",
-    "imageLeft": "https://ctech.edu.vn/storage/article_images/%C4%90i%E1%BB%81u-d%C6%B0%E1%BB%A1ng/169672-Nganh-Dieu-duong-tai-CTECH-Lua-chon-on-dinh-co-hoi-viec-lam-rong-mo/img_1.webp",
+    "imageLeft": "/brochure/ctech_majors/18_dieu_duong.jpg",
     "imageRight": "/brochure/ctech_official/p15_01.jpg"
   },
   {
@@ -1175,7 +1175,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "835",
     "practicePct": 67,
     "careerNote": "Y sĩ thăm khám và điều trị tại Trạm y tế xã/phường, Trung tâm y tế huyện, Phòng khám đa khoa tư nhân, Cán bộ y tế cơ quan/trường học/doanh nghiệp.",
-    "imageLeft": "/brochure/ctech_official/p15_02.jpg",
+    "imageLeft": "/brochure/ctech_majors/19_y_si.jpg",
     "imageRight": "/brochure/ctech_official/p16_01.jpg"
   },
   {
@@ -1216,7 +1216,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "586",
     "practicePct": 73,
     "careerNote": "Kỹ thuật viên chăm sóc da & điều trị da thẩm mỹ, Chuyên viên trang điểm (Makeup Artist), Kỹ thuật viên phun xăm thẩm mỹ, Quản lý viện thẩm mỹ/Spa, Tự mở cơ sở làm đẹp.",
-    "imageLeft": "/brochure/ctech_official/p16_02.jpg",
+    "imageLeft": "/brochure/ctech_majors/20_sac_dep.jpg",
     "imageRight": "/brochure/ctech_official/p16_03.jpg"
   },
   {
@@ -1257,7 +1257,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "872",
     "practicePct": 62,
     "careerNote": "Kỹ thuật viên phòng xét nghiệm y khoa, Kiểm nghiệm viên chất lượng (QC/QA) tại các nhà máy dược/mỹ phẩm/thực phẩm, Chuyên viên quản lý thiết bị và hóa chất xét nghiệm.",
-    "imageLeft": "/brochure/ctech_official/p17_01.jpg",
+    "imageLeft": "/brochure/ctech_majors/21_hoa_hoc.jpg",
     "imageRight": "/brochure/ctech_official/p17_02.jpg"
   },
   {
@@ -1298,7 +1298,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "733",
     "practicePct": 64,
     "careerNote": "Nhân viên hành chính – đối ngoại tại các công ty nước ngoài, Chuyên viên học vụ tại các tổ chức giáo dục quốc tế, Nhân viên biên dịch tài liệu, Lễ tân khách sạn quốc tế.",
-    "imageLeft": "/brochure/ctech_official/p19_01.jpg",
+    "imageLeft": "/brochure/ctech_majors/22_tieng_anh.jpg",
     "imageRight": "/brochure/ctech_official/p19_02.jpg"
   },
   {
@@ -1339,7 +1339,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "",
     "practicePct": 70,
     "careerNote": "Trợ lý giám đốc, Nhân viên nhân sự/thu mua/kinh doanh tại các công ty Trung Quốc và Đài Loan, Biên phiên dịch viên, Chuyên viên chứng từ xuất nhập khẩu.",
-    "imageLeft": "/brochure/ctech_official/p20_01.jpg",
+    "imageLeft": "/brochure/ctech_majors/23_tieng_trung.jpg",
     "imageRight": "/brochure/ctech_official/p20_02.jpg"
   },
   {
@@ -1380,7 +1380,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "755",
     "practicePct": 70,
     "careerNote": "Trợ lý tiếng Hàn, Chuyên viên hành chính – nhân sự – thu mua tại các tập đoàn Hàn Quốc (Samsung, LG, Hyundai...), Phiên dịch viên, Giáo viên tiếng Hàn.",
-    "imageLeft": "/brochure/ctech_official/p21_01.jpg",
+    "imageLeft": "/brochure/ctech_majors/24_tieng_han.jpg",
     "imageRight": "/brochure/ctech_official/p21_01.jpg"
   },
   {
@@ -1421,7 +1421,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "800",
     "practicePct": 70,
     "careerNote": "Phiên dịch viên kinh tế – thương mại, Trợ lý tiếng Đức cho ban giám đốc, Nhân viên điều phối dự án liên kết Đức – Việt, Chuyên viên tư vấn du học.",
-    "imageLeft": "/brochure/ctech_official/p23_01.jpg",
+    "imageLeft": "/brochure/ctech_majors/25_phien_dich_duc.jpg",
     "imageRight": "/brochure/ctech_official/p23_02.jpg"
   },
   {
@@ -1462,7 +1462,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "742",
     "practicePct": 67,
     "careerNote": "Trợ lý tiếng Nhật, Nhân viên hành chính – nhân sự tại các công ty Nhật Bản, Biên phiên dịch viên, Giao dịch viên khách hàng, Giáo viên tiếng Nhật.",
-    "imageLeft": "/brochure/ctech_official/p35_03.jpg",
+    "imageLeft": "/brochure/ctech_majors/26_tieng_nhat.jpg",
     "imageRight": "/brochure/ctech_official/p23_03.jpg"
   },
   {
@@ -1503,7 +1503,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "669",
     "practicePct": 64,
     "careerNote": "Cán bộ kỹ thuật phòng nuôi cấy mô, Quản lý kỹ thuật trang trại thông minh, Cán bộ chuyển giao kỹ thuật nông nghiệp, Chuyên viên quản lý chất lượng nông sản.",
-    "imageLeft": "/brochure/ctech_official/p25_01.jpg",
+    "imageLeft": "/brochure/ctech_majors/27_nong_nghiep.jpg",
     "imageRight": "/brochure/ctech_official/p25_02.jpg"
   },
   {
@@ -1544,7 +1544,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "654",
     "practicePct": 66,
     "careerNote": "Kỹ thuật viên triển khai bản vẽ thiết kế kiến trúc, Chuyên viên diễn họa 3D nội ngoại thất, Giám sát thi công hoàn thiện nội thất, Cán bộ quản lý hồ sơ thiết kế.",
-    "imageLeft": "/brochure/ctech_official/p27_01.jpg",
+    "imageLeft": "/brochure/ctech_majors/28_kien_truc.jpg",
     "imageRight": "/brochure/ctech_official/p28_01.jpg"
   },
   {
@@ -1585,7 +1585,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "703",
     "practicePct": 65,
     "careerNote": "Cán bộ kỹ thuật thi công hiện trường, Giám sát kỹ thuật công trình, Cán bộ lập dự toán và bóc tách khối lượng, Đội trưởng thi công, Cán bộ an toàn lao động.",
-    "imageLeft": "/brochure/ctech_official/p32_01.jpg",
+    "imageLeft": "/brochure/ctech_majors/29_xay_dung.jpg",
     "imageRight": "/brochure/ctech_official/p33_01.jpg"
   },
   {
@@ -1626,7 +1626,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "566",
     "practicePct": 66,
     "careerNote": "Kỹ sư thực hành quản lý dự án, Chuyên viên bóc tách khối lượng và lập hồ sơ thanh quyết toán (QS), Cán bộ trắc đạc công trình, Cán bộ kỹ thuật hiện trường.",
-    "imageLeft": "/brochure/ctech_official/p33_02.jpg",
+    "imageLeft": "/brochure/ctech_majors/30_cong_trinh_xd.jpg",
     "imageRight": "/brochure/ctech_official/p33_03.jpg"
   },
   {
@@ -1667,7 +1667,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "358",
     "practicePct": 74,
     "careerNote": "Nhân viên văn phòng biết tiếng Đức, Nhân viên hỗ trợ dịch thuật, Tiếp tục chuyển tiếp du học nghề tại Đức.",
-    "imageLeft": "/brochure/ctech_official/p33_04.jpg",
+    "imageLeft": "/brochure/ctech_majors/31_tieng_duc_tc.jpg",
     "imageRight": "/brochure/ctech_official/p33_05.jpg"
   },
   {
@@ -1710,7 +1710,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "109",
     "practicePct": 67,
     "careerNote": "Thợ lắp đặt & sửa chữa điện dân dụng, Kỹ thuật viên bảo trì hệ thống điện tại tòa nhà/khách sạn, Tự mở cửa hàng sửa chữa đồ điện.",
-    "imageLeft": "/brochure/ctech_official/p33_06.jpg",
+    "imageLeft": "/brochure/ctech_majors/32_dien_dan_dung.jpg",
     "imageRight": "/brochure/ctech_official/p33_07.jpg"
   },
   {
@@ -1751,7 +1751,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "",
     "practicePct": 70,
     "careerNote": "Nhân viên chăm sóc tại các viện dưỡng lão, trung tâm bảo trợ xã hội, khoa lão khoa bệnh viện hoặc chăm sóc người cao tuổi tại gia đình.",
-    "imageLeft": "/brochure/ctech_official/p33_08.jpg",
+    "imageLeft": "/brochure/ctech_majors/33_cham_soc_nct.jpg",
     "imageRight": "/brochure/ctech_official/p33_09.jpg"
   },
   {
@@ -1790,7 +1790,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "theoryHours": "498",
     "practicePct": 58,
     "careerNote": "Kỹ thuật viên bảo trì máy móc công nghiệp, Thợ lắp ráp tủ điện điều khiển, Nhân viên vận hành dây chuyền sản xuất tự động.",
-    "imageLeft": "/brochure/ctech_official/p34_01.jpg",
+    "imageLeft": "/brochure/ctech_majors/34_dieu_khien_tc.jpg",
     "imageRight": "/brochure/ctech_official/p34_02.jpg"
   }
 ];
