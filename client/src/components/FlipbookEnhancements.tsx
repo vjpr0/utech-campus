@@ -148,7 +148,7 @@ export function buildFacultyPuzzleGroups(ctechMajors: BookMajorSpread[]): Facult
 
   return defs.map((def) => {
     const matched = ctechMajors
-      .map((m, idx) => ({ m, pageIdx: 15 + idx }))
+      .map((m, idx) => ({ m, pageIdx: 16 + idx }))
       .filter(({ m }) => m.faculty.startsWith(def.key));
     return {
       ...def,

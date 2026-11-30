@@ -48,7 +48,7 @@ import {
 } from '../data/flipbookData';
 
 const CTECH_MAJORS = BOOK_MAJORS.filter((m) => m.school === 'CTECH');
-const TOTAL_PAGES = 15 + CTECH_MAJORS.length + 14; // 15 intro + 34 CTECH majors + 14 closing = 63 pages
+const TOTAL_PAGES = 16 + CTECH_MAJORS.length + 14; // 16 intro (incl. greeting) + 34 CTECH majors + 14 closing = 64 pages
 
 const TOC_ITEMS = [
   { pageNum: '01', pageIdx: 0, label: 'Bìa & Tổng quan CTECH' },
@@ -58,8 +58,8 @@ const TOC_ITEMS = [
   { pageNum: '09', pageIdx: 8, label: 'Lộ trình Đào tạo Toàn diện (Roadmap)' },
   { pageNum: '10', pageIdx: 9, label: 'Cơ sở vật chất 22.000m² & Trải nghiệm VR Tour 360°' },
   { pageNum: '12', pageIdx: 11, label: 'Mạng lưới 500+ Đối tác Trong nước & Quốc tế (2 Trang)' },
-  { pageNum: '15', pageIdx: 14, label: 'Sơ đồ Tư duy 7 Khoa – 34 Chuyên ngành CTECH' },
-  { pageNum: '16', pageIdx: 15, label: 'Chi tiết 34 Chuyên ngành (Mỗi ngành 1 mặt riêng)' },
+  { pageNum: '15', pageIdx: 14, label: 'Sơ đồ Tư duy 7 Khoa · Chào mừng 34 Chuyên ngành' },
+  { pageNum: '17', pageIdx: 16, label: 'Chi tiết 34 Chuyên ngành (Mỗi ngành 1 mặt riêng)' },
   { pageNum: String(TOTAL_PAGES - 13), pageIdx: TOTAL_PAGES - 14, label: 'Sự kiện, Lễ hội Quốc tế & Triết lý Giáo dục' },
   { pageNum: String(TOTAL_PAGES - 11), pageIdx: TOTAL_PAGES - 12, label: 'Môi trường Năng động · Học bổng · Kỹ năng nghề (8 Trang)' },
 ];
@@ -402,7 +402,7 @@ export const SalekitFlipbook: React.FC = () => {
             <div className="fb3d-major-chips">
               {CTECH_MAJORS.map((m, idx) => {
                 if (tocFacultyFilter.startsWith('Khoa ') && !m.faculty.startsWith(tocFacultyFilter)) return null;
-                const pIdx = 15 + idx;
+                const pIdx = 16 + idx;
                 return (
                   <button
                     key={m.id}
@@ -893,9 +893,71 @@ export const SalekitFlipbook: React.FC = () => {
               </div>
             </div>
 
-            {/* PAGES 16..49: 34 CTECH MAJORS x 1 PAGE EACH */}
+            {/* PAGE 16: BROCHURE GREETINGS OPENER BEFORE 34 MAJORS */}
+            <div className="fb-leaf-node fb3d-page fb3d-greeting-page">
+              <div className="gr-hero-card">
+                <div className="gr-hero-bg">
+                  <SafeImage src="/brochure/ctech_official/p11_02.jpg" alt="Toàn cảnh 5 tòa nhà CTECH từ trên cao" />
+                </div>
+                <div className="gr-hero-overlay">
+                  <img src="/brochure/ctech_logo_white.png" alt="CTECH Logo" className="gr-hero-logo" />
+                  <span className="gr-hero-kicker">CHÀO MỪNG ĐẾN VỚI HỆ THỐNG ĐÀO TẠO CTECH</span>
+                  <h2>7 Khoa Chuyên môn<br /><span>34 Chuyên ngành Thực chiến</span></h2>
+                </div>
+              </div>
+
+              <div className="gr-quote-strip">
+                <span className="gr-q-mark">“</span>
+                <div>
+                  <p>
+                    Trường CTECH đào tạo đa ngành nghề, đa lĩnh vực với <strong>34 chuyên ngành</strong> thuộc <strong>07 khoa chuyên môn</strong> cùng phương châm <strong>Thực học – Thực hành – Thực nghiệp</strong> (70% thực hành tại xưởng &amp; phòng Lab 22.000m²), giúp bạn chọn đúng ngành phù hợp năng lực và <strong>100% sinh viên ra trường có việc làm</strong>.
+                  </p>
+                </div>
+              </div>
+
+              <div className="gr-photo-trio">
+                <div className="gr-photo-card">
+                  <SafeImage src="/brochure/ctech_official/p16_01.jpg" alt="Thực tập doanh nghiệp VinFast" />
+                  <div className="gr-photo-cap">
+                    <strong>Thực tập 500+ Đối tác FDI</strong>
+                    <span>Nissan, VinFast, Toyota, Pegatron</span>
+                  </div>
+                </div>
+                <div className="gr-photo-card">
+                  <SafeImage src="/brochure/ctech_official/p16_03.jpg" alt="Thực hành phòng Lab & Bệnh viện" />
+                  <div className="gr-photo-cap">
+                    <strong>70% Thực hành Lab &amp; Xưởng</strong>
+                    <span>Thiết bị chuẩn Nhật · Đức · Hàn</span>
+                  </div>
+                </div>
+                <div className="gr-photo-card">
+                  <SafeImage src="/brochure/ctech_official/p20_01.jpg" alt="Giao lưu văn hóa & việc làm quốc tế" />
+                  <div className="gr-photo-cap">
+                    <strong>Hội nhập &amp; Việc làm Toàn cầu</strong>
+                    <span>Phái cử Nhật Bản, Đức, Hàn Quốc</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="gr-cta-bar" {...stopFlipProps}>
+                <div className="gr-cta-info">
+                  <strong>Sẵn sàng khám phá chi tiết từng chuyên ngành?</strong>
+                  <span>Bấm để mở ngay trang ngành đầu tiên hoặc lật trang tiếp theo</span>
+                </div>
+                <button type="button" className="gr-start-btn" onClick={() => flipTo(16)}>
+                  Khám phá 34 Ngành →
+                </button>
+              </div>
+
+              <div className="fb3d-page-foot">
+                <span>CHÀO MỪNG KHỐI CHUYÊN NGÀNH</span>
+                <span>TRANG 16 / {TOTAL_PAGES}</span>
+              </div>
+            </div>
+
+            {/* PAGES 17..50: 34 CTECH MAJORS x 1 PAGE EACH */}
             {CTECH_MAJORS.map((major, idx) => {
-              const pNum = String(16 + idx).padStart(2, '0');
+              const pNum = String(17 + idx).padStart(2, '0');
               const practicePct = major.practicePct ?? 70;
               const theoryPct = 100 - practicePct;
 
@@ -1029,8 +1091,8 @@ export const SalekitFlipbook: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Section 2: Knowledge & Skills (Full Uncapped) */}
-                  <div className="vid-section compact">
+                  {/* Section 2: Knowledge & Skills (Compact so Major Hero Box Expands) */}
+                  <div className="vid-section compact vid-knowledge-sec">
                     <div className="vid-section-head">
                       <span className="vid-num">2</span>
                       <h3>Kiến thức và kỹ năng được trang bị</h3>
