@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#e3f2e8"/>
+      <stop offset="100%" stopColor="#c5e6d2"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stopColor="#1a4d3a"/>
+      <stop offset="100%" stopColor="#0a2a1f"/>
+    </linearGradient>
+  </defs>
+  <!-- Background Circle -->
+  <rect width="240" height="240" rx="40" fill="url(#bgGrad)"/>
+  <circle cx="120" cy="120" r="110" fill="none" stroke="#08734d" stroke-width="2" stroke-opacity="0.2"/>
+  
+  <!-- Human Silhouette: Head -->
+  <circle cx="120" cy="85" r="38" fill="url(#bodyGrad)"/>
+  
+  <!-- Human Silhouette: Hair Accent -->
+  <path d="M85 80 C85 52 100 45 125 45 C150 45 158 58 158 75 C150 68 135 65 120 68 C105 71 95 78 85 80 Z" fill="#082b20"/>
+  
+  <!-- Human Silhouette: Neck & Shoulders -->
+  <path d="M106 120 L134 120 L134 135 L106 135 Z" fill="url(#bodyGrad)"/>
+  <path d="M52 215 C52 165 78 140 120 140 C162 140 188 165 188 215 Z" fill="url(#bodyGrad)"/>
+  
+  <!-- Shirt Collar Line -->
+  <path d="M120 148 L104 172 M120 148 L136 172" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+</svg>
