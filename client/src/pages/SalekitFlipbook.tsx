@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { Link } from 'react-router-dom';
 import { PageFlip } from 'page-flip/dist/js/page-flip.module.js';
 import {
@@ -81,6 +81,14 @@ const stopFlipProps = {
   onTouchStart: (e: React.SyntheticEvent) => e.stopPropagation(),
 };
 
+/** Ngăn React tạo lại DOM trang sau mỗi lần lật (trang lơ lửng / kẹt lật sách) */
+const FlipbookLeavesGate = memo(
+  function FlipbookLeavesGate({ children }: { children: React.ReactNode }) {
+    return <>{children}</>;
+  },
+  () => true,
+);
+
 export const SalekitFlipbook: React.FC = () => {
   const { isFullscreen, toggleFullscreen } = useAppMode();
   const sourceRef = useRef<HTMLDivElement | null>(null);
@@ -132,8 +140,18 @@ export const SalekitFlipbook: React.FC = () => {
     const host = hostRef.current;
     if (!src || !host) return;
 
-    const leafNodes = Array.from(src.querySelectorAll<HTMLElement>('.fb-leaf-node'));
+  // Dọn overlay preview / trang rác do HMR hoặc thử nghiệm trước đó
+    document.getElementById('preview-poster')?.remove();
+    document.getElementById('preview-0304')?.remove();
+    document.querySelectorAll('.fb3d-stage > .fb-leaf-node, .fb3d-stf-outer > .fb-leaf-node').forEach((node) => {
+      if (!src.contains(node) && !host.contains(node)) node.remove();
+    });
+
+    const leafNodes = Array.from(src.querySelectorAll<HTMLElement>(':scope > .fb-leaf-node'));
     if (leafNodes.length === 0) return;
+    if (leafNodes.length > TOTAL_PAGES) {
+      leafNodes.slice(TOTAL_PAGES).forEach((node) => node.remove());
+    }
 
     const pfBlock = document.createElement('div');
     pfBlock.className = 'fb3d-stf-book';
@@ -165,7 +183,8 @@ export const SalekitFlipbook: React.FC = () => {
 
     pf.loadFromHTML(leafNodes);
 
-    // Shrink corner hover-fold zone from ~174px down to a subtle 42px corner
+    // Shrink corner hover-fold zone (default ~pageDiagonal/5) to a compact corner,
+    // but keep it large enough for reliable button/swipe flip hit-testing.
     const fc = (pf as unknown as {
       getFlipController?: () => {
         getBoundsRect: () => { width: number; height: number };
@@ -176,7 +195,7 @@ export const SalekitFlipbook: React.FC = () => {
     if (fc && fc.render && fc.getBoundsRect) {
       fc.isPointOnCorners = (pt) => {
         const rect = fc.getBoundsRect();
-        const s = 42;
+        const s = 64;
         const n = fc.render.convertToBook(pt);
         return (
           n.x > 0 &&
@@ -215,7 +234,21 @@ export const SalekitFlipbook: React.FC = () => {
 
     pfRef.current = pf;
 
+    const purgeDuplicateLeaves = () => {
+      src.querySelectorAll(':scope > .fb-leaf-node').forEach((node) => {
+        if (!pfBlock.contains(node)) node.remove();
+      });
+      document.querySelectorAll('.fb3d-stage > .fb-leaf-node').forEach((node) => {
+        if (!host.contains(node) && !src.contains(node)) node.remove();
+      });
+    };
+
+    purgeDuplicateLeaves();
+    const dupObserver = new MutationObserver(() => purgeDuplicateLeaves());
+    dupObserver.observe(src, { childList: true });
+
     return () => {
+      dupObserver.disconnect();
       pfBlock.removeEventListener('mousedown', blockInteractiveFlip, true);
       pfBlock.removeEventListener('touchstart', blockInteractiveFlip, true);
       // Return React-managed nodes to sourceRef BEFORE pf.destroy() removes pfBlock
@@ -223,6 +256,9 @@ export const SalekitFlipbook: React.FC = () => {
         node.removeAttribute('style');
         node.classList.remove('stf__item', '--left', '--right', '--simple');
         src.appendChild(node);
+      });
+      Array.from(src.querySelectorAll(':scope > .fb-leaf-node')).forEach((node) => {
+        if (!leafNodes.includes(node as HTMLElement)) node.remove();
       });
       try {
         pf.destroy();
@@ -234,13 +270,28 @@ export const SalekitFlipbook: React.FC = () => {
   }, []);
 
   const triggerFlipPrev = useCallback((pf: PageFlip) => {
-    // StPageFlip.flipPrev() hardcodes x: 10 without rect.left, failing isPointOnCorners() when centered.
+    // StPageFlip.flipPrev() hardcodes x: 10 / y: height-2 without rect offset,
+    // failing isPointOnCorners() when the book is centered on screen.
     const internal = pf as unknown as {
-      getBoundsRect(): { left: number; height: number };
+      getBoundsRect(): { left: number; top: number; height: number };
       getFlipController(): { flip(pos: { x: number; y: number }): void };
     };
     const rect = internal.getBoundsRect();
-    internal.getFlipController().flip({ x: rect.left + 10, y: rect.height - 2 });
+    internal.getFlipController().flip({ x: rect.left + 10, y: rect.top + rect.height - 2 });
+  }, []);
+
+  const triggerFlipNext = useCallback((pf: PageFlip) => {
+    // StPageFlip.flipNext() uses y: height-2 without rect.top, so isPointOnCorners()
+    // fails when the book is vertically centered (common on poster / portrait layouts).
+    const internal = pf as unknown as {
+      getBoundsRect(): { left: number; top: number; height: number; pageWidth: number };
+      getFlipController(): { flip(pos: { x: number; y: number }): void };
+    };
+    const rect = internal.getBoundsRect();
+    internal.getFlipController().flip({
+      x: rect.left + rect.pageWidth * 2 - 10,
+      y: rect.top + rect.height - 2,
+    });
   }, []);
 
   const flipTo = useCallback((pageIndex: number) => {
@@ -272,21 +323,28 @@ export const SalekitFlipbook: React.FC = () => {
           setCurrentPage(target);
           setIsBookMoving(false);
         }
-      } else {
+      } else if (target === cur + 1) {
+        setIsBookMoving(true);
+        triggerFlipNext(pf);
+      } else if (target - cur <= 3) {
         setIsBookMoving(true);
         pf.flip(target, 'bottom');
+      } else {
+        pf.turnToPage(target);
+        setCurrentPage(target);
+        setIsBookMoving(false);
       }
     }
     setShowTocDrawer(false);
-  }, [triggerFlipPrev]);
+  }, [triggerFlipPrev, triggerFlipNext]);
 
   const flipNext = useCallback(() => {
     const pf = pfRef.current;
     if (!pf) return;
     if (pf.getCurrentPageIndex() >= TOTAL_PAGES - 1) return;
     setIsBookMoving(true);
-    pf.flipNext('bottom');
-  }, []);
+    triggerFlipNext(pf);
+  }, [triggerFlipNext]);
 
   const flipPrev = useCallback(() => {
     const pf = pfRef.current;
@@ -432,8 +490,11 @@ export const SalekitFlipbook: React.FC = () => {
         </button>
 
         <div className={`fb3d-stf-outer ${zoomed ? 'is-zoomed' : ''}`}>
-          <div ref={hostRef} style={{ width: '100%', height: '100%' }} />
-          <div ref={sourceRef} style={{ display: 'none' }}>
+          <div ref={hostRef} className="fb3d-stf-host" />
+        </div>
+
+        <div ref={sourceRef} className="fb3d-page-source" aria-hidden="true">
+          <FlipbookLeavesGate>
             {/* PAGE 1: HARD COVER */}
             <div className="fb-leaf-node fb3d-page fb3d-cover front-hero" data-density="hard">
               <div className="fb3d-cover-bg">
@@ -525,6 +586,10 @@ export const SalekitFlipbook: React.FC = () => {
 
             {/* PAGE 4: PRINCIPAL MESSAGE - TS. LÊ KIM DUNG */}
             <div className="fb-leaf-node fb3d-page fb3d-principal-page">
+              <div className="fb3d-foreword-bar">
+                <span className="bar-fill" />
+                <span className="bar-badge">04</span>
+              </div>
               <div className="fb3d-principal-top">
                 <div className="fb3d-principal-text">
                   <span className="fb3d-eyebrow">TÂM THƯ HIỆU TRƯỞNG</span>
@@ -544,7 +609,7 @@ export const SalekitFlipbook: React.FC = () => {
               </div>
               <div className="fb3d-principal-quote-banner">
                 <span className="q-icon">“</span>
-                <div>
+                <div className="q-body">
                   <strong>Nâng tầm tri thức<br />Kiến tạo tương lai</strong>
                   <small>— TS. Lê Kim Dung · Hiệu trưởng Trường Cao đẳng Kỹ thuật – Công nghệ Bách Khoa (CTECH)</small>
                 </div>
@@ -1196,7 +1261,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 52: BROCHURE - GIÁO DỤC LÀ TẤM HỘ CHIẾU CHO TƯƠNG LAI */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_edu_passport.jpg?v=3" alt="Giáo dục là tấm hộ chiếu cho tương lai - CTECH" />
+                <SafeImage src="/brochure/ctech_edu_passport.jpg?v=4" alt="Giáo dục là tấm hộ chiếu cho tương lai - CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>TRIẾT LÝ GIÁO DỤC CTECH</span>
@@ -1207,7 +1272,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 53: BROCHURE - MÔI TRƯỜNG NĂNG ĐỘNG, SÁNG TẠO */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_env_creative.jpg?v=3" alt="Môi trường năng động, sáng tạo tại CTECH" />
+                <SafeImage src="/brochure/ctech_env_creative.jpg?v=4" alt="Môi trường năng động, sáng tạo tại CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>MÔI TRƯỜNG NĂNG ĐỘNG, SÁNG TẠO</span>
@@ -1218,7 +1283,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 54: BROCHURE - CÙNG NHAU TOẢ SÁNG */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_shine_together.jpg?v=3" alt="Cùng nhau toả sáng tại CTECH" />
+                <SafeImage src="/brochure/ctech_shine_together.jpg?v=4" alt="Cùng nhau toả sáng tại CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>CÙNG NHAU TOẢ SÁNG</span>
@@ -1229,7 +1294,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 55: BROCHURE - THỰC HÀNH HÔM NAY */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_practice_today.jpg?v=3" alt="Thực hành hôm nay tại CTECH" />
+                <SafeImage src="/brochure/ctech_practice_today.jpg?v=4" alt="Thực hành hôm nay tại CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>THỰC HÀNH HÔM NAY</span>
@@ -1240,7 +1305,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 56: BROCHURE - THỰC CHIẾN TƯƠNG LAI */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_combat_future.jpg?v=3" alt="Thực chiến tương lai cùng CTECH" />
+                <SafeImage src="/brochure/ctech_combat_future.jpg?v=4" alt="Thực chiến tương lai cùng CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>THỰC CHIẾN TƯƠNG LAI</span>
@@ -1251,7 +1316,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 57: BROCHURE - CHƯƠNG TRÌNH HỌC BỔNG ĐA DẠNG */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_scholar_diversity.jpg?v=3" alt="Chương trình học bổng đa dạng tại CTECH" />
+                <SafeImage src="/brochure/ctech_scholar_diversity.jpg?v=4" alt="Chương trình học bổng đa dạng tại CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>CHƯƠNG TRÌNH HỌC BỔNG ĐA DẠNG</span>
@@ -1262,7 +1327,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 58: BROCHURE - HỢP TÁC QUỐC TẾ RỘNG MỞ */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_intl_open.jpg?v=3" alt="Hợp tác quốc tế rộng mở tại CTECH" />
+                <SafeImage src="/brochure/ctech_intl_open.jpg?v=4" alt="Hợp tác quốc tế rộng mở tại CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>HỢP TÁC QUỐC TẾ RỘNG MỞ</span>
@@ -1273,7 +1338,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 59: BROCHURE - KỸ NĂNG NGHỀ & HOẠT ĐỘNG CTECH */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_skills_showcase.jpg?v=3" alt="Kỹ năng nghề và hoạt động sinh viên CTECH" />
+                <SafeImage src="/brochure/ctech_skills_showcase.jpg?v=4" alt="Kỹ năng nghề và hoạt động sinh viên CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>KỸ NĂNG NGHỀ &amp; HOẠT ĐỘNG CTECH</span>
@@ -1284,7 +1349,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 60: BROCHURE - THỰC HÀNH ĐA NGÀNH & VĂN HOÁ */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_culture_skills.jpg?v=3" alt="Thực hành đa ngành và giao lưu văn hoá CTECH" />
+                <SafeImage src="/brochure/ctech_culture_skills.jpg?v=4" alt="Thực hành đa ngành và giao lưu văn hoá CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>THỰC HÀNH ĐA NGÀNH &amp; VĂN HOÁ</span>
@@ -1447,7 +1512,7 @@ export const SalekitFlipbook: React.FC = () => {
                 <span>TRANG {TOTAL_PAGES} / {TOTAL_PAGES}</span>
               </div>
             </div>
-          </div>
+          </FlipbookLeavesGate>
         </div>
 
         <button

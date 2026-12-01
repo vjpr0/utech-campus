@@ -54,9 +54,12 @@ export const PARTNER_BRANDS: BookPartnerLogo[] = [
   { name: 'VNPT', logo: '/brochure/partners/vnpt.png', category: 'Viễn thông & CNTT' },
   { name: 'Viettel', logo: '/brochure/partners/viettel.png', category: 'Viễn thông & CNTT' },
   { name: 'Amkor Technology', logo: '/brochure/partners/amkor.png', category: 'Bán dẫn & Vi mạch' },
+  { name: 'Intel', logo: '/brochure/partners/intel.svg', category: 'Bán dẫn & Vi mạch' },
   { name: 'Bosch', logo: '/brochure/partners/bosch.png', category: 'Ô tô & Tự động hóa' },
+  { name: 'Hyundai', logo: '/brochure/partners/hyundai.svg', category: 'Ô tô & Cơ khí' },
   { name: 'Siba Group', logo: '/brochure/partners/siba.png', category: 'Cơ khí Công nghệ cao' },
   { name: 'Hải Phong Group', logo: '/brochure/partners/haiphong.png', category: 'Đào tạo & Nhân lực QT' },
+  { name: 'ManpowerGroup', logo: '/brochure/partners/manpower.svg', category: 'Nhân lực & Tuyển dụng' },
 ];
 
 export const DOMESTIC_PARTNER_GROUPS: { title: string; spanClass: string; items: { name: string; logo: string }[] }[] = [
@@ -75,6 +78,7 @@ export const DOMESTIC_PARTNER_GROUPS: { title: string; spanClass: string; items:
       { name: 'VNPT', logo: '/brochure/partners/vnpt.png' },
       { name: 'Viettel', logo: '/brochure/partners/viettel.png' },
       { name: 'Amkor Technology', logo: '/brochure/partners/amkor.png' },
+      { name: 'Intel', logo: '/brochure/partners/intel.svg' },
     ],
   },
   {
@@ -90,6 +94,7 @@ export const DOMESTIC_PARTNER_GROUPS: { title: string; spanClass: string; items:
       { name: 'Hamaden (Denso)', logo: '/brochure/partners/10.png' },
       { name: 'Bosch', logo: '/brochure/partners/bosch.png' },
       { name: 'Siba Group', logo: '/brochure/partners/siba.png' },
+      { name: 'Hyundai', logo: '/brochure/partners/hyundai.svg' },
     ],
   },
   {
@@ -101,6 +106,7 @@ export const DOMESTIC_PARTNER_GROUPS: { title: string; spanClass: string; items:
       { name: 'Tokyo Metro', logo: '/brochure/partners/4.png' },
       { name: 'Nisso Kosan', logo: '/brochure/partners/5.png' },
       { name: 'Tsunagu Group', logo: '/brochure/partners/20.png' },
+      { name: 'ManpowerGroup', logo: '/brochure/partners/manpower.svg' },
     ],
   },
   {

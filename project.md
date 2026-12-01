@@ -1,8 +1,10 @@
 # CTECH / UTECH Campus — Salekit Flipbook (Hồ sơ bàn giao dự án)
 
-> **Cập nhật lần cuối:** 2026-11-30  
-> **Thư mục mã nguồn:** `c:\Users\Quick\Desktop\it\utech-campus`  
-> **GitHub Repository:** `https://github.com/vjpr0/utech-campus.git` (Private · nhánh `main`)
+> **Cập nhật lần cuối:** 2026-12-01  
+> **Thư mục mã nguồn (Mac):** `/Users/mr.steve/Documents/GitHub/utech-campus`  
+> **GitHub Repository:** `https://github.com/vjpr0/utech-campus.git` (Private · nhánh `main`)  
+> **Chạy local xem cẩm nang:** `npm run dev` → mở `http://localhost:5173/salekit/flipbook`  
+> *(Server SQLite có thể báo `no such table: majors` — không ảnh hưởng xem flipbook vì dữ liệu trang là tĩnh ở frontend.)*
 
 ---
 
@@ -14,11 +16,11 @@
   - Trang 05–15: Tổng quan CTECH, 7 Khoa đào tạo, cơ sở vật chất, lộ trình
   - Trang 16: Trang Greeting mới chèn sau sơ đồ 7 Khoa
   - Trang 17–50: **34 trang Chuyên ngành CTECH** (`.vid-page-single`, mỗi trang hiển thị `.vid-intro-split` với ảnh `major.imageLeft` trong `.vid-intro-photo`)
-  - Trang 51–64: Các trang tổng kết & bìa sau
-- `client/src/data/flipbookData.ts`: Mảng `BOOK_MAJORS` gồm 6 ngành `UTECH` và **34 ngành `CTECH`**.
-- `client/src/styles/salekit.css`: Toàn bộ CSS layout của Flipbook.
-- `client/src/components/FlipbookEnhancements.tsx`: Mind map & các thành phần tương tác.
-- `client/public/brochure/`: Thư mục ảnh tĩnh local (`ctech_official/`, `ctech_majors/`, `events/`, `partners/`, `pdf_library/`, `ctech_logo_web.png`).
+  - Trang 51–64: Sự kiện, poster brochure (52–60), tổng kết & bìa sau
+- `client/src/data/flipbookData.ts`: `BOOK_MAJORS`, `DOMESTIC_PARTNER_GROUPS`, `INTL_PARTNER_GROUPS`, …
+- `client/src/styles/salekit.css`: Toàn bộ CSS layout của Flipbook (gồm poster `.fb3d-fullposter-page`, StPageFlip `.fb3d-stf-*`).
+- `client/src/components/FlipbookEnhancements.tsx`: Mind map 7 Khoa & các thành phần tương tác.
+- `client/public/brochure/`: Ảnh tĩnh (`ctech_official/`, `ctech_majors/`, `events/`, `partners/`, `pdf_library/`, poster `ctech_*.jpg`, `ctech_logo_web.png`).
 
 ---
 
@@ -29,6 +31,23 @@
 - `baa5aab`, `22a00a1`, `3a90e06` — Chuẩn hóa thông số đầu ra (`100% Sinh viên ra trường có việc làm`), bỏ chữ `"Bằng chứng"` và số lượng đối tác; đồng bộ kích thước chữ Lời mở đầu – Tâm thư (Trang 03–04); xóa phụ đề thừa trên Trang 01; mở rộng hộp tiêu đề xanh lá `.vid-intro-split` và bỏ lớp blur che ảnh.
 - `6da297e` — Thêm Trang 16 Greeting sau sơ đồ 7 Khoa (nâng tổng số trang lên `64`), thu gọn khung `.vid-knowledge-sec` để nới rộng hộp tiêu đề chuyên ngành và khung ảnh `.vid-intro-photo`.
 - `190668b` — Thay thế 34 ảnh `imageLeft` trong `flipbookData.ts` bằng 34 ảnh riêng biệt lưu cục bộ tại `client/public/brochure/ctech_majors/` (hết trùng lặp giữa Quản trị kinh doanh & Marketing, bỏ ảnh tờ rơi sai mã `6720501` của Điều dưỡng, bỏ ảnh `VNBA Beauty Awards` của Chế biến món ăn, bỏ ảnh xe Hino của Tiếng Hàn, bỏ ảnh múa Nhật của Tiếng Đức, bỏ ảnh bệnh viện/ký MOU của Xây dựng). Build `npm run build` đã pass sau chỉnh sửa.
+- `5a2beb9` — Thêm `project.md` bàn giao tiến độ và hướng dẫn phiên sau.
+
+### Phiên 2026-12-01 (Mac / Cursor)
+
+1. **Trang 03–04 (Lời nói đầu / Tâm thư):** Cân hai khung xanh (`fb3d-foreword-why`, `fb3d-principal-quote-banner`) cùng cao ~290px; trang 04 thêm thanh xanh + badge `04`.
+2. **Trang 15 (7 Khoa · 34 ngành):** Ẩn đường nối Khoa→ngành (`.mm-line-branch { display: none }`); tăng cỡ chữ khoa/ngành + icon trong `FlipbookEnhancements.tsx` / `salekit.css`.
+3. **Trang 52–60 (poster brochure):** Upscale 9 ảnh `client/public/brochure/ctech_*.jpg` (~596px → ~1200px); chỉnh CSS `.fb3d-fullposter-page` full-bleed, mép 8px, badge số trang; query `?v=4` trên ảnh poster.
+4. **Lật trang bị kẹt / sai tọa độ:** Sửa `triggerFlipNext` / `triggerFlipPrev` dùng `rect.left`, `rect.top`, `pageWidth` (StPageFlip mặc định sai khi sách căn giữa).
+5. **Trang lơ lửng dưới sách + kẹt quanh trang 50:**
+   - Nguyên nhân A: React re-render tạo DOM trang trùng khi `setCurrentPage` → thêm `FlipbookLeavesGate` (memo không re-render), tách `.fb3d-page-source` khỏi stage, `MutationObserver` dọn leaf trùng.
+   - Nguyên nhân B (chính cho poster 52–60): CSS `position: relative !important` trên `.fb3d-fullposter-page` **ghi đè** `position: absolute` của StPageFlip → trang poster xếp chồng thẳng xuống. Đã **bỏ** rule `position` đó.
+6. **Logo đối tác trang 12** (bổ sung theo yêu cầu chủ dự án):
+   - Điện tử – Bán dẫn: **Intel** → `partners/intel.svg`
+   - Ô tô – Cơ khí: **Hyundai** → `partners/hyundai.svg`
+   - Kinh tế – Du lịch & Nhân lực: **ManpowerGroup** → `partners/manpower.svg`
+   - Cập nhật `PARTNER_BRANDS` + `DOMESTIC_PARTNER_GROUPS` trong `flipbookData.ts`.
+7. Build client `npm run build --prefix client` đã pass sau các chỉnh sửa trên.
 
 ---
 
@@ -56,18 +75,27 @@
    - `16_du_lich.jpg` (Hướng dẫn du lịch): hiện là ảnh đoàn sinh viên Khoa Du lịch tại sảnh khách sạn Ascott Tây Hồ.
 3. **Chưa chạy kiểm tra trực quan toàn bộ 34 trang trên trình duyệt (Playwright):**
    - Mới chạy `npm run build` và xem ảnh contact sheet cắt tĩnh; chưa mở đủ 34 trang trên Flipbook để kiểm tra hiển thị thực tế và `naturalWidth > 0`.
+4. **Backend SQLite `majors`:** Server local có thể lỗi `no such table: majors` — chỉ cần xử lý nếu dùng form/admin API; flipbook frontend không phụ thuộc bảng này.
+5. **Kế hoạch lớn `PLAN-utech-campus-upgrade.md`:** Navbar, carousel, Excel… chưa bắt đầu trong phiên này.
+
+### Đã xử lý trong phiên 2026-12-01 (không còn tồn đọng)
+- Trang 03–04 cân khung xanh.
+- Trang 15 ẩn line Khoa→ngành + tăng chữ.
+- Poster 52–60 nét hơn + hết trang lơ lửng / kẹt sau trang 50 (sau khi bỏ `position: relative !important` trên fullposter).
+- Thêm logo đối tác Intel, Hyundai, ManpowerGroup.
 
 ---
 
 ## 4. Kho dữ liệu ảnh CTECH ĐÃ TẢI SẴN cho phiên sau (Không cần crawl lại)
 
-Ở cuối phiên trước, toàn bộ **706 bài viết** trên `https://ctech.edu.vn/` đã được quét và tải sẵn **2.329 ảnh** về thư mục scratch:
+Ở cuối phiên trước (Windows), toàn bộ **706 bài viết** trên `https://ctech.edu.vn/` đã được quét và tải sẵn **2.329 ảnh** về thư mục scratch:
 
-- **Thư mục ảnh gốc:**  
+- **Thư mục ảnh gốc (máy Windows chủ dự án):**  
   `C:\Users\Quick\.gemini\antigravity\brain\9930a507-64c6-4125-96cd-704ec05385c5\scratch\ctech_all_posts\`
   - Gồm `a001.jpg` đến `a2329.jpg` và tệp chỉ mục `manifest.json` (chứa `url`, `src` là slug bài viết gốc trên `ctech.edu.vn`, `w`, `h`).
 - **94 bảng ảnh xem trước (Contact Sheets, 25 ảnh/tấm):**  
   `C:\Users\Quick\.gemini\antigravity\brain\9930a507-64c6-4125-96cd-704ec05385c5\scratch\all_sheet_1.jpg` .. `all_sheet_94.jpg`
+- **Lưu ý Mac:** Kho scratch Windows **không có sẵn** trên máy Mac hiện tại — cần copy sang hoặc lấy ảnh từ chủ dự án khi thay 9 ảnh AI.
 
 ### Quy trình khuyến nghị cho Co-worker / Phiên làm việc tiếp theo
 1. **Lọc ảnh thật từ `ctech_all_posts/manifest.json`**: Tìm theo slug bài viết (`src`) hoặc duyệt các `all_sheet_*.jpg` cho 9 ngành đang dùng ảnh AI + các ngành cần nâng cấp (`vi-mach`, `ban-dan`, `marketing`, `kinh-doanh`, `logistics`, `tieng-anh`, `tieng-trung`, `tieng-han`, `tieng-duc`, `nong-nghiep`, `xay-dung`, `cong-trinh`, `cham-soc`, `nguoi-cao-tuoi`, `dieu-duong`, `thuc-tap`).
@@ -75,5 +103,5 @@
 3. **Báo cáo trung thực những ngành thiếu ảnh thật:** Nếu sau khi lọc hết 2.329 ảnh trong `ctech_all_posts/` mà ngành nào vẫn không có ảnh chụp thật phù hợp, liệt kê rõ tên ngành để chủ dự án gửi bổ sung ảnh thật.
 4. **Kiểm tra trên trình duyệt & Đóng gói:**
    - Chạy `npm run build` trong `utech-campus/client`.
-   - Dùng Playwright kiểm tra trực tiếp các spread trang 17–50 trên `http://localhost:5173` (đảm bảo `naturalWidth > 0`, bố cục chuẩn).
-   - Commit & push lên `origin/main` (chú ý truyền token qua header tạm khi push, không lưu token vào `.git/config`).
+   - Hard refresh flipbook local: `http://localhost:5173/salekit/flipbook` — kiểm tra đặc biệt trang 12 (logo mới), 48→60 (lật + poster).
+   - Commit & push lên `origin/main` khi chủ dự án yêu cầu.

@@ -3893,10 +3893,20 @@
   align-items: center;
   justify-content: center;
   transition: transform 0.25s ease;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
 }
 
 .fb3d-stf-outer.is-zoomed {
   transform: scale(1.08);
+}
+
+.fb3d-stf-host {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
 }
 
 .fb3d-stf-book {
@@ -3906,8 +3916,21 @@
 
 .fb3d-stf-book .stf__parent {
   margin: 0 auto;
-  overflow: hidden;
+  overflow: hidden !important;
   border-radius: 14px;
+}
+
+/* Hidden page template — must stay outside the visible book stage */
+.fb3d-page-source {
+  display: none !important;
+  visibility: hidden !important;
+  position: fixed !important;
+  left: -10000px !important;
+  top: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
 }
 
 .fb-leaf-node {
@@ -4902,11 +4925,25 @@
    FOREWORD (PAGE 3), PRINCIPAL LETTER (PAGE 4) & FULL-PAGE SCALING OVERRIDES
    ========================================================================== */
 
+/* Shared page rhythm for foreword (03) + principal letter (04) */
+.fb3d-foreword-page,
+.fb3d-principal-page {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.fb3d-foreword-page .fb3d-page-foot,
+.fb3d-principal-page .fb3d-page-foot {
+  margin-top: 0;
+  padding-top: 8px;
+}
+
 .fb3d-foreword-bar {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 6px;
+  flex: 0 0 auto;
 }
 
 .fb3d-foreword-bar .bar-fill {
@@ -4931,6 +4968,7 @@
   letter-spacing: -0.02em;
   margin: 0 0 8px !important;
   color: #063d2b !important;
+  flex: 0 0 auto;
 }
 
 .fb3d-foreword-body {
@@ -4938,6 +4976,8 @@
   flex-direction: column;
   gap: 7px;
   margin-bottom: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .fb3d-foreword-body p {
@@ -4947,22 +4987,33 @@
   color: #1f3c2f;
 }
 
-.fb3d-foreword-why {
-  flex: 0 0 auto;
-  background: linear-gradient(145deg, #063d2b 0%, #0a7a4f 100%);
-  color: #ffffff;
-  border-radius: 15px;
-  padding: 12px 16px;
-  display: flex;
-  flex-direction: column;
+.fb3d-foreword-why,
+.fb3d-principal-quote-banner {
+  flex: 0 0 290px;
+  width: 100%;
+  height: 290px;
+  min-height: 290px;
+  max-height: 290px;
   margin-top: auto;
   margin-bottom: 6px;
+  border-radius: 15px;
+  box-sizing: border-box;
   box-shadow: 0 10px 22px rgba(6, 61, 43, 0.16);
 }
 
+.fb3d-foreword-why {
+  background: linear-gradient(145deg, #063d2b 0%, #0a7a4f 100%);
+  color: #ffffff;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
 .fb3d-foreword-why h3 {
-  margin: 0 0 6px;
-  font-size: 1.04rem;
+  margin: 0 0 8px;
+  font-size: 1.02rem;
   font-weight: 900;
   color: #f9c640;
 }
@@ -4972,23 +5023,31 @@
   padding-left: 18px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .fb3d-foreword-why li {
-  font-size: 0.80rem !important;
-  line-height: 1.42 !important;
+  font-size: 0.78rem !important;
+  line-height: 1.4 !important;
   color: #eaf6ef;
 }
 
 .fb3d-principal-top {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
-  grid-template-columns: 1fr 224px;
-  gap: 18px;
-  align-items: start;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 16px;
+  align-items: stretch;
   padding-top: 2px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+}
+
+.fb3d-principal-text {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
 }
 
 .fb3d-principal-text h3 {
@@ -5004,11 +5063,11 @@
   height: 3.5px;
   background: #08734d;
   border-radius: 99px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .fb3d-principal-text p {
-  margin: 0 0 11px;
+  margin: 0 0 10px;
   font-size: 0.99rem !important;
   line-height: 1.54 !important;
   color: #1f3c2f;
@@ -5019,15 +5078,19 @@
   font-weight: 800;
   color: #063d2b;
   margin-bottom: 0;
+  margin-top: auto;
+  padding-top: 12px;
 }
 
 .fb3d-principal-photo-wrap {
   position: relative;
-  height: 416px;
-  border-radius: 22px;
+  height: 100%;
+  min-height: 0;
+  border-radius: 18px;
   overflow: hidden;
   border: 2px solid #d5e7dc;
   box-shadow: 0 12px 26px rgba(6, 61, 43, 0.14);
+  align-self: stretch;
 }
 
 .fb3d-principal-pillars {
@@ -5067,40 +5130,48 @@
   height: 100%;
   object-fit: cover;
   object-position: center top;
-  transform: scale(1.07);
+  transform: scale(1.05);
   display: block;
 }
 
 .fb3d-principal-quote-banner {
-  background: linear-gradient(135deg, #063d2b 0%, #0d8555 100%);
+  background: linear-gradient(145deg, #063d2b 0%, #0a7a4f 100%);
   color: #ffffff;
-  border-radius: 16px;
-  padding: 22px 26px;
+  padding: 22px 24px;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
-  margin-top: auto;
-  margin-bottom: 10px;
+  overflow: hidden;
 }
 
 .fb3d-principal-quote-banner .q-icon {
-  font-size: 3.6rem;
-  line-height: 0.8;
+  flex: 0 0 auto;
+  font-size: 3.4rem;
+  line-height: 0.75;
   font-weight: 900;
   color: #f9c640;
 }
 
+.fb3d-principal-quote-banner .q-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .fb3d-principal-quote-banner strong {
   display: block;
-  font-size: 1.66rem;
-  line-height: 1.24;
+  font-size: 1.48rem;
+  line-height: 1.28;
   font-weight: 900;
-  margin-bottom: 6px;
+  margin: 0;
 }
 
 .fb3d-principal-quote-banner small {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
   color: rgba(255, 255, 255, 0.88);
 }
 
@@ -7739,86 +7810,77 @@
   color: #163b2d;
 }
 
-/* Full-bleed Official CTECH Brochure Poster Pages */
+/* Full-bleed Official CTECH Brochure Poster Pages (52–60)
+   Không đặt position trên .stf__item — StPageFlip bắt buộc position:absolute */
 .fb3d-fullposter-page {
-  padding: 12px 14px 10px !important;
-  background: #ffffff !important;
+  padding: 8px !important;
+  gap: 0 !important;
+  background: #073528 !important;
   display: flex !important;
   flex-direction: column !important;
-  justify-content: space-between !important;
-  gap: 8px;
+  overflow: hidden !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.fb3d-fullposter-page.--left,
+.fb3d-fullposter-page.--right {
+  border-left: none !important;
+  border-right: none !important;
+  box-shadow: none !important;
 }
 
 .fb3d-fullposter-frame {
+  position: relative !important;
   flex: 1 1 auto !important;
   min-height: 0 !important;
-  max-height: calc(100% - 28px) !important;
-  width: 100%;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 1px solid #dcebe2;
-  background: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.fb3d-fullposter-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
-  transform: none;
-  display: block;
-}
-
-.fb3d-fullposter-page .fb3d-page-foot {
-  flex-shrink: 0;
-  position: relative;
-  z-index: 3;
-  background: #ffffff;
-  margin-top: 0 !important;
-}
-
-/* Full-bleed Official CTECH Brochure Poster Pages */
-.fb3d-fullposter-page {
-  padding: 12px 14px 10px !important;
-  background: #ffffff !important;
+  width: 100% !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+  border: none !important;
+  background: #073528 !important;
   display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-  gap: 8px;
-}
-
-.fb3d-fullposter-frame {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  max-height: calc(100% - 28px) !important;
-  width: 100%;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 1px solid #dcebe2;
-  background: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: none; /* không chặn thao tác lật góc trang */
 }
 
 .fb3d-fullposter-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
-  transform: none;
-  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  transform: none !important;
+  display: block !important;
+  image-rendering: auto;
+  filter: contrast(1.05) saturate(1.02);
+  pointer-events: none;
 }
 
+/* Page number badge — không đè chữ trong poster */
 .fb3d-fullposter-page .fb3d-page-foot {
-  flex-shrink: 0;
-  position: relative;
-  z-index: 3;
-  background: #ffffff;
-  margin-top: 0 !important;
+  position: absolute !important;
+  left: auto !important;
+  right: 14px !important;
+  bottom: 12px !important;
+  z-index: 4 !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 4px 9px !important;
+  border: none !important;
+  border-radius: 999px !important;
+  background: rgba(7, 53, 40, 0.72) !important;
+  color: #ffffff !important;
+  font-size: 0.62rem !important;
+  letter-spacing: 0.04em !important;
+  gap: 0 !important;
+  justify-content: center !important;
+  pointer-events: none;
+}
+
+.fb3d-fullposter-page .fb3d-page-foot span:first-child {
+  display: none !important;
 }
 
 /* Unified Campus Map (Thumbnails inside N01-N05 buttons + Wide Photo Preview) */
@@ -8510,11 +8572,7 @@
 }
 
 .mm-line-branch {
-  fill: none;
-  stroke: #08734d;
-  stroke-width: 0.65;
-  stroke-dasharray: 1.8 1.2;
-  opacity: 0.72;
+  display: none; /* Ẩn đường nối Khoa → Chuyên ngành cho bớt rối */
 }
 
 .mm-col-root {
@@ -8594,8 +8652,8 @@
 }
 
 .mm-fac-ico {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 8px;
   background: #edf7f1;
   color: #08734d;
@@ -8619,13 +8677,13 @@
 }
 
 .mm-fac-text strong {
-  font-size: 0.69rem;
+  font-size: 0.84rem;
   font-weight: 800;
   line-height: 1.22;
 }
 
 .mm-fac-text small {
-  font-size: 0.59rem;
+  font-size: 0.68rem;
   opacity: 0.78;
 }
 
@@ -8660,7 +8718,7 @@
 }
 
 .mm-branch-head span {
-  font-size: 0.58rem;
+  font-size: 0.66rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -8668,7 +8726,7 @@
 }
 
 .mm-branch-head strong {
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   font-weight: 800;
   color: #073f30;
   line-height: 1.25;
@@ -8690,14 +8748,14 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 9px;
+  padding: 7px 10px;
   border-radius: 9px;
   border: 1px solid #d2e7da;
   background: #ffffff;
   color: #073f30;
-  font-size: 0.68rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.28;
   text-align: left;
   cursor: pointer;
   transition: all 0.14s ease;
@@ -8705,8 +8763,8 @@
 }
 
 .mm-branch-list.dense .mm-branch-node {
-  padding: 4px 8px;
-  font-size: 0.64rem;
+  padding: 5px 9px;
+  font-size: 0.76rem;
 }
 
 .mm-branch-node:hover {

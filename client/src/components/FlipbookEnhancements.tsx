@@ -243,12 +243,12 @@ export const FacultyPuzzleMap: React.FC<FacultyPuzzleMapProps> = ({
               onFocus={() => setActiveIdx(idx)}
               onClick={() => setActiveIdx(idx)}
             >
-              <span className="mm-fac-ico"><FacIcon size={13} /></span>
+              <span className="mm-fac-ico"><FacIcon size={15} /></span>
               <span className="mm-fac-text">
                 <strong>{g.shortName}</strong>
                 <small>{g.majors.length} chuyên ngành</small>
               </span>
-              <ChevronRight size={13} className="mm-fac-arrow" />
+              <ChevronRight size={15} className="mm-fac-arrow" />
             </button>
           );
         })}
@@ -273,7 +273,7 @@ export const FacultyPuzzleMap: React.FC<FacultyPuzzleMapProps> = ({
                 title={`Mở trang chi tiết ngành ${maj.label}`}
               >
                 <span className="mm-branch-dot" style={{ background: meta.color }} />
-                <MajIcon size={12} style={{ color: '#08734d', flexShrink: 0 }} />
+                <MajIcon size={14} style={{ color: '#08734d', flexShrink: 0 }} />
                 <span>{maj.label}</span>
               </button>
             );
