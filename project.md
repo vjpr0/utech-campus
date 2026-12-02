@@ -71,49 +71,64 @@
    - Cập nhật `start.bat` hỗ trợ 3 chế độ (Local Dev, Production, Cloudflare Quick Tunnel `--protocol http2` tự retry) và đồng bộ `start-utech.bat`.
 7. **Kiểm chứng:** `npm run build` tại `client/` pass (`1.43s`) và Playwright xác nhận 34 trang chuyên ngành, Trang 52–60, âm thanh & Slide Mode hoạt động ổn định.
 
+### Phiên 2026-12-02 (Chiều — Nâng cấp Backend Chịu tải, Cache Đa tầng, PostgreSQL `pgvector` & Hardening Pass)
+
+> **Ràng buộc đã tuân thủ:** `0` tệp chạm vào `client/` để tránh tuyệt đối mọi xung đột Git với nhánh Frontend đang phát triển song song. Kế hoạch chi tiết xem tại [PLAN-backend-scale-cache-pgvector.md](./PLAN-backend-scale-cache-pgvector.md).
+
+1. **Kiến trúc Database Dual-Mode (`PostgreSQL 17 + pgvector` & `SQLite Fallback`):**
+   - Tạo `server/src/db/adapter.ts`, `postgres.ts`, `sqliteFallback.ts`, `seedCtech.ts` và cập nhật `server/src/db.ts`.
+   - Bật sẵn extension `vector` (`0.8.7`), `unaccent` (`1.1`), `pg_trgm` (`1.6`); tạo cột `embedding vector(768)` + `search_text` + `search_tsv`; đánh đủ chỉ mục **HNSW** (Vector AI), **GIN** (`search_tsv` + `gin_trgm_ops` không dấu) và tạo bảng `knowledge_chunks` cho RAG sau này.
+   - Đồng bộ dữ liệu seed **34 chuyên ngành CTECH thật** cùng thông tin thật của Trường (`Số 60 Quốc lộ 1A, xã Thường Tín, Hà Nội`, `1800 6770`, `contact@ctech.edu.vn`, `100%` việc làm, `500+` doanh nghiệp).
+   - Giới hạn an toàn `PG_POOL_MAX=10`, `statement_timeout: 5000ms` và trần dòng truy vấn (`500` list / `5000` export).
+2. **Hệ thống Cache 4 Tầng "Tỉ lệ thuận với Hiệu năng":**
+   - Viết lại `server/src/utils/cache.ts` (`TieredCacheManager`) và tạo `server/src/middleware/httpCache.ts`.
+   - **Pre-serialized Cache (`{ bodyStr, etag }`):** Chỉ `JSON.stringify` và băm Weak `ETag` (`SHA-1`) đúng **1 lần** khi query DB; mọi hit L1/L2 sau đó trả thẳng `bodyStr` hoặc `304 Not Modified`.
+   - **L1 Bounded LRU (`500 keys / 32MB` trong worker)** + **L2 Redis 7 Shared Cache** + **Singleflight** (gộp request đồng thời khi hết hạn cache) + **O(1) Cache Version Counter** (`INCR ver:*` + Redis Pub/Sub thay hoàn toàn `SCAN`).
+   - **Chống Cache Pollution:** Chuẩn hóa `?search=` (tối đa 40 ký tự) và bypass khỏi L1 LRU + Nginx micro-cache (`Cache-Control: private, no-cache`).
+3. **Bảo mật, Non-blocking Excel Export & Quan sát (`server/src/middleware/`, `routes/`):**
+   - Tạo `auth.ts` + `routes/auth.ts` (JWT HMAC-SHA256 thuần không phụ thuộc ngoài, bảo vệ Production bằng `assertProductionAuthConfig()` khi bật `ADMIN_AUTH_ENFORCED=true`). Tạm để `ADMIN_AUTH_ENFORCED=false` trong giai đoạn chuyển giao để `/admin` hiện tại chạy bình thường.
+   - Tạo `rateLimit.ts` (Redis sliding/fixed window, fallback Memory): giới hạn form `/register` & `/contact` (`8 req/10p`), `/auth/login` (`5 req/15p`), `/semantic-search` (`30 req/p`), `/export` (`4 req/p`).
+   - Tạo `excelWorker.ts` & `excelWorkerTask.ts`: đẩy `XLSX.write` ra `node:worker_threads`, không khóa Main Event Loop khi xuất Excel.
+   - Bổ sung `POST /api/majors/semantic-search` (validate cứng vector 768 chiều) và `GET /api/admin/metrics`, `GET /api/health` trả `workerHost`, `workerPid`, `dbMode`, `redisConnected`, `cache` hitRate/LRU stats.
+4. **Hạ tầng Load Balancing & Docker Compose:**
+   - Tạo `Dockerfile.server`, `deploy/nginx/nginx.conf` (Nginx 1.31 hỗ trợ **Dynamic DNS `resolve`** tự cập nhật IP các API replica mỗi 5s, `least_conn`, API Micro-cache 15s bypass `?search=`, Edge Rate Limit `100r/s`, phục vụ tĩnh tối ưu), `docker-compose.yml` (`db` pgvector + `redis` + `3x api` + `gateway` cổng `8080:80`) và `.env.example`.
+5. **Kết quả Kiểm chứng & Stress Test Thực tế:**
+   - **Dev Fallback (SQLite, không bật Docker):** khởi chạy cổng `5000`/`5055` tự chạy `SQLite WAL + L1 LRU` (`dbMode: "sqlite"`, không cần cài Postgres/Redis).
+   - **Production Docker Cluster (`http://localhost:8080`):** 6/6 container `healthy`; Nginx tự động phân phối tải đều qua cả 3 `workerHost` ngay cả sau `docker compose restart api` (0 lỗi `502`); Benchmark **400 req đồng thời** đạt **400/400 OK trong 405ms (`988 req/s`)**; 60 query rác `?search=` không làm bẩn L1 LRU (`deltaEntries: 1`); xuất Excel song song với 40 `/api/health` cho `p95 = 36.32ms`.
+
 ---
 
-## 3. Tồn đọng cần xử lý & Mong muốn cho Co-worker / Phiên sau
+## 3. 🤝 Bàn giao, Hướng dẫn Chạy & Mong muốn gửi tới Đồng đội / Agent Frontend
 
-### ✅ Đã xử lý xong ở phiên 2026-12-02
-- Toàn bộ 9 ảnh AI chuyên ngành đã được thay bằng ảnh thật 100% của CTECH.
-- Bố cục 34 trang chuyên ngành, Trang 51, Trang 52–60, âm thanh lật trang và chế độ Trình chiếu Slide Mode đã hoàn thiện và kiểm thử qua Playwright.
+### A. Cách chạy trên máy (Zero-Friction cho cả 2 bên)
+- **Nếu bạn chỉ code Frontend (không muốn bật Docker/Postgres/Redis):**
+  - Không cần cài thêm bất kỳ phần mềm DB nào. Cứ chạy `npm run dev` ở `server/` (cổng `5000`) và `client/` (cổng `5173`) như bình thường — Backend tự động fallback về `SQLite WAL + L1 RAM`.
+- **Nếu muốn chạy full cụm Load Balancer + `PostgreSQL pgvector` + `Redis 7`:**
+  - Copy `.env.example` thành `.env` rồi chạy: `docker compose up -d --build` → truy cập qua cổng **`http://localhost:8080`** (không đụng cổng `80`, Postgres/Redis chạy nội bộ mạng Docker không đụng cổng `5432`/`6379`).
 
-### 🔄 Hướng mở rộng tiếp theo (Backend & Hạ tầng)
-1. **Nâng cấp Backend chịu tải & Vector DB:** Chuyển từ SQLite đơn luồng sang mô hình `Nginx Load Balancer` → cụm `Node API Workers` → `L1 LRU RAM + L2 Redis 7 (Singleflight + ETag)` → `PostgreSQL 17 (pgvector + HNSW + FTS không dấu)` (kèm fallback SQLite khi dev lẻ).
-2. **Bảo mật & Dữ liệu thật:** Thêm đăng nhập Admin bảo vệ API xuất Excel/danh sách thí sinh (`/api/admissions/*`), rate-limit chống spam form và đồng bộ 34 ngành CTECH vào DB.
-3. **Frontend Code-Splitting:** Tách `React.lazy` theo route và preload cửa sổ trượt `±3 trang` cho Flipbook.
+### B. Đầu mối API mới Backend đã làm sẵn — Nhờ Frontend ghép dần
+1. **Bảo mật trang `/admin` ([AdminDashboard.tsx](client/src/pages/AdminDashboard.tsx)):**
+   - Hiện tại Backend đang tạm để `ADMIN_AUTH_ENFORCED=false` để `/admin` không bị lỗi `401`.
+   - Nhờ Frontend bổ sung **màn hình Đăng nhập Admin** gọi `POST /api/auth/login` (body `{ password }`), lưu `data.token` và gửi kèm header `Authorization: Bearer <token>` cho mọi request vào `/api/admissions/registrations`, `/export`, `/status`, `/contacts`, và `/api/admin/metrics`.
+   - Với nút **"Xuất file Excel (.xlsx)"**: khi bật `ADMIN_AUTH_ENFORCED=true`, thẻ `<a href="/api/admissions/registrations/export">` thuần sẽ không mang được header `Authorization` → cần đổi sang `fetch(..., { headers: { Authorization: 'Bearer ' + token } })` rồi tải `Blob` về máy.
+   - Khi Frontend làm xong phần login này, báo lại để đổi `ADMIN_AUTH_ENFORCED=true` trong `.env`.
+2. **Hiển thị Giám sát Cache & Load Balancer trong `/admin`:**
+   - Có sẵn `GET /api/admin/metrics` trả về `workerHost`, `cache.hitRate`, `cache.l1Hits`, `cache.l2Hits`, `cache.coalescedCount`, `cache.lruEntries`, `database` pool stats — có thể gắn một thanh trạng thái hệ thống nhỏ ở `/admin`.
+3. **Tìm kiếm Ngành Thông minh / Tư vấn AI:**
+   - Có sẵn `POST /api/majors/semantic-search` nhận `{ query: "cong nghe o to", limit: 6 }` (tìm tiếng Việt không dấu cực nhanh bằng `pg_trgm + FTS`) hoặc `{ embedding: number[768], limit: 6 }` (chạy vector HNSW trên `pgvector`).
+4. **Xử lý mã phản hồi HTTP mới trên Frontend:**
+   - `429 Too Many Requests`: xảy ra khi thí sinh bấm gửi form `/register` hoặc `/contact` quá 8 lần/10 phút (hoặc export > 4 lần/phút) → hiển thị thông báo thân thiện từ `response.message`.
+   - `401 Unauthorized`: tự mở lại form đăng nhập Admin khi token hết hạn (12h).
+5. **Đề xuất tối ưu phía Frontend để đồng bộ tốc độ toàn hệ thống:**
+   - Tách route bằng `React.lazy` + `Suspense` trong `client/src/App.tsx` (hiện bundle JS chính đang là ~`697 KB`) để trang chủ tải tức thì trên 4G.
+   - Bổ sung **Sliding-Window Image Preloader** (`±3 trang` quanh `currentPage`) trong `SalekitFlipbook.tsx` để người dùng lật trang nào cũng có ảnh ngay 0ms.
 
-### ⚠️ Vấn đề tồn đọng quan trọng nhất
-1. **9/34 ngành đang dùng ảnh minh họa AI (phong cách hoạt hình) lấy từ `ctech.edu.vn/storage/categories/`**:
-   - Các file ảnh cần thay bằng **ảnh chụp thật 100% của CTECH**:
-     - `05_vi_mach.jpg` (Vi mạch bán dẫn)
-     - `12_marketing.jpg` (Marketing)
-     - `13_logistics.jpg` (Logistics)
-     - `22_tieng_anh.jpg` (Tiếng Anh)
-     - `23_tieng_trung.jpg` (Tiếng Trung Quốc)
-     - `27_nong_nghiep.jpg` (Nông nghiệp công nghệ cao)
-     - `30_cong_trinh_xd.jpg` (CNKT Công trình xây dựng)
-     - `31_tieng_duc_tc.jpg` (Tiếng Đức Hệ Trung cấp)
-     - `33_cham_soc_nct.jpg` (Nhân viên chăm sóc người cao tuổi)
-   - **Yêu cầu bắt buộc từ chủ dự án:**
-     - **KHÔNG dùng ảnh hoạt hình / AI** (kể cả ảnh AI nằm trên web CTECH).
-     - **TUYỆT ĐỐI KHÔNG dùng ảnh stock / người nước ngoài từ Wikimedia, Openverse, Unsplash...**
-     - **CHỈ dùng ảnh chụp thật của sinh viên, giảng viên, xưởng thực hành, hoạt động tại CTECH.** Nếu ngành nào trên website CTECH thực sự không có ảnh chụp thật phù hợp, phải báo lại để chủ dự án cung cấp ảnh gốc, không tự ý lấy ảnh ngoài hoặc ảnh AI thế chỗ.
-2. **Một số ảnh chụp thật có thể cải thiện cho sát ngành hơn nếu tìm thấy ảnh tốt hơn trong kho CTECH:**
-   - `11_qtkd.jpg` (Quản trị kinh doanh): hiện đang là ảnh thí sinh cầm mic thuyết trình Shark Tank CTECH (slide hơi sáng gắt).
-   - `24_tieng_han.jpg` (Tiếng Hàn Quốc): hiện là ảnh giảng viên Hàn Quốc đứng trước bảng chữ Hàn, có thể đổi sang ảnh lớp sinh viên học tiếng Hàn hoặc hoạt động giao lưu Hàn Quốc nếu có ảnh rõ hơn.
-   - `16_du_lich.jpg` (Hướng dẫn du lịch): hiện là ảnh đoàn sinh viên Khoa Du lịch tại sảnh khách sạn Ascott Tây Hồ.
-3. **Chưa chạy kiểm tra trực quan toàn bộ 34 trang trên trình duyệt (Playwright):**
-   - Mới chạy `npm run build` và xem ảnh contact sheet cắt tĩnh; chưa mở đủ 34 trang trên Flipbook để kiểm tra hiển thị thực tế và `naturalWidth > 0`.
-4. **Backend SQLite `majors`:** Server local có thể lỗi `no such table: majors` — chỉ cần xử lý nếu dùng form/admin API; flipbook frontend không phụ thuộc bảng này.
-5. **Kế hoạch lớn `PLAN-utech-campus-upgrade.md`:** Navbar, carousel, Excel… chưa bắt đầu trong phiên này.
+---
 
-### Đã xử lý trong phiên 2026-12-01 (không còn tồn đọng)
-- Trang 03–04 cân khung xanh.
-- Trang 15 ẩn line Khoa→ngành + tăng chữ.
-- Poster 52–60 nét hơn + hết trang lơ lửng / kẹt sau trang 50 (sau khi bỏ `position: relative !important` trên fullposter).
-- Thêm logo đối tác Intel, Hyundai, ManpowerGroup.
+### ✅ Đã hoàn thành ở các phiên 2026-12-01 & 2026-12-02 (Không còn tồn đọng)
+- Toàn bộ 9/34 ảnh AI chuyên ngành đã được thay bằng ảnh chụp thật 100% của CTECH (`?v=real2`).
+- Bố cục 34 trang chuyên ngành (Phương án A), Trang 14 auto-slide, Trang 51 gallery 4 ảnh/sự kiện, bộ ảnh Canva Trang 52–60 xóa thanh số trang cũ (`?v=7`), âm thanh lật giấy thật và chế độ Trình chiếu Slide Mode đã hoàn thiện & kiểm chứng qua Playwright.
+- Backend đã hoàn tất nâng cấp lên `PostgreSQL 17 (pgvector + pg_trgm) + Redis 7 + L1 LRU + Nginx Load Balancer` và pass Stress Test toàn diện.
 
 ---
 

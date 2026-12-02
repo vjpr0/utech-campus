@@ -1,221 +1,260 @@
-import { Router, Request, Response } from 'express';
-import * as XLSX from 'xlsx';
-import { db } from '../db.js';
+import { Router, type Request, type Response } from 'express';
+import { dbAdapter } from '../db.js';
 import { apiCache } from '../utils/cache.js';
+import { buildRegistrationsExcelBuffer } from '../utils/excelWorker.js';
+import { requireAdminAuth } from '../middleware/auth.js';
+import { createRateLimiter } from '../middleware/rateLimit.js';
 
 export const admissionsRouter = Router();
 
-// Prepared Statements for high performance
-const insertRegistrationStmt = db.prepare(`
-  INSERT INTO registrations (full_name, phone, email, major_interest, graduation_year, notes, status, created_at)
-  VALUES (?, ?, ?, ?, ?, ?, 'NEW', ?)
-`);
+const formSubmitRateLimit = createRateLimiter({
+  keyPrefix: 'admissions-submit',
+  windowSeconds: 10 * 60,
+  maxRequests: 8,
+  message: 'Bạn gửi biểu mẫu quá nhiều lần. Vui lòng thử lại sau ít phút.',
+});
 
-const insertContactStmt = db.prepare(`
-  INSERT INTO contacts (full_name, email, phone, subject, message, created_at)
-  VALUES (?, ?, ?, ?, ?, ?)
-`);
-
-const updateRegistrationStatusStmt = db.prepare(`
-  UPDATE registrations SET status = ? WHERE id = ?
-`);
-
-const countRegistrationsStmt = db.prepare('SELECT COUNT(*) as total FROM registrations');
-const countContactsStmt = db.prepare('SELECT COUNT(*) as total FROM contacts');
+const exportRateLimit = createRateLimiter({
+  keyPrefix: 'admissions-export',
+  windowSeconds: 60,
+  maxRequests: 4,
+  message: 'Đang xuất tệp Excel quá nhanh. Vui lòng đợi 1 phút trước khi xuất lại.',
+});
 
 // POST new student registration
-admissionsRouter.post('/register', (req: Request, res: Response) => {
-  const { full_name, phone, email, major_interest, graduation_year, notes } = req.body;
+admissionsRouter.post('/register', formSubmitRateLimit, async (req: Request, res: Response) => {
+  const { full_name, phone, email, major_interest, graduation_year, notes } = req.body as {
+    full_name?: string;
+    phone?: string;
+    email?: string;
+    major_interest?: string;
+    graduation_year?: string;
+    notes?: string;
+  };
 
   if (!full_name || !phone || !email || !major_interest) {
-    return res.status(400).json({
+    res.status(400).json({
       success: false,
-      message: 'Vui lòng điền đầy đủ họ tên, số điện thoại, email và ngành học quan tâm!'
+      message: 'Vui lòng điền đầy đủ họ tên, số điện thoại, email và ngành học quan tâm!',
     });
+    return;
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailRegex.test(email.trim())) {
-    return res.status(400).json({
+    res.status(400).json({
       success: false,
-      message: 'Địa chỉ Email không đúng định dạng!'
+      message: 'Địa chỉ Email không đúng định dạng!',
     });
+    return;
   }
 
   if (phone.trim().replace(/\D/g, '').length < 9) {
-    return res.status(400).json({
+    res.status(400).json({
       success: false,
-      message: 'Số điện thoại không hợp lệ (cần ít nhất 9 chữ số)!'
+      message: 'Số điện thoại không hợp lệ (cần ít nhất 9 chữ số)!',
     });
+    return;
   }
 
   try {
-    const createdAt = new Date().toISOString();
-    const result = insertRegistrationStmt.run(
-      full_name.trim(),
-      phone.trim(),
-      email.trim(),
-      major_interest.trim(),
-      graduation_year ? graduation_year.trim() : '2026',
-      notes ? notes.trim() : '',
-      createdAt
-    );
+    const result = await dbAdapter.createRegistration({
+      full_name: full_name.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      major_interest: major_interest.trim(),
+      graduation_year: graduation_year ? graduation_year.trim() : '2026',
+      notes: notes ? notes.trim() : '',
+    });
 
-    apiCache.invalidate('admissions:registrations');
+    // O(1) namespace version bump (zero SCAN)
+    await apiCache.bumpVersion('admissions:registrations');
 
     res.json({
       success: true,
-      message: 'Đăng ký tư vấn tuyển sinh thành công! Ban tư vấn UTECH sẽ liên hệ sớm nhất.',
-      data: { id: result.lastInsertRowid }
+      message: 'Đăng ký tư vấn tuyển sinh thành công! Ban tư vấn CTECH sẽ liên hệ sớm nhất.',
+      data: { id: result.id },
     });
-  } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+  } catch (error) {
+    res.status(500).json({ success: false, message: (error as Error).message });
   }
 });
 
-// GET export registrations to Excel file
-admissionsRouter.get('/registrations/export', (_req: Request, res: Response) => {
-  try {
-    const rows = db.prepare('SELECT * FROM registrations ORDER BY id DESC').all() as any[];
+// GET export registrations to Excel file (offloaded to Worker Thread + Rate Limited)
+admissionsRouter.get(
+  '/registrations/export',
+  requireAdminAuth,
+  exportRateLimit,
+  async (_req: Request, res: Response) => {
+    try {
+      const { rows } = await dbAdapter.getRegistrations({ maxRows: 5000 });
+      const buffer = await buildRegistrationsExcelBuffer(rows);
 
-    const excelData = rows.map(r => ({
-      'Mã hồ sơ': r.id,
-      'Họ và tên thí sinh': r.full_name,
-      'Số điện thoại / Zalo': r.phone,
-      'Địa chỉ Email': r.email,
-      'Ngành quan tâm': r.major_interest,
-      'Năm tốt nghiệp THPT': r.graduation_year,
-      'Ghi chú': r.notes || '',
-      'Trạng thái': r.status === 'NEW' ? 'Mới tiếp nhận' : r.status === 'CONTACTED' ? 'Đang tư vấn' : 'Hoàn tất',
-      'Thời gian đăng ký': new Date(r.created_at).toLocaleString('vi-VN')
-    }));
-
-    const worksheet = XLSX.utils.json_to_sheet(excelData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Thi_Sinh_UTECH');
-
-    worksheet['!cols'] = [
-      { wch: 10 }, { wch: 25 }, { wch: 18 }, { wch: 28 }, { wch: 30 }, { wch: 15 }, { wch: 35 }, { wch: 16 }, { wch: 22 }
-    ];
-
-    const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
-
-    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', 'attachment; filename="UTECH_Danh_Sach_Thi_Sinh_2026.xlsx"');
-    res.send(buffer);
-  } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-});
-
-// GET registrations (with optional pagination & cache)
-admissionsRouter.get('/registrations', (req: Request, res: Response) => {
-  const { page, limit } = req.query;
-
-  try {
-    if (page || limit) {
-      const pageNum = Math.max(1, parseInt(String(page)) || 1);
-      const limitNum = Math.max(1, Math.min(100, parseInt(String(limit)) || 20));
-      const offset = (pageNum - 1) * limitNum;
-
-      const totalRow = countRegistrationsStmt.get() as { total: number };
-      const rows = db.prepare('SELECT * FROM registrations ORDER BY id DESC LIMIT ? OFFSET ?').all(limitNum, offset);
-
-      return res.json({
-        success: true,
-        data: rows,
-        meta: {
-          total: totalRow.total,
-          page: pageNum,
-          limit: limitNum,
-          totalPages: Math.ceil(totalRow.total / limitNum)
-        }
-      });
+      res.setHeader(
+        'Content-Type',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      );
+      res.setHeader(
+        'Content-Disposition',
+        'attachment; filename="CTECH_Danh_Sach_Thi_Sinh_2026.xlsx"'
+      );
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.send(buffer);
+    } catch (error) {
+      res.status(500).json({ success: false, message: (error as Error).message });
     }
-
-    // Default without pagination (fully backward compatible)
-    const rows = db.prepare('SELECT * FROM registrations ORDER BY id DESC').all();
-    res.json({ success: true, data: rows });
-  } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
   }
-});
+);
+
+// GET registrations (Admin, O(1) versioned Redis cache)
+admissionsRouter.get(
+  '/registrations',
+  requireAdminAuth,
+  async (req: Request, res: Response) => {
+    const { page, limit } = req.query;
+    res.setHeader('Cache-Control', 'private, no-store');
+
+    try {
+      const ver = await apiCache.getVersion('admissions:registrations');
+
+      if (page || limit) {
+        const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+        const limitNum = Math.max(1, Math.min(100, parseInt(String(limit), 10) || 20));
+        const cacheKey = `admissions:registrations:v${ver}:p${pageNum}:l${limitNum}`;
+
+        const { data } = await apiCache.getOrSet(
+          cacheKey,
+          () => dbAdapter.getRegistrations({ page: pageNum, limit: limitNum }),
+          { l1TtlSec: 0, l2TtlSec: 15 }
+        );
+
+        const total = data.total ?? data.rows.length;
+        res.json({
+          success: true,
+          data: data.rows,
+          meta: {
+            total,
+            page: pageNum,
+            limit: limitNum,
+            totalPages: Math.ceil(total / limitNum),
+          },
+        });
+        return;
+      }
+
+      const { data } = await apiCache.getOrSet(
+        `admissions:registrations:v${ver}:all`,
+        () => dbAdapter.getRegistrations({ maxRows: 500 }),
+        { l1TtlSec: 0, l2TtlSec: 15 }
+      );
+      res.json({ success: true, data: data.rows });
+    } catch (error) {
+      res.status(500).json({ success: false, message: (error as Error).message });
+    }
+  }
+);
 
 // PUT update registration status (Admin)
-admissionsRouter.put('/registrations/:id/status', (req: Request, res: Response) => {
-  const { id } = req.params;
-  const { status } = req.body;
-  try {
-    updateRegistrationStatusStmt.run(String(status), String(id));
-    apiCache.invalidate('admissions:registrations');
-    res.json({ success: true, message: 'Cập nhật trạng thái thành công' });
-  } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+admissionsRouter.put(
+  '/registrations/:id/status',
+  requireAdminAuth,
+  async (req: Request, res: Response) => {
+    const id = parseInt(String(req.params.id), 10);
+    const { status } = req.body as { status?: string };
+    if (!Number.isFinite(id) || !status) {
+      res.status(400).json({ success: false, message: 'Mã hồ sơ hoặc trạng thái không hợp lệ' });
+      return;
+    }
+
+    try {
+      await dbAdapter.updateRegistrationStatus(id, String(status));
+      await apiCache.bumpVersion('admissions:registrations');
+      res.json({ success: true, message: 'Cập nhật trạng thái thành công' });
+    } catch (error) {
+      res.status(500).json({ success: false, message: (error as Error).message });
+    }
   }
-});
+);
 
 // POST contact inquiry message
-admissionsRouter.post('/contact', (req: Request, res: Response) => {
-  const { full_name, email, phone, subject, message } = req.body;
+admissionsRouter.post('/contact', formSubmitRateLimit, async (req: Request, res: Response) => {
+  const { full_name, email, phone, subject, message } = req.body as {
+    full_name?: string;
+    email?: string;
+    phone?: string;
+    subject?: string;
+    message?: string;
+  };
 
   if (!full_name || !email || !subject || !message) {
-    return res.status(400).json({
+    res.status(400).json({
       success: false,
-      message: 'Vui lòng cung cấp đầy đủ họ tên, email, tiêu đề và nội dung tin nhắn!'
+      message: 'Vui lòng cung cấp đầy đủ họ tên, email, tiêu đề và nội dung tin nhắn!',
     });
+    return;
   }
 
   try {
-    const createdAt = new Date().toISOString();
-    const result = insertContactStmt.run(
-      full_name.trim(),
-      email.trim(),
-      phone ? phone.trim() : '',
-      subject.trim(),
-      message.trim(),
-      createdAt
-    );
+    const result = await dbAdapter.createContact({
+      full_name: full_name.trim(),
+      email: email.trim(),
+      phone: phone ? phone.trim() : '',
+      subject: subject.trim(),
+      message: message.trim(),
+    });
 
-    apiCache.invalidate('admissions:contacts');
+    await apiCache.bumpVersion('admissions:contacts');
 
     res.json({
       success: true,
-      message: 'Cảm ơn bạn đã liên hệ với UTECH. Bộ phận hỗ trợ sẽ phản hồi trong 24 giờ làm việc.',
-      data: { id: result.lastInsertRowid }
+      message: 'Cảm ơn bạn đã liên hệ với CTECH. Bộ phận hỗ trợ sẽ phản hồi trong 24 giờ làm việc.',
+      data: { id: result.id },
     });
-  } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+  } catch (error) {
+    res.status(500).json({ success: false, message: (error as Error).message });
   }
 });
 
-// GET contacts (for Admin)
-admissionsRouter.get('/contacts', (req: Request, res: Response) => {
+// GET contacts (Admin, O(1) versioned Redis cache)
+admissionsRouter.get('/contacts', requireAdminAuth, async (req: Request, res: Response) => {
   const { page, limit } = req.query;
+  res.setHeader('Cache-Control', 'private, no-store');
 
   try {
+    const ver = await apiCache.getVersion('admissions:contacts');
+
     if (page || limit) {
-      const pageNum = Math.max(1, parseInt(String(page)) || 1);
-      const limitNum = Math.max(1, Math.min(100, parseInt(String(limit)) || 20));
-      const offset = (pageNum - 1) * limitNum;
+      const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+      const limitNum = Math.max(1, Math.min(100, parseInt(String(limit), 10) || 20));
+      const cacheKey = `admissions:contacts:v${ver}:p${pageNum}:l${limitNum}`;
 
-      const totalRow = countContactsStmt.get() as { total: number };
-      const rows = db.prepare('SELECT * FROM contacts ORDER BY id DESC LIMIT ? OFFSET ?').all(limitNum, offset);
+      const { data } = await apiCache.getOrSet(
+        cacheKey,
+        () => dbAdapter.getContacts({ page: pageNum, limit: limitNum }),
+        { l1TtlSec: 0, l2TtlSec: 15 }
+      );
 
-      return res.json({
+      const total = data.total ?? data.rows.length;
+      res.json({
         success: true,
-        data: rows,
+        data: data.rows,
         meta: {
-          total: totalRow.total,
+          total,
           page: pageNum,
           limit: limitNum,
-          totalPages: Math.ceil(totalRow.total / limitNum)
-        }
+          totalPages: Math.ceil(total / limitNum),
+        },
       });
+      return;
     }
 
-    const rows = db.prepare('SELECT * FROM contacts ORDER BY id DESC').all();
-    res.json({ success: true, data: rows });
-  } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    const { data } = await apiCache.getOrSet(
+      `admissions:contacts:v${ver}:all`,
+      () => dbAdapter.getContacts({ maxRows: 500 }),
+      { l1TtlSec: 0, l2TtlSec: 15 }
+    );
+    res.json({ success: true, data: data.rows });
+  } catch (error) {
+    res.status(500).json({ success: false, message: (error as Error).message });
   }
 });
