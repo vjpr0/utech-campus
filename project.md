@@ -1,6 +1,7 @@
 # CTECH / UTECH Campus — Salekit Flipbook (Hồ sơ bàn giao dự án)
 
-> **Cập nhật lần cuối:** 2026-12-02  
+> **Cập nhật lần cuối:** 2026-12-02 (chiều, Mac/Cursor)  
+> **Thư mục mã nguồn (Mac):** `/Users/mr.steve/Documents/GitHub/utech-campus`  
 > **Thư mục mã nguồn (Windows):** `c:\Users\Quick\Desktop\it\utech-campus`  
 > **GitHub Repository:** `https://github.com/vjpr0/utech-campus.git` (Private · nhánh `main`)  
 > **Chạy local xem cẩm nang:** `npm run dev` → mở `http://localhost:5173/salekit/flipbook`  
@@ -96,6 +97,44 @@
    - **Dev Fallback (SQLite, không bật Docker):** khởi chạy cổng `5000`/`5055` tự chạy `SQLite WAL + L1 LRU` (`dbMode: "sqlite"`, không cần cài Postgres/Redis).
    - **Production Docker Cluster (`http://localhost:8080`):** 6/6 container `healthy`; Nginx tự động phân phối tải đều qua cả 3 `workerHost` ngay cả sau `docker compose restart api` (0 lỗi `502`); Benchmark **400 req đồng thời** đạt **400/400 OK trong 405ms (`988 req/s`)**; 60 query rác `?search=` không làm bẩn L1 LRU (`deltaEntries: 1`); xuất Excel song song với 40 `/api/health` cho `p95 = 36.32ms`.
 
+### Phiên 2026-12-02 (Mac / Cursor — Nội dung & UI “wao”)
+
+1. **Đổi tên hệ đào tạo trong dữ liệu ngành (`flipbookData.ts` + `FlipbookEnhancements.tsx`):**
+   - Các ngành Trung cấp / Sơ cấp hiển thị thêm hậu tố **(Đào Tạo Theo Yêu Cầu)** (ví dụ Tiếng Đức, Điện dân dụng, Điều khiển tự động).
+
+2. **Trang chuyên ngành (`.mj-page`):**
+   - Ảnh hero nằm gọn trong mép trang (`mj-hero` padding, viền vàng, bo góc).
+   - Thanh KPI 3 ô (năm / tổng giờ / giờ TH): nền xanh đậm + viền vàng kim, số vàng phát sáng, icon tròn “thở” sáng (`mj-kpi-bar` trong `salekit.css`).
+
+3. **Trang 07 — Sứ mệnh & Tầm nhìn (`mv2-*`):**
+   - Icon/medal orbit, layout đôi, ghost số 01/02, bo góc không đối xứng; import Lucide đổi `Target`/`Eye` → SVG tùy chỉnh + `Users`.
+
+4. **Trang 06 — Lịch sử hình thành (`hs2-page`):**
+   - Timeline 2008 / 2019, ảnh `p08_1.jpg`, seal “SINCE 2008”, lưới lĩnh vực Hải Phong Group.
+
+5. **Poster Trang 53–58 (`SalekitFlipbook.tsx` + `salekit.css`):**
+   - Xóa chữ trên ảnh gốc (script Python + polygon mask); file đã chỉnh: `ctech_env_creative`, `shine_together`, `practice_today`, `combat_future`, `scholar_diversity`, `intl_open` (bản gốc lưu `client/poster_originals/`).
+   - Tiêu đề overlay đồng bộ kiểu Trang 59–60: `.fb3d-fullposter-title` `tone-gold` / `tone-green`, giãn dòng 2 dòng (`line-height`, `margin-top` trên `span`/`strong`).
+   - Trang 53: đổi “sáng tạo” → **Môi trường năng động** (2 dòng: MÔI TRƯỜNG / NĂNG ĐỘNG).
+
+6. **Trang 62 — Học bổng (`sc2-page`):**
+   - Bỏ khối “Cam kết 100%”; tiêu đề **Quỹ Học bổng 10 Tỷ đồng**; thẻ quỹ vàng-xanh; xét tuyển dạng thẻ 01/02; ảnh nền mờ `client/public/brochure/scholarship_ceremony.jpg` (lễ TSUNAGU).
+
+7. **Trang 05 — Mục lục trong sách (`tc2-page`):**
+   - Nền xanh gradient, số trang ô vàng, logo giữa đáy, bỏ “& Cam kết” ở mục lục tương ứng.
+
+8. **Trang 15 — Sơ đồ 7 khoa · 34 ngành (`mm2-*` trong `FlipbookEnhancements.tsx`):**
+   - Thay mind map SVG cũ bằng cột 7 khoa + panel ngành động + thanh phân bổ màu; header vàng **7** / **34** + logo.
+
+9. **Mục lục nhanh (drawer trên thanh toolbar, `.tq-*`):**
+   - Overlay tối, khung viền vàng; tab khoa kèm tên + số ngành; lưới ngành có icon Lucide + số trang; nút đóng X; bấm ngoài để đóng.
+
+10. **Âm thanh / khác (nếu có trong working tree):** `flipSound.ts`, `page-flip.wav`, `book-open.wav`, biến thể `page-flip-2/3.wav`, chỉnh `RoadmapSCurve.tsx` (nếu cùng commit).
+
+**Kiểm chứng phiên:** `npm run build` trong `client/` pass nhiều lần; kiểm tra trình duyệt Trang 05, 15, 21–22 (KPI), 62, drawer Mục lục nhanh.
+
+**Git:** commit `3933451` (sau rebase lên `origin/main`).
+
 ---
 
 ## 3. 🤝 Bàn giao, Hướng dẫn Chạy & Mong muốn gửi tới Đồng đội / Agent Frontend
@@ -123,12 +162,16 @@
    - Tách route bằng `React.lazy` + `Suspense` trong `client/src/App.tsx` (hiện bundle JS chính đang là ~`697 KB`) để trang chủ tải tức thì trên 4G.
    - Bổ sung **Sliding-Window Image Preloader** (`±3 trang` quanh `currentPage`) trong `SalekitFlipbook.tsx` để người dùng lật trang nào cũng có ảnh ngay 0ms.
 
----
-
 ### ✅ Đã hoàn thành ở các phiên 2026-12-01 & 2026-12-02 (Không còn tồn đọng)
 - Toàn bộ 9/34 ảnh AI chuyên ngành đã được thay bằng ảnh chụp thật 100% của CTECH (`?v=real2`).
 - Bố cục 34 trang chuyên ngành (Phương án A), Trang 14 auto-slide, Trang 51 gallery 4 ảnh/sự kiện, bộ ảnh Canva Trang 52–60 xóa thanh số trang cũ (`?v=7`), âm thanh lật giấy thật và chế độ Trình chiếu Slide Mode đã hoàn thiện & kiểm chứng qua Playwright.
 - Backend đã hoàn tất nâng cấp lên `PostgreSQL 17 (pgvector + pg_trgm) + Redis 7 + L1 LRU + Nginx Load Balancer` và pass Stress Test toàn diện.
+- **Flipbook UI phiên Mac:** Mục lục (trang 05 + drawer), sơ đồ 7 khoa (trang 15), KPI ngành, lịch sử/sứ mệnh, học bổng trang 62, poster 53–58 (xóa chữ + overlay); backup poster gốc tại `client/poster_originals/`.
+
+### ⚠️ Có thể làm thêm (không bắt buộc)
+- Kiểm tra trực quan đủ 64 trang / 34 ngành trên trình duyệt (Playwright).
+- Một số ảnh chuyên ngành có thể đổi ảnh CTECH đẹp hơn (`11_qtkd`, `24_tieng_han`, `16_du_lich`).
+- Vết blur nhẹ trên vòng trang trí poster 57–58 (nếu chủ dự án muốn xử lý thêm).
 
 ---
 

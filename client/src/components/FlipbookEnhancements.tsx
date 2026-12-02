@@ -144,7 +144,10 @@ export function buildFacultyPuzzleGroups(ctechMajors: BookMajorSpread[]): Facult
       .replace('CNKT Kiến trúc', 'Công nghệ kỹ thuật Kiến trúc')
       .replace('CNKT Xây dựng', 'Công nghệ kỹ thuật Xây dựng')
       .replace('CNKT Công trình xây dựng', 'Công trình xây dựng')
-      .replace('Công nghệ kỹ thuật Điều khiển tự động (Hệ Trung cấp)', 'Điều khiển tự động (Trung cấp)');
+      .replace(
+        'Công nghệ kỹ thuật Điều khiển tự động (Đào Tạo Theo Yêu Cầu)',
+        'Điều khiển tự động (Đào Tạo Theo Yêu Cầu)',
+      );
 
   return defs.map((def) => {
     const matched = ctechMajors
@@ -175,62 +178,19 @@ export const FacultyPuzzleMap: React.FC<FacultyPuzzleMapProps> = ({
   const groups = buildFacultyPuzzleGroups(ctechMajors);
   const [activeIdx, setActiveIdx] = React.useState<number>(0);
   const activeGroup = groups[activeIdx] || groups[0];
-
-  // SVG coordinates (viewBox 0 0 100 100) for clean Mind Map Bezier curves
-  const rootPos = { x: 8, y: 50 };
-  const facYs = groups.map((_, i) => 10 + i * (80 / Math.max(1, groups.length - 1)));
-  const facLeftX = 24;
-  const facRightX = 56;
-  const branchLeftX = 72;
-  const activeFacY = facYs[activeIdx] ?? 50;
-  const subCount = activeGroup?.majors.length || 1;
-  const subYs =
-    subCount === 1
-      ? [50]
-      : activeGroup.majors.map((_, i) => {
-          const pad = subCount >= 7 ? 8 : subCount >= 4 ? 14 : 24;
-          return pad + i * ((100 - pad * 2) / (subCount - 1));
-        });
+  const ActiveIcon = activeGroup.icon;
+  const totalMajors = groups.reduce((sum, g) => sum + g.majors.length, 0);
+  const accents = ['#38bdf8', '#fb923c', '#a78bfa', '#2dd4bf', '#f472b6', '#f87171', '#facc15'];
+  const accent = accents[activeIdx % accents.length];
+  const majorCount = activeGroup.majors.length;
 
   return (
-    <div className="mm-board" {...stopFlipProps}>
-      {/* SVG Mind Map Curves Layer */}
-      <svg className="mm-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        {groups.map((g, i) => {
-          const y = facYs[i];
-          const isAct = i === activeIdx;
-          const midX = (rootPos.x + facLeftX) / 2;
-          return (
-            <path
-              key={g.key}
-              d={`M ${rootPos.x} ${rootPos.y} C ${midX} ${rootPos.y}, ${midX} ${y}, ${facLeftX} ${y}`}
-              className={`mm-line-root ${isAct ? 'active' : ''}`}
-            />
-          );
-        })}
-        {subYs.map((sy, si) => {
-          const midX = (facRightX + branchLeftX) / 2;
-          return (
-            <path
-              key={`${activeGroup.key}-sub-${si}`}
-              d={`M ${facRightX} ${activeFacY} C ${midX} ${activeFacY}, ${midX} ${sy}, ${branchLeftX} ${sy}`}
-              className="mm-line-branch"
-            />
-          );
-        })}
-      </svg>
-
-      {/* Column 1: Root CTECH Node */}
-      <div className="mm-col-root">
-        <div className="mm-root-node">
-          <img src="/brochure/ctech_logo_white.png" alt="CTECH" />
-          <strong>CTECH</strong>
-          <span>7 Khoa · {ctechMajors.length} Ngành</span>
-        </div>
-      </div>
-
-      {/* Column 2: 7 Faculty Nodes */}
-      <div className="mm-col-faculties">
+    <div
+      className="mm2-board"
+      style={{ '--mm2-accent': accent } as React.CSSProperties}
+      {...stopFlipProps}
+    >
+      <div className="mm2-faculties">
         {groups.map((g, idx) => {
           const FacIcon = g.icon;
           const isAct = idx === activeIdx;
@@ -238,48 +198,81 @@ export const FacultyPuzzleMap: React.FC<FacultyPuzzleMapProps> = ({
             <button
               key={g.key}
               type="button"
-              className={`mm-fac-node ${isAct ? 'active' : ''}`}
+              className={`mm2-fac ${isAct ? 'active' : ''}`}
+              style={{ '--mm2-fac-accent': accents[idx % accents.length] } as React.CSSProperties}
               onMouseEnter={() => setActiveIdx(idx)}
               onFocus={() => setActiveIdx(idx)}
               onClick={() => setActiveIdx(idx)}
             >
-              <span className="mm-fac-ico"><FacIcon size={15} /></span>
-              <span className="mm-fac-text">
-                <strong>{g.shortName}</strong>
-                <small>{g.majors.length} chuyên ngành</small>
-              </span>
-              <ChevronRight size={15} className="mm-fac-arrow" />
+              <span className="mm2-fac-num">{String(idx + 1).padStart(2, '0')}</span>
+              <span className="mm2-fac-ico"><FacIcon size={15} /></span>
+              <span className="mm2-fac-name">{g.shortName}</span>
+              <span className="mm2-fac-count">{g.majors.length}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Column 3: Dynamic Expanded Major Branches */}
-      <div className="mm-col-branches">
-        <div className="mm-branch-head">
-          <span>Chuyên ngành thuộc khoa</span>
-          <strong>{activeGroup.shortName}</strong>
+      <div className="mm2-panel" key={activeGroup.key}>
+        <ActiveIcon className="mm2-panel-watermark" size={190} strokeWidth={1.1} aria-hidden="true" />
+
+        <div className="mm2-panel-head">
+          <span className="mm2-panel-ico"><ActiveIcon size={22} /></span>
+          <div className="mm2-panel-title">
+            <span>KHOA {String(activeIdx + 1).padStart(2, '0')}</span>
+            <strong>{activeGroup.shortName}</strong>
+          </div>
         </div>
-        <div className={`mm-branch-list ${subCount >= 7 ? 'dense' : ''}`}>
-          {activeGroup.majors.map((maj) => {
+
+        <div className="mm2-panel-count">
+          <b>{majorCount}</b>
+          <span>chuyên ngành<br />đào tạo</span>
+        </div>
+
+        <div className={`mm2-majors ${majorCount <= 3 ? 'is-few' : ''} ${majorCount >= 7 ? 'is-dense' : ''}`}>
+          {activeGroup.majors.map((maj, mi) => {
             const meta = getMajorVisualMeta(maj.id);
             const MajIcon = meta.icon;
             return (
               <button
                 key={maj.id}
                 type="button"
-                className="mm-branch-node"
+                className="mm2-major"
+                style={{ animationDelay: `${mi * 45}ms` }}
                 onClick={() => onFlipTo(maj.pageIdx)}
                 title={`Mở trang chi tiết ngành ${maj.label}`}
               >
-                <span className="mm-branch-dot" style={{ background: meta.color }} />
-                <MajIcon size={14} style={{ color: '#08734d', flexShrink: 0 }} />
-                <span>{maj.label}</span>
+                <span className="mm2-major-ico"><MajIcon size={13} /></span>
+                <span className="mm2-major-label">{maj.label}</span>
+                <ChevronRight size={13} className="mm2-major-arrow" />
               </button>
             );
           })}
         </div>
-        <div className="mm-hint">Rê chuột hoặc chạm vào từng Khoa để xem nhánh chuyên ngành</div>
+
+        <div className="mm2-hint">Bấm vào ngành để mở trang chi tiết</div>
+      </div>
+
+      <div className="mm2-dist">
+        <div className="mm2-dist-head">
+          <span>PHÂN BỔ {totalMajors} CHUYÊN NGÀNH</span>
+          <span>Rê chuột vào từng Khoa để xem nhánh ngành</span>
+        </div>
+        <div className="mm2-dist-bar">
+          {groups.map((g, idx) => (
+            <button
+              key={g.key}
+              type="button"
+              className={`mm2-dist-seg ${idx === activeIdx ? 'active' : ''}`}
+              style={{ flexGrow: g.majors.length, background: accents[idx % accents.length] }}
+              onMouseEnter={() => setActiveIdx(idx)}
+              onClick={() => setActiveIdx(idx)}
+              aria-label={`${g.shortName}: ${g.majors.length} chuyên ngành`}
+            >
+              {g.majors.length}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -860,53 +853,67 @@ export const AdmissionRoadmap: React.FC = () => {
     {
       num: '01',
       icon: Wallet,
+      tag: 'Bước khởi đầu',
       title: 'Nộp lệ phí xét tuyển',
-      sub: 'Xác nhận nguyện vọng & giữ suất ưu tiên',
-      tone: 's1',
+      sub: 'Xác nhận nguyện vọng & giữ suất ưu tiên vào ngành yêu thích',
+      isFinal: false,
     },
     {
       num: '02',
       icon: FileCheck2,
+      tag: 'Xét tuyển nhanh',
       title: 'Gửi hồ sơ đăng ký',
-      sub: 'Học bạ THPT / Điểm thi tốt nghiệp trực tuyến',
-      tone: 's2',
+      sub: 'Nộp Học bạ THPT hoặc Điểm thi tốt nghiệp trực tuyến tiện lợi',
+      isFinal: false,
     },
     {
       num: '03',
       icon: GraduationCap,
+      tag: 'Chào đón Tân sinh viên',
       title: 'Làm thủ tục nhập học',
-      sub: 'Nhận giấy báo trúng tuyển & nhập học CTECH',
-      tone: 's3',
+      sub: 'Nhận giấy báo trúng tuyển & chính thức gia nhập CTECH',
+      isFinal: true,
     },
   ];
 
   return (
-    <div className="rm-admit-box">
-      <div className="rm-admit-head">
-        <span className="rm-admit-pill">ROADMAP NHẬP HỌC</span>
-        <div className="rm-admit-title">
-          CÁC BƯỚC ĐỂ TRỞ THÀNH SINH VIÊN <span>CTECH</span>
+    <div className="rm-journey">
+      <div className="rm-journey-head">
+        <span className="rm-journey-pill">
+          <Sparkles size={11} />
+          <span>ROADMAP NHẬP HỌC</span>
+        </span>
+        <div className="rm-journey-title">
+          3 BƯỚC ĐỂ TRỞ THÀNH SINH VIÊN <span>CTECH</span>
         </div>
       </div>
-      <div className="rm-admit-track">
+
+      <div className="rm-journey-list">
         {steps.map((st, idx) => {
           const Icon = st.icon;
+          const hasNext = idx < steps.length - 1;
           return (
-            <React.Fragment key={st.num}>
-              <div className={`rm-admit-node ${st.tone}`}>
-                <div className="rm-node-top">
-                  <span className="rm-node-num">{st.num}</span>
-                  <span className="rm-node-ico"><Icon size={15} /></span>
+            <div key={st.num} className={`rm-j-step ${st.isFinal ? 'is-final' : ''}`}>
+              <div className="rm-j-rail" aria-hidden="true">
+                <div className="rm-j-dot">
+                  <span>{st.num}</span>
                 </div>
-                <strong>{st.title}</strong>
-                <span>{st.sub}</span>
+                {hasNext && <div className="rm-j-line" />}
               </div>
-              {idx < steps.length - 1 && (
-                <div className="rm-admit-arrow" aria-hidden="true">
-                  <ArrowRight size={16} />
+
+              <div className="rm-j-card">
+                <div className="rm-j-ico">
+                  <Icon size={18} />
                 </div>
-              )}
-            </React.Fragment>
+                <div className="rm-j-copy">
+                  <div className="rm-j-top">
+                    <strong>{st.title}</strong>
+                    <span className="rm-j-tag">{st.tag}</span>
+                  </div>
+                  <p>{st.sub}</p>
+                </div>
+              </div>
+            </div>
           );
         })}
       </div>

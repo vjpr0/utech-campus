@@ -1642,7 +1642,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "level": "Trung cấp · 2 năm",
     "code": "5220210",
     "faculty": "Khoa 7: Ngôn ngữ - văn hóa nhật bản và phát triển quốc tế",
-    "name": "Tiếng Đức (Hệ Trung cấp)",
+    "name": "Tiếng Đức (Đào Tạo Theo Yêu Cầu)",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Chương trình đào tạo tiếng Đức tập trung (2 năm); chú trọng phản xạ giao tiếp, tiếng Đức thương mại cơ bản và định hướng du học nghề tại CHLB Đức.",
     "highlights": [
@@ -1683,7 +1683,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "level": "Sơ cấp · 3 tháng",
     "code": "Hệ Sơ cấp",
     "faculty": "Khoa 7: Ngôn ngữ - văn hóa nhật bản và phát triển quốc tế",
-    "name": "Điện dân dụng (Hệ Sơ cấp)",
+    "name": "Điện dân dụng (Đào Tạo Theo Yêu Cầu)",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Khóa đào tạo nghề ngắn hạn (3 tháng) giúp học viên nắm vững an toàn điện, kỹ thuật lắp đặt hệ thống điện gia đình và sửa chữa các thiết bị điện dân dụng thông thường.",
     "highlights": [
@@ -1767,7 +1767,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "level": "Trung cấp · 2 năm",
     "code": "5510305",
     "faculty": "Khoa 7: Ngôn ngữ - văn hóa nhật bản và phát triển quốc tế",
-    "name": "Công nghệ kỹ thuật Điều khiển tự động (Hệ Trung cấp)",
+    "name": "Công nghệ kỹ thuật Điều khiển tự động (Đào Tạo Theo Yêu Cầu)",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Chương trình đào tạo trung cấp 2 năm; trang bị kỹ năng đấu nối mạch điện, bảo dưỡng máy điện, đo lường cảm biến và lập trình điều khiển tự động hóa căn bản.",
     "highlights": [

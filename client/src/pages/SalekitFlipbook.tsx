@@ -19,11 +19,18 @@ import {
   List,
   ZoomIn,
   ZoomOut,
-  Calendar,
-  Layers,
-  Gauge,
-  Briefcase,
-  CheckCircle2,
+  Clock,
+  BriefcaseBusiness,
+  Check,
+  ChefHat,
+  Microscope,
+  Activity,
+  Package,
+  Radio,
+  Plane,
+  Scissors,
+  Leaf,
+  Ruler,
   Code2,
   Cpu,
   Database,
@@ -57,6 +64,11 @@ import {
   Columns2,
   Square,
   X,
+  ShieldCheck,
+  Wallet,
+  HeartHandshake,
+  ArrowRight,
+  Users,
 } from 'lucide-react';
 import {
   preloadFlipSounds,
@@ -77,6 +89,8 @@ import {
   EventsFestivalsPage,
   AdmissionRoadmap,
   stripFacultyPrefix,
+  buildFacultyPuzzleGroups,
+  getMajorVisualMeta,
 } from '../components/FlipbookEnhancements';
 import { REAL_IMAGES } from '../data/ecosystemData';
 import {
@@ -118,6 +132,10 @@ const TOC_FACULTY_FILTERS = [
   'Khoa 6',
   'Khoa 7',
 ];
+
+const TOC_FACULTY_LABELS: Record<string, string> = Object.fromEntries(
+  buildFacultyPuzzleGroups(CTECH_MAJORS).map((g) => [g.key, `${g.shortName} · ${g.majors.length}`]),
+);
 
 const stopFlipProps = {
   onMouseDown: (e: React.SyntheticEvent) => e.stopPropagation(),
@@ -174,71 +192,29 @@ function getCareerPhoto(major: BookMajorSpread, idx: number): string {
   return fallback !== major.imageLeft ? fallback : '/brochure/ctech_official/p33_06.jpg';
 }
 
-function getMajorHeroIcon(id: string) {
-  if (id.includes('thi-t-k-d-hoa')) return Palette;
-  if (id.includes('cong-ngh-thong-tin') || id.includes('l-p-trinh')) return Code2;
-  if (id.includes('o-to')) return Car;
-  if (id.includes('vi-mach')) return Cpu;
-  if (id.includes('co-di-n-t') || id.includes('cnc') || id.includes('co-khi')) return Cog;
-  if (id.includes('di-n') || id.includes('di-u-khi-n')) return Zap;
-  if (id.includes('quan-tri-kinh-doanh')) return TrendingUp;
-  if (id.includes('marketing') || id.includes('quan-h-cong-chung')) return Megaphone;
-  if (id.includes('logistics')) return Truck;
-  if (id.includes('truy-n-thong')) return Camera;
-  if (id.includes('du-lich')) return MapIcon;
-  if (id.includes('mon-an')) return UtensilsCrossed;
-  if (id.includes('y-si')) return Stethoscope;
-  if (id.includes('di-u-du-ng') || id.includes('cao-tu-i')) return HeartPulse;
-  if (id.includes('s-c-dep')) return Sparkles;
-  if (id.includes('hoa-hoc')) return FlaskConical;
-  if (id.includes('nong-nghi-p')) return Sprout;
-  if (id.includes('ki-n-truc')) return Compass;
-  if (id.includes('xay-d-ng')) return HardHat;
-  if (id.includes('ti-ng-')) return Languages;
-  return Globe;
-}
-
 function getKnowledgeIcon(id: string, kIdx: number) {
   if (id.includes('thi-t-k-d-hoa')) return [PenTool, Palette, Film][kIdx % 3];
   if (id.includes('cong-ngh-thong-tin') || id.includes('l-p-trinh'))
     return [Code2, Database, Smartphone][kIdx % 3];
-  if (id.includes('o-to')) return [Wrench, Cpu, Car][kIdx % 3];
+  if (id.includes('o-to')) return [Wrench, Car, Cog][kIdx % 3];
   if (id.includes('vi-mach') || id.includes('di-n') || id.includes('di-u-khi-n'))
     return [CircuitBoard, Zap, Cpu][kIdx % 3];
-  if (id.includes('co-khi') || id.includes('cnc')) return [Cog, Wrench, Gauge][kIdx % 3];
+  if (id.includes('co-khi') || id.includes('cnc')) return [Cog, Wrench, Ruler][kIdx % 3];
   if (id.includes('kinh-doanh') || id.includes('marketing'))
-    return [TrendingUp, Megaphone, Briefcase][kIdx % 3];
-  if (id.includes('logistics')) return [Truck, Layers, Globe][kIdx % 3];
-  if (id.includes('truy-n-thong') || id.includes('quan-h')) return [Camera, Megaphone, Sparkles][kIdx % 3];
-  if (id.includes('du-lich')) return [MapIcon, Globe, Compass][kIdx % 3];
-  if (id.includes('mon-an')) return [UtensilsCrossed, Sparkles, CheckCircle2][kIdx % 3];
+    return [TrendingUp, Megaphone, BriefcaseBusiness][kIdx % 3];
+  if (id.includes('logistics')) return [Truck, Package, Globe][kIdx % 3];
+  if (id.includes('truy-n-thong') || id.includes('quan-h')) return [Camera, Radio, Megaphone][kIdx % 3];
+  if (id.includes('du-lich')) return [Plane, MapIcon, Compass][kIdx % 3];
+  if (id.includes('mon-an')) return [ChefHat, UtensilsCrossed, Sparkles][kIdx % 3];
   if (id.includes('di-u-du-ng') || id.includes('y-si') || id.includes('cao-tu-i'))
-    return [Stethoscope, HeartPulse, CheckCircle2][kIdx % 3];
-  if (id.includes('s-c-dep')) return [Sparkles, HeartPulse, Palette][kIdx % 3];
-  if (id.includes('hoa-hoc')) return [FlaskConical, Layers, CheckCircle2][kIdx % 3];
-  if (id.includes('nong-nghi-p')) return [Sprout, Cpu, Layers][kIdx % 3];
+    return [Microscope, Stethoscope, HeartPulse][kIdx % 3];
+  if (id.includes('s-c-dep')) return [Sparkles, Scissors, Palette][kIdx % 3];
+  if (id.includes('hoa-hoc')) return [FlaskConical, Microscope, Activity][kIdx % 3];
+  if (id.includes('nong-nghi-p')) return [Leaf, Sprout, Cpu][kIdx % 3];
   if (id.includes('ki-n-truc') || id.includes('xay-d-ng'))
-    return [Compass, HardHat, Building2][kIdx % 3];
+    return [Ruler, HardHat, Building2][kIdx % 3];
   if (id.includes('ti-ng-')) return [Languages, Globe, BookOpen][kIdx % 3];
-  return [Layers, Cpu, CheckCircle2][kIdx % 3];
-}
-
-function formatPracticePct(major: BookMajorSpread): string {
-  const total = Number(String(major.totalHours || '').replace(/[^\d]/g, ''));
-  const prac = Number(String(major.practiceHours || '').replace(/[^\d]/g, ''));
-  if (total > 0 && prac > 0) {
-    const pct = ((prac / total) * 100).toFixed(1).replace('.', ',').replace(',0', '');
-    return `≈ ${pct}%`;
-  }
-  return `≈ ${major.practicePct ?? 70}%`;
-}
-
-function truncateClean(text: string, maxLen: number): string {
-  const clean = text.trim();
-  if (clean.length <= maxLen) return clean;
-  const cut = clean.slice(0, maxLen);
-  const lastSpace = cut.lastIndexOf(' ');
-  return `${(lastSpace > maxLen * 0.5 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\-]+$/, '')}…`;
+  return [BookOpen, Compass, Sparkles][kIdx % 3];
 }
 
 export const SalekitFlipbook: React.FC = () => {
@@ -408,7 +384,8 @@ export const SalekitFlipbook: React.FC = () => {
     pf.on('flip', (e) => {
       setCurrentPage(e.data);
       setIsBookMoving(false);
-      if (soundEnabledRef.current && Date.now() - lastSoundFlipRef.current > 140) {
+      // Only fire here if sound wasn't already triggered at the start of the flip animation
+      if (soundEnabledRef.current && Date.now() - lastSoundFlipRef.current > 950) {
         lastSoundFlipRef.current = Date.now();
         playPageFlipSound();
       }
@@ -417,6 +394,15 @@ export const SalekitFlipbook: React.FC = () => {
     pf.on('changeState', (e) => {
       const stateStr = String(e.data);
       setIsBookMoving(stateStr === 'flipping' || stateStr === 'user_fold');
+      // Sync paper sound with the exact moment the page lifts and starts turning
+      if (stateStr === 'flipping' && soundEnabledRef.current && Date.now() - lastSoundFlipRef.current > 240) {
+        lastSoundFlipRef.current = Date.now();
+        if (pf.getCurrentPageIndex() === 0) {
+          playBookOpenSound();
+        } else {
+          playPageFlipSound();
+        }
+      }
     });
 
     pfRef.current = pf;
@@ -789,27 +775,43 @@ export const SalekitFlipbook: React.FC = () => {
 
       {/* Quick TOC Drawer */}
       {showTocDrawer && (
-        <div className="fb3d-toc-drawer">
-          <div className="fb3d-toc-drawer-head">
-            <strong>Mục lục nhanh ({TOTAL_PAGES} trang)</strong>
-            <button type="button" onClick={() => setShowTocDrawer(false)}>Đóng</button>
-          </div>
-          <div className="fb3d-toc-grid">
-            {TOC_ITEMS.map((item) => (
-              <button
-                key={item.pageNum}
-                type="button"
-                className={`fb3d-toc-jump ${Math.abs(currentPage - item.pageIdx) <= 1 ? 'active' : ''}`}
-                onClick={() => flipTo(item.pageIdx)}
-              >
-                <span className="num">{item.pageNum}</span>
-                <span>{item.label}</span>
+        <>
+          <div className="tq-backdrop" onClick={() => setShowTocDrawer(false)} aria-hidden="true" />
+          <div className="fb3d-toc-drawer tq-drawer">
+            <div className="tq-head">
+              <SafeImage className="tq-logo" src="/brochure/ctech_logo_white.png" alt="Logo CTECH" />
+              <div className="tq-head-text">
+                <span>MỤC LỤC NHANH</span>
+                <strong>
+                  <b>{TOTAL_PAGES}</b> trang · <b>7</b> Khoa · <b>{CTECH_MAJORS.length}</b> Chuyên ngành
+                </strong>
+              </div>
+              <button type="button" className="tq-close" onClick={() => setShowTocDrawer(false)} aria-label="Đóng mục lục">
+                <X size={18} />
               </button>
-            ))}
-          </div>
-          <div className="fb3d-toc-majors">
-            <span className="label">Nhảy thẳng tới từng chuyên ngành (1 trang/ngành · 7 Khoa CTECH):</span>
-            <div className="fb3d-toc-filter-tabs">
+            </div>
+
+            <div className="tq-section-title">CÁC PHẦN CỦA CẨM NANG</div>
+            <div className="tq-grid">
+              {TOC_ITEMS.map((item) => {
+                const isCurrent = Math.abs(currentPage - item.pageIdx) <= 1;
+                return (
+                  <button
+                    key={item.pageNum}
+                    type="button"
+                    className={`tq-jump ${isCurrent ? 'active' : ''}`}
+                    onClick={() => flipTo(item.pageIdx)}
+                  >
+                    <span className="tq-num">{item.pageNum}</span>
+                    <span className="tq-label">{item.label}</span>
+                    {isCurrent ? <span className="tq-now">Đang xem</span> : <ChevronRight size={15} className="tq-arrow" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="tq-section-title">NHẢY THẲNG TỚI TỪNG CHUYÊN NGÀNH</div>
+            <div className="tq-tabs">
               {TOC_FACULTY_FILTERS.map((f) => (
                 <button
                   key={f}
@@ -817,28 +819,31 @@ export const SalekitFlipbook: React.FC = () => {
                   className={tocFacultyFilter === f ? 'active' : ''}
                   onClick={() => setTocFacultyFilter(f)}
                 >
-                  {f}
+                  {TOC_FACULTY_LABELS[f] || f}
                 </button>
               ))}
             </div>
-            <div className="fb3d-major-chips">
+            <div className="tq-majors">
               {CTECH_MAJORS.map((m, idx) => {
                 if (tocFacultyFilter.startsWith('Khoa ') && !m.faculty.startsWith(tocFacultyFilter)) return null;
                 const pIdx = 16 + idx;
+                const MajIcon = getMajorVisualMeta(m.id).icon;
                 return (
                   <button
                     key={m.id}
                     type="button"
-                    className={currentPage === pIdx ? 'active' : ''}
+                    className={`tq-major ${currentPage === pIdx ? 'active' : ''}`}
                     onClick={() => flipTo(pIdx)}
                   >
-                    {m.name}
+                    <span className="tq-major-ico"><MajIcon size={14} /></span>
+                    <span className="tq-major-name">{m.name}</span>
+                    <span className="tq-major-page">{String(pIdx + 1).padStart(2, '0')}</span>
                   </button>
                 );
               })}
             </div>
           </div>
-        </div>
+        </>
       )}
 
       {/* StPageFlip Stage */}
@@ -891,97 +896,176 @@ export const SalekitFlipbook: React.FC = () => {
               </div>
             </div>
 
-            {/* PAGE 2: OVERVIEW STATS */}
-            <div className="fb-leaf-node fb3d-page">
-              <span className="fb3d-eyebrow">GIỚI THIỆU TỔNG QUAN CTECH</span>
-              <h2>Ngôi trường Thực hành Chuẩn Quốc tế</h2>
-              <p className="fb3d-lead">
-                Tại CTECH, người học được trực tiếp cầm tay chỉ việc tại xưởng thực hành 70% thời lượng, tiếp xúc doanh nghiệp sớm và đảm bảo đầu ra nghề nghiệp vững vàng sau tốt nghiệp.
-              </p>
-              <div className="fb3d-highlight-cards">
-                <div className="fb3d-mini-stat">
+            {/* PAGE 2: OVERVIEW STATS (ELEVATED EDITORIAL LAYOUT) */}
+            <div className="fb-leaf-node fb3d-page ov2-page">
+              <div className="ov2-head">
+                <div className="ov2-eyebrow-row">
+                  <span className="ov2-eyebrow">GIỚI THIỆU TỔNG QUAN CTECH</span>
+                </div>
+                <h2>
+                  Ngôi trường Thực hành <span>Chuẩn Quốc tế</span>
+                </h2>
+                <p className="ov2-lead">
+                  Tại CTECH, người học được trực tiếp cầm tay chỉ việc tại xưởng thực hành{' '}
+                  <strong>70% thời lượng</strong>, tiếp xúc doanh nghiệp sớm và đảm bảo{' '}
+                  <strong>đầu ra nghề nghiệp vững vàng</strong> sau tốt nghiệp.
+                </p>
+              </div>
+
+              <div className="ov2-kpi-grid">
+                <div className="ov2-kpi-card is-featured">
+                  <div className="ov2-kpi-top">
+                    <span className="ov2-kpi-ico"><BriefcaseBusiness size={16} /></span>
+                    <span className="ov2-kpi-tag">CAM KẾT</span>
+                  </div>
                   <strong>100%</strong>
                   <span>Sinh viên ra trường có việc làm</span>
                 </div>
-                <div className="fb3d-mini-stat">
+
+                <div className="ov2-kpi-card">
+                  <div className="ov2-kpi-top">
+                    <span className="ov2-kpi-ico"><Globe size={16} /></span>
+                    <span className="ov2-kpi-tag">ĐỐI TÁC</span>
+                  </div>
                   <strong>500+</strong>
                   <span>Doanh nghiệp đối tác trong &amp; ngoài nước</span>
                 </div>
-                <div className="fb3d-mini-stat">
+
+                <div className="ov2-kpi-card">
+                  <div className="ov2-kpi-top">
+                    <span className="ov2-kpi-ico"><Building2 size={16} /></span>
+                    <span className="ov2-kpi-tag">QUY MÔ</span>
+                  </div>
                   <strong>22.000 m²</strong>
                   <span>Campus 5 tòa nhà &amp; xưởng thực hành</span>
                 </div>
               </div>
-              <div className="fb3d-photo-box">
+
+              <div className="ov2-photo-card">
                 <SafeImage src={REAL_IMAGES.campusOverview} alt="Toàn cảnh khuôn viên CTECH" />
+                <div className="ov2-photo-cap">
+                  <div className="ov2-photo-cap-bar" />
+                  <div>
+                    <strong>Khuôn viên chuẩn quốc tế 22.000 m²</strong>
+                    <span>5 tòa nhà N01–N05 · Hệ thống phòng Lab &amp; xưởng thực hành hiện đại</span>
+                  </div>
+                </div>
               </div>
+
               <div className="fb3d-page-foot">
                 <span>TỔNG QUAN CTECH</span>
                 <span>TRANG 02 / {TOTAL_PAGES}</span>
               </div>
             </div>
 
-            {/* PAGE 3: FOREWORD / LỜI NÓI ĐẦU */}
-            <div className="fb-leaf-node fb3d-page fb3d-foreword-page">
-              <div className="fb3d-foreword-bar">
-                <span className="bar-fill" />
-                <span className="bar-badge">03</span>
+            {/* PAGE 3: FOREWORD / LỜI NÓI ĐẦU (EXECUTIVE EDITORIAL REDESIGN) */}
+            <div className="fb-leaf-node fb3d-page fw2-page">
+              <div className="fw2-top">
+                <div className="fw2-bar-row">
+                  <span className="fw2-eyebrow">THƯ NGỎ TỪ BAN GIÁM HIỆU</span>
+                  <span className="fw2-num-badge">03</span>
+                </div>
+                <h2 className="fw2-title">LỜI NÓI ĐẦU</h2>
+                <div className="fw2-accent" />
+
+                <div className="fw2-letter">
+                  <p className="fw2-salutation">
+                    Thưa các Quý phụ huynh, các em Học sinh – Sinh viên thân mến,
+                  </p>
+                  <p>
+                    Các em đang đứng trước một trong những quyết định quan trọng nhất trong cuộc đời:{' '}
+                    <strong>Lựa chọn ngôi trường sẽ định hình tương lai của mình.</strong> Nếu các em có khát vọng trở thành một người lao động lành nghề, một chuyên gia trong các lĩnh vực kỹ thuật – công nghệ phục vụ công cuộc công nghiệp hóa hiện đại hóa đất nước thì Trường Cao đẳng Kỹ thuật Công nghệ Bách Khoa chính là nơi dành cho các em!
+                  </p>
+                  <p>
+                    Trong bối cảnh nền kinh tế tri thức và công nghiệp 4.0 đang phát triển mạnh mẽ, yêu cầu về nguồn nhân lực kỹ thuật – công nghệ chất lượng cao ngày càng trở nên cấp thiết. CTECH hướng đến mục tiêu đào tạo toàn diện về kiến thức chuyên môn, kỹ năng nghề nghiệp và năng lực hội nhập quốc tế.
+                  </p>
+                </div>
               </div>
-              <h2 className="fb3d-foreword-title">LỜI NÓI ĐẦU</h2>
-              <div className="fb3d-foreword-body">
-                <p><strong>Thưa các Quý phụ huynh, các em Học sinh – Sinh viên thân mến,</strong></p>
-                <p>
-                  Các em đang đứng trước một trong những quyết định quan trọng nhất trong cuộc đời: <strong>Lựa chọn ngôi trường sẽ định hình tương lai của mình.</strong> Nếu các em có khát vọng trở thành một người lao động lành nghề, một chuyên gia trong các lĩnh vực kỹ thuật – công nghệ phục vụ công cuộc công nghiệp hóa hiện đại hóa đất nước thì Trường Cao đẳng Kỹ thuật Công nghệ Bách Khoa chính là nơi dành cho các em!
-                </p>
-                <p>
-                  Trong bối cảnh nền kinh tế tri thức và công nghiệp 4.0 đang phát triển mạnh mẽ, yêu cầu về nguồn nhân lực kỹ thuật – công nghệ chất lượng cao ngày càng trở nên cấp thiết. CTECH hướng đến mục tiêu đào tạo toàn diện về kiến thức chuyên môn, kỹ năng nghề nghiệp và năng lực hội nhập quốc tế.
-                </p>
+
+              <div className="fw2-why-box">
+                <div className="fw2-why-head">
+                  <h3>Tại sao nên chọn CTECH?</h3>
+                </div>
+                <div className="fw2-why-grid">
+                  <div className="fw2-why-card">
+                    <div className="fw2-wc-top">
+                      <strong>Chất lượng giảng dạy</strong>
+                    </div>
+                    <p>Đội ngũ giảng viên tại CTECH không chỉ giỏi chuyên môn mà còn đến từ các doanh nghiệp lớn, mang lại kinh nghiệm thực tế quý báu cho sinh viên.</p>
+                  </div>
+
+                  <div className="fw2-why-card">
+                    <div className="fw2-wc-top">
+                      <strong>Cơ sở vật chất hiện đại</strong>
+                    </div>
+                    <p>Đầu tư mạnh mẽ hệ thống phòng học, phòng thí nghiệm và xưởng thực hành đạt tiêu chuẩn quốc tế.</p>
+                  </div>
+
+                  <div className="fw2-why-card">
+                    <div className="fw2-wc-top">
+                      <strong>Chương trình đào tạo thực tiễn</strong>
+                    </div>
+                    <p>Tiếp cận dự án thực tế ngay trong quá trình học, thực hành 70% thời lượng.</p>
+                  </div>
+
+                  <div className="fw2-why-card">
+                    <div className="fw2-wc-top">
+                      <strong>Doanh nghiệp &amp; Hội nhập quốc tế</strong>
+                    </div>
+                    <p>Mạng lưới 500+ đối tác trong và ngoài nước đảm bảo cơ hội thực tập có lương và việc làm ngay sau tốt nghiệp.</p>
+                  </div>
+                </div>
               </div>
-              <div className="fb3d-foreword-why">
-                <h3>Tại sao nên chọn CTECH?</h3>
-                <ul>
-                  <li><strong>Chất lượng giảng dạy:</strong> Đội ngũ giảng viên tại CTECH không chỉ giỏi chuyên môn mà còn đến từ các doanh nghiệp lớn, mang lại kinh nghiệm thực tế quý báu cho sinh viên.</li>
-                  <li><strong>Cơ sở vật chất hiện đại:</strong> Đầu tư mạnh mẽ hệ thống phòng học, phòng thí nghiệm và xưởng thực hành đạt tiêu chuẩn quốc tế.</li>
-                  <li><strong>Chương trình đào tạo thực tiễn:</strong> Tiếp cận dự án thực tế ngay trong quá trình học, thực hành 70% thời lượng.</li>
-                  <li><strong>Cộng đồng doanh nghiệp hợp tác &amp; Hội nhập quốc tế:</strong> Mạng lưới 500+ đối tác trong và ngoài nước đảm bảo cơ hội thực tập có lương và việc làm ngay sau tốt nghiệp.</li>
-                </ul>
-              </div>
+
               <div className="fb3d-page-foot">
                 <span>LỜI NÓI ĐẦU</span>
                 <span>TRANG 03 / {TOTAL_PAGES}</span>
               </div>
             </div>
 
-            {/* PAGE 4: PRINCIPAL MESSAGE - TS. LÊ KIM DUNG */}
-            <div className="fb-leaf-node fb3d-page fb3d-principal-page">
-              <div className="fb3d-foreword-bar">
-                <span className="bar-fill" />
-                <span className="bar-badge">04</span>
-              </div>
-              <div className="fb3d-principal-top">
-                <div className="fb3d-principal-text">
-                  <span className="fb3d-eyebrow">TÂM THƯ HIỆU TRƯỞNG</span>
-                  <h3>TS. Lê Kim Dung</h3>
-                  <div className="p-divider" />
-                  <p>
-                    Học tập tại CTECH không chỉ là trang bị kiến thức mà còn là hành trình chinh phục tương lai. Chúng tôi cam kết mang đến cho sinh viên một môi trường học tập hiện đại, giàu trải nghiệm, giúp các bạn tự tin bước vào thị trường lao động toàn cầu.
-                  </p>
-                  <p className="p-welcome">
-                    Chúng tôi chào đón các em tại CTECH!
-                  </p>
+            {/* PAGE 4: PRINCIPAL MESSAGE - TS. LÊ KIM DUNG (EXECUTIVE EDITORIAL REDESIGN) */}
+            <div className="fb-leaf-node fb3d-page pr2-page">
+              <div className="pr2-top">
+                <div className="fw2-bar-row">
+                  <span className="fw2-eyebrow">TÂM THƯ HIỆU TRƯỞNG</span>
+                  <span className="fw2-num-badge">04</span>
                 </div>
-                <div className="fb3d-principal-photo-wrap">
-                  <div className="p-photo-accent" />
-                  <SafeImage src="/brochure/principal_le_kim_dung.jpg" alt="TS. Lê Kim Dung - Hiệu trưởng Trường CTECH" />
+
+                <div className="pr2-hero">
+                  <div className="pr2-text">
+                    <h3 className="pr2-name">TS. Lê Kim Dung</h3>
+                    <span className="pr2-role">Hiệu trưởng Trường CĐ Kỹ thuật – Công nghệ Bách Khoa</span>
+                    <div className="fw2-accent" />
+                    <p className="pr2-body">
+                      Học tập tại CTECH không chỉ là trang bị kiến thức mà còn là hành trình chinh phục tương lai. Chúng tôi cam kết mang đến cho sinh viên một môi trường học tập hiện đại, giàu trải nghiệm, giúp các bạn tự tin bước vào thị trường lao động toàn cầu.
+                    </p>
+                    <div className="pr2-welcome-box">
+                      <span>Chúng tôi chào đón các em tại CTECH!</span>
+                    </div>
+                  </div>
+
+                  <div className="pr2-portrait-wrap">
+                    <SafeImage src="/brochure/principal_le_kim_dung.jpg" alt="TS. Lê Kim Dung - Hiệu trưởng Trường CTECH" />
+                    <div className="pr2-portrait-cap">
+                      <strong>TS. Lê Kim Dung</strong>
+                      <span>Hiệu trưởng CTECH</span>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div className="fb3d-principal-quote-banner">
-                <span className="q-icon">“</span>
-                <div className="q-body">
-                  <strong>Nâng tầm tri thức<br />Kiến tạo tương lai</strong>
+
+              <div className="pr2-quote-box">
+                <span className="pr2-q-bg" aria-hidden="true">“</span>
+                <div className="pr2-q-content">
+                  <div className="pr2-q-lines">
+                    <strong>Nâng tầm tri thức</strong>
+                    <strong className="is-gold">Kiến tạo tương lai</strong>
+                  </div>
+                  <div className="pr2-q-divider" />
                   <small>— TS. Lê Kim Dung · Hiệu trưởng Trường Cao đẳng Kỹ thuật – Công nghệ Bách Khoa (CTECH)</small>
                 </div>
               </div>
+
               <div className="fb3d-page-foot">
                 <span>THÔNG ĐIỆP HIỆU TRƯỞNG</span>
                 <span>TRANG 04 / {TOTAL_PAGES}</span>
@@ -989,32 +1073,42 @@ export const SalekitFlipbook: React.FC = () => {
             </div>
 
             {/* PAGE 5: HEYZINE-STYLE TOC (BRAND GREEN + GOLD ACCENT) */}
-            <div className="fb-leaf-node fb3d-page fb3d-toc-page">
-              <div className="fb3d-toc-inner">
-                <div className="fb3d-toc-left-col" {...stopFlipProps}>
-                  <span className="fb3d-eyebrow">MỤC LỤC</span>
-                  {TOC_ITEMS.slice(0, 9).map((it) => (
-                    <button key={it.pageNum} type="button" className="toc-num-btn" onClick={() => flipTo(it.pageIdx)}>
-                      {it.pageNum}
-                    </button>
-                  ))}
-                </div>
-                <div className="fb3d-toc-right-col" {...stopFlipProps}>
-                  {TOC_ITEMS.slice(0, 9).map((it) => (
-                    <button key={it.pageNum} type="button" className="toc-label-btn" onClick={() => flipTo(it.pageIdx)}>
-                      {it.label}
-                    </button>
-                  ))}
-                  <div className="fb3d-toc-extra">
-                    <button type="button" onClick={() => flipTo(TOTAL_PAGES - 14)}>
-                      {TOTAL_PAGES - 13} · Sự kiện – Lễ hội &amp; Hoạt động Sinh viên CTECH
-                    </button>
-                    <button type="button" onClick={() => flipTo(TOTAL_PAGES - 2)}>
-                      {TOTAL_PAGES - 1} · CTECH Cam kết &amp; Roadmap Nhập học
-                    </button>
-                  </div>
+            <div className="fb-leaf-node fb3d-page tc2-page">
+              <div className="tc2-head">
+                <span className="tc2-kicker">CẨM NANG TUYỂN SINH CTECH</span>
+                <h2 className="tc2-title">
+                  Mục lục
+                </h2>
+                <span className="tc2-rule" aria-hidden="true" />
+              </div>
+
+              <div className="fb3d-toc-inner tc2-list" {...stopFlipProps}>
+                {TOC_ITEMS.slice(0, 9).map((it) => (
+                  <button key={it.pageNum} type="button" className="tc2-row" onClick={() => flipTo(it.pageIdx)}>
+                    <span className="tc2-num">{it.pageNum}</span>
+                    <span className="tc2-label">{it.label}</span>
+                    <ChevronRight className="tc2-arrow" size={15} />
+                  </button>
+                ))}
+
+                <div className="tc2-extra">
+                  <button type="button" className="tc2-chip" onClick={() => flipTo(TOTAL_PAGES - 14)}>
+                    <span className="tc2-chip-num">{TOTAL_PAGES - 13}</span>
+                    <span>Sự kiện – Lễ hội &amp; Hoạt động Sinh viên CTECH</span>
+                  </button>
+                  <button type="button" className="tc2-chip" onClick={() => flipTo(TOTAL_PAGES - 2)}>
+                    <span className="tc2-chip-num">{TOTAL_PAGES - 1}</span>
+                    <span>CTECH Cam kết &amp; Roadmap Nhập học</span>
+                  </button>
                 </div>
               </div>
+
+              <div className="tc2-logo">
+                <span className="tc2-logo-line" aria-hidden="true" />
+                <SafeImage src="/brochure/ctech_logo_white.png" alt="Logo Cao đẳng CTECH" />
+                <span className="tc2-logo-line" aria-hidden="true" />
+              </div>
+
               <div className="fb3d-page-foot">
                 <span>BẤM VÀO MỤC ĐỂ LẬT TRANG</span>
                 <span>TRANG 05 / {TOTAL_PAGES}</span>
@@ -1022,32 +1116,57 @@ export const SalekitFlipbook: React.FC = () => {
             </div>
 
             {/* PAGE 4: LỊCH SỬ HÌNH THÀNH (CTECH 2008 · 2019) */}
-            <div className="fb-leaf-node fb3d-page">
-              <span className="fb3d-eyebrow">NỀN TẢNG VỮNG CHẮC TỪ 2008</span>
-              <h2>Lịch sử Hình thành</h2>
-              <p className="fb3d-history-intro">
-                Được thành lập bởi các giáo sư và tiến sĩ của Đại học Bách Khoa Hà Nội, trường CTECH là cơ sở giáo dục nghề nghiệp uy tín, hướng đến mục tiêu trang bị toàn diện cho sinh viên về kiến thức chuyên môn, kỹ năng nghề nghiệp và hiểu biết xã hội, giúp họ tự tin hòa nhập thị trường lao động trong nước và quốc tế.
-              </p>
-              <div className="fb3d-history-grid">
-                <div className="fb3d-history-timeline">
-                  <div className="fb3d-history-milestone">
-                    <span className="year-pill">2008</span>
-                    <p>Ngày <strong>01/10/2008</strong> chính thức thành lập Trường Cao đẳng Kỹ thuật – Công nghệ Bách Khoa (CTECH).</p>
-                  </div>
-                  <div className="fb3d-history-milestone">
-                    <span className="year-pill">2019</span>
-                    <p>Trường CTECH chính thức trở thành thành viên của <strong>Hải Phong Group</strong> – đơn vị hoạt động trong các lĩnh vực:</p>
-                    <ul>
-                      <li>Phái cử &amp; cung ứng nhân lực</li>
-                      <li>Giáo dục &amp; đào tạo</li>
-                      <li>Phân phối &amp; bảo dưỡng ô tô</li>
-                      <li>Tư vấn đầu tư &amp; phát triển dự án</li>
-                    </ul>
-                  </div>
+            <div className="fb-leaf-node fb3d-page hs2-page">
+              <div className="mv2-head">
+                <div className="fw2-bar-row">
+                  <span className="fw2-eyebrow">NỀN TẢNG VỮNG CHẮC TỪ 2008</span>
+                  <span className="fw2-num-badge">06</span>
                 </div>
-                <div className="fb3d-history-photo">
-                  <div className="fb3d-history-accent" />
+                <h2>
+                  Lịch sử <span>Hình thành</span>
+                </h2>
+              </div>
+
+              <p className="hs2-intro">
+                Được thành lập bởi <strong>các giáo sư và tiến sĩ của Đại học Bách Khoa Hà Nội</strong>, trường CTECH là cơ sở giáo dục nghề nghiệp uy tín, hướng đến mục tiêu trang bị toàn diện cho sinh viên về kiến thức chuyên môn, kỹ năng nghề nghiệp và hiểu biết xã hội, giúp họ tự tin hòa nhập thị trường lao động trong nước và quốc tế.
+              </p>
+
+              <div className="hs2-body">
+                <ol className="hs2-timeline">
+                  <li className="hs2-step hs2-step--green">
+                    <div className="hs2-year-row">
+                      <span className="hs2-node" aria-hidden="true" />
+                      <span className="hs2-year">2008</span>
+                      <span className="hs2-tag">Thành lập</span>
+                    </div>
+                    <p>
+                      Ngày <strong>01/10/2008</strong> chính thức thành lập Trường Cao đẳng Kỹ thuật – Công nghệ Bách Khoa (CTECH).
+                    </p>
+                  </li>
+                  <li className="hs2-step hs2-step--gold">
+                    <div className="hs2-year-row">
+                      <span className="hs2-node" aria-hidden="true" />
+                      <span className="hs2-year">2019</span>
+                      <span className="hs2-tag">Hải Phong Group</span>
+                    </div>
+                    <p>
+                      Trường CTECH chính thức trở thành thành viên của <strong>Hải Phong Group</strong> – đơn vị hoạt động trong các lĩnh vực:
+                    </p>
+                    <ul className="hs2-fields">
+                      <li><Users size={13} /> Phái cử &amp; cung ứng nhân lực</li>
+                      <li><BookOpen size={13} /> Giáo dục &amp; đào tạo</li>
+                      <li><Car size={13} /> Phân phối &amp; bảo dưỡng ô tô</li>
+                      <li><TrendingUp size={13} /> Tư vấn đầu tư &amp; phát triển dự án</li>
+                    </ul>
+                  </li>
+                </ol>
+
+                <div className="hs2-photo">
                   <SafeImage src="/brochure/p08_1.jpg" alt="Tòa nhà Trường Cao đẳng Kỹ thuật - Công nghệ Bách Khoa (CTECH)" />
+                  <span className="hs2-seal" aria-hidden="true">
+                    <small>SINCE</small>
+                    <strong>2008</strong>
+                  </span>
                 </div>
               </div>
               <div className="fb3d-page-foot">
@@ -1056,29 +1175,78 @@ export const SalekitFlipbook: React.FC = () => {
               </div>
             </div>
 
-            {/* PAGE 7: SỨ MỆNH & TẦM NHÌN */}
-            <div className="fb-leaf-node fb3d-page">
-              <span className="fb3d-eyebrow">ĐỊNH HƯỚNG PHÁT TRIỂN</span>
-              <h2>Sứ mệnh &amp; Tầm nhìn</h2>
-              <div className="fb3d-mission-box">
-                <h3>SỨ MỆNH</h3>
-                <p>Đào tạo nguồn nhân lực chất lượng cao, góp phần nâng tầm giá trị con người Việt Nam.</p>
-              </div>
-              <div className="fb3d-vision-card">
-                <div className="fb3d-vision-left">
-                  <h3>TẦM NHÌN</h3>
-                  <p>
-                    CTECH hướng tới mục tiêu trở thành cơ sở đào tạo nguồn nhân lực hàng đầu trong lĩnh vực kỹ thuật và công nghệ, đồng thời hợp tác với doanh nghiệp để thúc đẩy hoạt động kinh doanh quốc tế và nâng cao giá trị của nguồn nhân lực Việt Nam.
-                  </p>
+            {/* PAGE 7: SỨ MỆNH & TẦM NHÌN (ELEVATED EDITORIAL REDESIGN) */}
+            <div className="fb-leaf-node fb3d-page mv2-page">
+              <div className="mv2-head">
+                <div className="fw2-bar-row">
+                  <span className="fw2-eyebrow">ĐỊNH HƯỚNG PHÁT TRIỂN</span>
+                  <span className="fw2-num-badge">07</span>
                 </div>
-                <div className="fb3d-vision-quote">
-                  <span className="q-mark">“</span>
-                  <strong>Từ nền tảng vững chắc đến tầm nhìn toàn cầu</strong>
+                <h2>
+                  Sứ mệnh <span>&amp; Tầm nhìn</span>
+                </h2>
+              </div>
+
+              <div className="mv2-duo">
+                <div className="mv2-mission-card">
+                  <span className="mv2-ghost-num" aria-hidden="true">01</span>
+                  <span className="mv2-medal mv2-medal--mission" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" width="26" height="26" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="14" cy="18" r="10" stroke="currentColor" strokeWidth="1.8" opacity="0.55" />
+                      <circle cx="14" cy="18" r="6" stroke="currentColor" strokeWidth="1.9" />
+                      <circle cx="14" cy="18" r="2.2" fill="currentColor" />
+                      <path d="M15.6 16.4 27 5" stroke="#f7ca44" strokeWidth="2.1" />
+                      <path d="M23.4 4.2v4.4h4.4" stroke="#f7ca44" strokeWidth="2.1" />
+                    </svg>
+                  </span>
+                  <div className="mv2-mission-body">
+                    <span className="mv2-card-kicker">SỨ MỆNH</span>
+                    <p>
+                      Đào tạo nguồn nhân lực chất lượng cao, góp phần nâng tầm giá trị con người Việt Nam.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mv2-link" aria-hidden="true">
+                  <span className="mv2-link-dot" />
+                </div>
+
+                <div className="mv2-vision-card">
+                  <span className="mv2-ghost-num" aria-hidden="true">02</span>
+                  <div className="mv2-vision-left">
+                    <div className="mv2-vision-head">
+                      <span className="mv2-medal mv2-medal--vision" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" width="26" height="26" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="14.5" cy="18" r="9.5" stroke="currentColor" strokeWidth="1.9" />
+                          <path d="M5 18h19" stroke="currentColor" strokeWidth="1.6" />
+                          <path d="M14.5 8.5c3.4 3 3.4 16 0 19c-3.4-3-3.4-16 0-19z" stroke="currentColor" strokeWidth="1.6" />
+                          <path
+                            d="M26 2.5l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3z"
+                            fill="#ffffff"
+                            stroke="currentColor"
+                            strokeWidth="1.1"
+                          />
+                        </svg>
+                      </span>
+                      <span className="mv2-v-kicker">TẦM NHÌN</span>
+                    </div>
+                    <p>
+                      CTECH hướng tới mục tiêu trở thành cơ sở đào tạo nguồn nhân lực hàng đầu trong lĩnh vực kỹ thuật và công nghệ, đồng thời hợp tác với doanh nghiệp để thúc đẩy hoạt động kinh doanh quốc tế và nâng cao giá trị của nguồn nhân lực Việt Nam.
+                    </p>
+                  </div>
+                  <div className="mv2-vision-quote">
+                    <span className="mv2-vq-mark">“</span>
+                    <strong>Từ nền tảng vững chắc đến tầm nhìn toàn cầu</strong>
+                  </div>
                 </div>
               </div>
-              <div className="fb3d-org-aerial">
-                <div className="fb3d-org-mini">
-                  <strong>Cơ cấu Tổ chức Chính quy</strong>
+
+              <div className="mv2-org-row">
+                <div className="mv2-org-card">
+                  <div className="mv2-org-head">
+                    <span className="mv2-org-ico"><Building2 size={14} /></span>
+                    <strong>Cơ cấu Tổ chức Chính quy</strong>
+                  </div>
                   <ul>
                     <li><strong>Ban Quản trị &amp; Ban Giám hiệu:</strong> Định hướng chiến lược &amp; điều hành trực tiếp.</li>
                     <li><strong>Hội đồng Khoa học &amp; Đào tạo:</strong> Chuẩn hóa giáo trình gắn thực tiễn doanh nghiệp.</li>
@@ -1086,30 +1254,43 @@ export const SalekitFlipbook: React.FC = () => {
                     <li><strong>7 Khoa Đào tạo Trực thuộc:</strong> Quản lý 34 chuyên ngành thực chiến 70%.</li>
                   </ul>
                 </div>
-                <div className="fb3d-aerial-thumb">
-                  <SafeImage src="/brochure/ctech_official/p11_01.jpg" alt="Toàn cảnh Campus CTECH từ trên cao" />
+
+                <div className="mv2-org-photo">
+                  <SafeImage src="/brochure/ctech_official/p11_01.jpg" alt="Tập thể Cán bộ, Giảng viên và Sinh viên CTECH" />
                 </div>
               </div>
+
               <div className="fb3d-page-foot">
                 <span>SỨ MỆNH · TẦM NHÌN</span>
                 <span>TRANG 07 / {TOTAL_PAGES}</span>
               </div>
             </div>
 
-            {/* PAGE 8: MÔ HÌNH TRƯỜNG THỰC NGHIỆM ĐẠT CHUẨN 5C (ZIG-ZAG BROCHURE LAYOUT) */}
-            <div className="fb-leaf-node fb3d-page">
-              <div className="fb3d-5c-banner-head">
-                <div className="left">
-                  <span className="fb3d-eyebrow" style={{ marginBottom: '2px' }}>MÔ HÌNH TRƯỜNG THỰC NGHIỆM</span>
-                  <h2>ĐẠT CHUẨN</h2>
+            {/* PAGE 8: MÔ HÌNH TRƯỜNG THỰC NGHIỆM ĐẠT CHUẨN 5C (ELEVATED ZIG-ZAG) */}
+            <div className="fb-leaf-node fb3d-page c5-page">
+              <div className="c5-head">
+                <div className="c5-head-left">
+                  <span className="fw2-eyebrow">MÔ HÌNH TRƯỜNG THỰC NGHIỆM</span>
+                  <h2>
+                    ĐẠT CHUẨN <span>5C</span>
+                  </h2>
                 </div>
-                <span className="fb3d-5c-gold-num">5C</span>
+                <div className="c5-seal" aria-hidden="true">
+                  <strong>5C</strong>
+                  <span>CHUẨN MỰC</span>
+                </div>
               </div>
-              <div className="fb3d-5c-zigzag">
-                <div className="fb3d-5c-row">
-                  <div className="fb3d-5c-img"><SafeImage src="/brochure/ctech_official/p15_01.jpg" alt="Cơ sở vật chất hiện đại CTECH" /></div>
-                  <div className="fb3d-5c-card">
-                    <h4><span className="gold-c">C</span>ơ sở vật chất hiện đại</h4>
+
+              <div className="c5-list">
+                <div className="c5-row">
+                  <div className="c5-img">
+                    <SafeImage src="/brochure/ctech_official/p15_01.jpg" alt="Cơ sở vật chất hiện đại CTECH" />
+                  </div>
+                  <div className="c5-card">
+                    <h4 className="c5-title">
+                      <span className="c5-big-c">C</span>
+                      <span>ơ sở vật chất hiện đại</span>
+                    </h4>
                     <ul>
                       <li>Tiêu chuẩn quốc tế.</li>
                       <li>Trang thiết bị tối tân phục vụ học tập – nghiên cứu.</li>
@@ -1117,21 +1298,31 @@ export const SalekitFlipbook: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="fb3d-5c-row reverse">
-                  <div className="fb3d-5c-card">
-                    <h4><span className="gold-c">C</span>hương trình giảng dạy linh hoạt – thực tiễn</h4>
+                <div className="c5-row is-rev">
+                  <div className="c5-card">
+                    <h4 className="c5-title">
+                      <span className="c5-big-c">C</span>
+                      <span>hương trình giảng dạy linh hoạt – thực tiễn</span>
+                    </h4>
                     <ul>
                       <li>70% thực hành, thực tập tối thiểu 6 tháng.</li>
                       <li>Tham gia dự án thực tế ngay trong quá trình học.</li>
                     </ul>
                   </div>
-                  <div className="fb3d-5c-img"><SafeImage src="/brochure/ctech_official/p15_02.jpg" alt="Thực hành tại CTECH" /></div>
+                  <div className="c5-img">
+                    <SafeImage src="/brochure/ctech_official/p15_02.jpg" alt="Thực hành tại CTECH" />
+                  </div>
                 </div>
 
-                <div className="fb3d-5c-row">
-                  <div className="fb3d-5c-img"><SafeImage src="/brochure/p08_0.jpg" alt="Giảng viên chuyên gia CTECH" /></div>
-                  <div className="fb3d-5c-card">
-                    <h4><span className="gold-c">C</span>hất lượng giảng viên cao, đến từ Doanh nghiệp lớn</h4>
+                <div className="c5-row">
+                  <div className="c5-img">
+                    <SafeImage src="/brochure/p08_0.jpg" alt="Giảng viên chuyên gia CTECH" />
+                  </div>
+                  <div className="c5-card">
+                    <h4 className="c5-title">
+                      <span className="c5-big-c">C</span>
+                      <span>hất lượng giảng viên cao, đến từ Doanh nghiệp lớn</span>
+                    </h4>
                     <ul>
                       <li>Đội ngũ giảng viên giỏi chuyên môn, tâm huyết giảng dạy.</li>
                       <li>Đến từ các doanh nghiệp lớn, mang lại kinh nghiệm thực tế quý báu cho sinh viên.</li>
@@ -1139,21 +1330,31 @@ export const SalekitFlipbook: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="fb3d-5c-row reverse">
-                  <div className="fb3d-5c-card">
-                    <h4><span className="gold-c">C</span>am kết phát triển toàn diện</h4>
+                <div className="c5-row is-rev">
+                  <div className="c5-card">
+                    <h4 className="c5-title">
+                      <span className="c5-big-c">C</span>
+                      <span>am kết phát triển toàn diện</span>
+                    </h4>
                     <ul>
                       <li>Kiến thức, Kỹ năng, Ngoại ngữ, Văn hoá, Thể chất, Kỷ luật.</li>
                       <li>Đủ năng lực khởi nghiệp sau khi tốt nghiệp.</li>
                     </ul>
                   </div>
-                  <div className="fb3d-5c-img"><SafeImage src="/brochure/ctech_official/p13_02.jpg" alt="Phát triển toàn diện sinh viên" /></div>
+                  <div className="c5-img">
+                    <SafeImage src="/brochure/ctech_official/p13_02.jpg" alt="Phát triển toàn diện sinh viên" />
+                  </div>
                 </div>
 
-                <div className="fb3d-5c-row">
-                  <div className="fb3d-5c-img"><SafeImage src="/brochure/p34_0.jpg" alt="Hợp tác quốc tế CTECH" /></div>
-                  <div className="fb3d-5c-card">
-                    <h4><span className="gold-c">C</span>hú trọng Hợp tác quốc tế &amp; Liên kết Doanh nghiệp</h4>
+                <div className="c5-row">
+                  <div className="c5-img">
+                    <SafeImage src="/brochure/p34_0.jpg" alt="Hợp tác quốc tế CTECH" />
+                  </div>
+                  <div className="c5-card">
+                    <h4 className="c5-title">
+                      <span className="c5-big-c">C</span>
+                      <span>hú trọng Hợp tác quốc tế &amp; Liên kết Doanh nghiệp</span>
+                    </h4>
                     <ul>
                       <li>500+ đối tác Doanh nghiệp trong &amp; ngoài nước, quỹ học bổng lớn.</li>
                       <li>100% cơ hội việc làm &amp; liên kết ĐH học lên cao.</li>
@@ -1161,20 +1362,22 @@ export const SalekitFlipbook: React.FC = () => {
                   </div>
                 </div>
               </div>
+
               <div className="fb3d-page-foot">
                 <span>MÔ HÌNH ĐẠT CHUẨN 5C</span>
                 <span>TRANG 08 / {TOTAL_PAGES}</span>
               </div>
             </div>
 
-            {/* PAGE 9: S-CURVE ROADMAP */}
-            <div className="fb-leaf-node fb3d-page">
-              <span className="fb3d-eyebrow">SƠ ĐỒ ROADMAP</span>
-              <h2>Lộ trình Đào tạo Toàn diện</h2>
-              <p className="fb3d-subnote">Bấm vào từng điểm chốt trên cung đường để xem chi tiết từng giai đoạn.</p>
+            {/* PAGE 9: COMPREHENSIVE TRAINING JOURNEY */}
+            <div className="fb-leaf-node fb3d-page rm-v2-page">
+              <div className="rm-v2-page-head">
+                <h2>Lộ trình Đào tạo Toàn diện</h2>
+                <p className="rm-v2-sub">Hành trình 3 năm bứt phá từ Tân sinh viên đến Kỹ sư, Cử nhân thực hành toàn cầu · Chạm từng chặng để xem chi tiết.</p>
+              </div>
               <RoadmapSCurve />
               <div className="fb3d-page-foot">
-                <span>ROADMAP ĐÀO TẠO</span>
+                <span>LỘ TRÌNH ĐÀO TẠO TOÀN DIỆN</span>
                 <span>TRANG 09 / {TOTAL_PAGES}</span>
               </div>
             </div>
@@ -1312,9 +1515,16 @@ export const SalekitFlipbook: React.FC = () => {
             </div>
 
             {/* PAGE 15: MIND MAP 7 FACULTIES & SUB-MAJORS */}
-            <div className="fb-leaf-node fb3d-page fb3d-puzzle-page">
-              <span className="fb3d-eyebrow">SƠ ĐỒ HỆ THỐNG ĐÀO TẠO CTECH</span>
-              <h2>7 Khoa Đào tạo · 34 Chuyên ngành</h2>
+            <div className="fb-leaf-node fb3d-page fb3d-puzzle-page mm2-page">
+              <div className="mm2-head">
+                <div>
+                  <span className="mm2-kicker">SƠ ĐỒ HỆ THỐNG ĐÀO TẠO CTECH</span>
+                  <h2 className="mm2-title">
+                    <span>7</span> Khoa Đào tạo · <span>{CTECH_MAJORS.length}</span> Chuyên ngành
+                  </h2>
+                </div>
+                <SafeImage className="mm2-head-logo" src="/brochure/ctech_logo_white.png" alt="Logo CTECH" />
+              </div>
               <FacultyPuzzleMap
                 ctechMajors={CTECH_MAJORS}
                 onFlipTo={flipTo}
@@ -1326,65 +1536,60 @@ export const SalekitFlipbook: React.FC = () => {
               </div>
             </div>
 
-            {/* PAGE 16: BROCHURE GREETINGS OPENER BEFORE 34 MAJORS */}
-            <div className="fb-leaf-node fb3d-page fb3d-greeting-page">
-              <div className="gr-hero-card">
-                <div className="gr-hero-bg">
-                  <SafeImage src="/brochure/ctech_official/p11_02.jpg" alt="Toàn cảnh 5 tòa nhà CTECH từ trên cao" />
-                </div>
-                <div className="gr-hero-overlay">
-                  <img src="/brochure/ctech_logo_white.png" alt="CTECH Logo" className="gr-hero-logo" />
-                  <span className="gr-hero-kicker">CHÀO MỪNG ĐẾN VỚI HỆ THỐNG ĐÀO TẠO CTECH</span>
-                  <h2>7 Khoa Chuyên môn<br /><span>34 Chuyên ngành Thực chiến</span></h2>
-                </div>
+            {/* PAGE 16: FULL-BLEED CHAPTER OPENER BEFORE 34 MAJORS */}
+            <div className="fb-leaf-node fb3d-page fb3d-greeting-page gr-full-opener">
+              <div className="gr-full-bg" aria-hidden="true">
+                <SafeImage src="/brochure/ctech_official/p11_02.jpg" alt="Toàn cảnh 5 tòa nhà CTECH từ trên cao" />
               </div>
+              <div className="gr-full-scrim" aria-hidden="true" />
 
-              <div className="gr-quote-strip">
-                <span className="gr-q-mark">“</span>
-                <div>
-                  <p>
-                    Trường CTECH đào tạo đa ngành nghề, đa lĩnh vực với <strong>34 chuyên ngành</strong> thuộc <strong>07 khoa chuyên môn</strong> cùng phương châm <strong>Thực học – Thực hành – Thực nghiệp</strong> (70% thực hành tại xưởng &amp; phòng Lab 22.000m²), giúp bạn chọn đúng ngành phù hợp năng lực và <strong>100% sinh viên ra trường có việc làm</strong>.
-                  </p>
+              <div className="gr-full-content">
+                <div className="gr-full-top">
+                  <img src="/brochure/ctech_logo_white.png" alt="CTECH Logo" className="gr-full-logo" />
                 </div>
-              </div>
 
-              <div className="gr-photo-trio">
-                <div className="gr-photo-card">
-                  <SafeImage src="/brochure/ctech_official/p16_01.jpg" alt="Thực tập doanh nghiệp VinFast" />
-                  <div className="gr-photo-cap">
-                    <strong>Thực tập 500+ Đối tác FDI</strong>
-                    <span>Nissan, VinFast, Toyota, Pegatron</span>
+                <div className="gr-full-main">
+                  <div className="gr-full-title-block">
+                    <div className="gr-full-accent-bar" />
+                    <span className="gr-full-kicker">CHÀO MỪNG ĐẾN VỚI HỆ THỐNG ĐÀO TẠO CTECH</span>
+                    <h2>
+                      7 Khoa Chuyên môn
+                      <br />
+                      <span>34 Chuyên ngành Thực chiến</span>
+                    </h2>
+                  </div>
+
+                  <div className="gr-full-stats">
+                    <div className="gr-stat-pill">
+                      <strong>07</strong>
+                      <span>Khoa chuyên môn</span>
+                    </div>
+                    <div className="gr-stat-pill">
+                      <strong>34</strong>
+                      <span>Chuyên ngành</span>
+                    </div>
+                    <div className="gr-stat-pill">
+                      <strong>70%</strong>
+                      <span>Thực hành Xưởng &amp; Lab</span>
+                    </div>
+                    <div className="gr-stat-pill">
+                      <strong>100%</strong>
+                      <span>Có việc làm</span>
+                    </div>
+                  </div>
+
+                  <div className="gr-full-quote">
+                    <span className="gr-fq-mark">“</span>
+                    <p>
+                      Trường CTECH đào tạo đa ngành nghề, đa lĩnh vực với <strong>34 chuyên ngành</strong> thuộc <strong>07 khoa chuyên môn</strong> cùng phương châm <strong>Thực học – Thực hành – Thực nghiệp</strong> (70% thực hành tại xưởng &amp; phòng Lab 22.000m²), giúp bạn chọn đúng ngành phù hợp năng lực và <strong>100% sinh viên ra trường có việc làm</strong>.
+                    </p>
                   </div>
                 </div>
-                <div className="gr-photo-card">
-                  <SafeImage src="/brochure/ctech_official/p16_03.jpg" alt="Thực hành phòng Lab & Bệnh viện" />
-                  <div className="gr-photo-cap">
-                    <strong>70% Thực hành Lab &amp; Xưởng</strong>
-                    <span>Thiết bị chuẩn Nhật · Đức · Hàn</span>
-                  </div>
-                </div>
-                <div className="gr-photo-card">
-                  <SafeImage src="/brochure/ctech_official/p20_01.jpg" alt="Giao lưu văn hóa & việc làm quốc tế" />
-                  <div className="gr-photo-cap">
-                    <strong>Hội nhập &amp; Việc làm Toàn cầu</strong>
-                    <span>Phái cử Nhật Bản, Đức, Hàn Quốc</span>
-                  </div>
-                </div>
-              </div>
 
-              <div className="gr-cta-bar" {...stopFlipProps}>
-                <div className="gr-cta-info">
-                  <strong>Sẵn sàng khám phá chi tiết từng chuyên ngành?</strong>
-                  <span>Bấm để mở ngay trang ngành đầu tiên hoặc lật trang tiếp theo</span>
+                <div className="fb3d-page-foot light gr-full-foot">
+                  <span>CHÀO MỪNG KHỐI CHUYÊN NGÀNH</span>
+                  <span>TRANG 16 / {TOTAL_PAGES}</span>
                 </div>
-                <button type="button" className="gr-start-btn" onClick={() => flipTo(16)}>
-                  Khám phá 34 Ngành →
-                </button>
-              </div>
-
-              <div className="fb3d-page-foot">
-                <span>CHÀO MỪNG KHỐI CHUYÊN NGÀNH</span>
-                <span>TRANG 16 / {TOTAL_PAGES}</span>
               </div>
             </div>
 
@@ -1452,24 +1657,24 @@ export const SalekitFlipbook: React.FC = () => {
 
               const mainKnowledgeItems = knowledgeItems.slice(0, 3);
               const jobText = major.careers || major.careerNote || '';
-              const jobBullets = splitAllBullets(jobText).slice(0, 4);
-              const HeroIcon = getMajorHeroIcon(major.id);
-              const practicePctText = formatPracticePct(major);
-              const titleLenCls = major.name.length > 40 ? 'len-xl' : major.name.length > 26 ? 'len-lg' : '';
+              const jobBullets = splitAllBullets(jobText).slice(0, 5);
+              const titleLen = major.name.length;
+              const titleLenCls =
+                titleLen > 38 ? 'len-xxl' : titleLen > 29 ? 'len-xl' : titleLen > 22 ? 'len-lg' : titleLen > 15 ? 'len-md' : '';
 
               return (
                 <div key={major.id} className="fb-leaf-node fb3d-page vid-page-single mj-page">
                   <div className="mj-hero">
                     <div className="mj-hero-left">
                       <div className="mj-kicker-row">
-                        <span className="mj-kicker">{stripFacultyPrefix(major.faculty)} · CTECH</span>
+                        <span className="mj-kicker">{stripFacultyPrefix(major.faculty)}</span>
                       </div>
                       <h2 className={`mj-title ${titleLenCls}`}>{major.name}</h2>
-                      <p className="mj-overview">{truncateClean(major.overview, 170)}</p>
+                      <p className="mj-overview">{major.overview.trim()}</p>
                       <div className="mj-pills">
-                        <span className="mj-pill-code">
-                          {major.code ? `Mã ngành: ${major.code}` : 'CTECH · Thực hành'}
-                        </span>
+                        {major.code && /^\d{5,}$/.test(major.code.trim()) && (
+                          <span className="mj-pill-code">Mã ngành: {major.code.trim()}</span>
+                        )}
                         <div className="mj-top-actions" {...stopFlipProps}>
                           <button
                             type="button"
@@ -1499,9 +1704,6 @@ export const SalekitFlipbook: React.FC = () => {
                           alt={major.name}
                         />
                       </div>
-                      <div className={`mj-hero-badge ${idx % 2 === 1 ? 'gold' : ''}`}>
-                        <HeroIcon size={20} strokeWidth={2.2} />
-                      </div>
                     </div>
                   </div>
 
@@ -1509,7 +1711,7 @@ export const SalekitFlipbook: React.FC = () => {
                     <div className="mj-kpi-bar">
                       <div className="mj-kpi-item">
                         <div className="mj-kpi-ico">
-                          <Calendar size={18} strokeWidth={2.1} />
+                          <Clock size={16} strokeWidth={1.9} />
                         </div>
                         <div className="mj-kpi-txt">
                           <strong>{durationVal}</strong>
@@ -1518,29 +1720,27 @@ export const SalekitFlipbook: React.FC = () => {
                       </div>
                       <div className="mj-kpi-item">
                         <div className="mj-kpi-ico">
-                          <Layers size={18} strokeWidth={2.1} />
+                          <BookOpen size={16} strokeWidth={1.9} />
                         </div>
                         <div className="mj-kpi-txt">
                           <strong>{major.totalHours || `${theoryPct}%`}</strong>
                           <span>{major.totalHours ? 'Tổng giờ đào tạo' : 'Lý thuyết nền tảng'}</span>
                         </div>
                       </div>
-                      <div className="mj-kpi-item accent">
+                      <div className="mj-kpi-item">
                         <div className="mj-kpi-ico">
-                          <Gauge size={18} strokeWidth={2.1} />
+                          <Wrench size={16} strokeWidth={1.9} />
                         </div>
                         <div className="mj-kpi-txt">
                           <strong>{major.practiceHours || `${practicePct}%`}</strong>
-                          <span>
-                            {major.practiceHours ? `Giờ thực hành (${practicePctText})` : 'Xưởng & Phòng Lab'}
-                          </span>
+                          <span>{major.practiceHours ? 'Giờ thực hành' : 'Xưởng & Phòng Lab'}</span>
                         </div>
                       </div>
                     </div>
 
                     <div className="mj-sec">
                       <div className="mj-sec-title">
-                        <span className="mj-slash">//</span>
+                        <span className="mj-sec-bar" aria-hidden="true" />
                         <h3>Bạn sẽ được trang bị kỹ năng và kiến thức gì?</h3>
                       </div>
                       <div className="mj-learn-grid">
@@ -1548,14 +1748,14 @@ export const SalekitFlipbook: React.FC = () => {
                           const { head, body } = splitItem(item);
                           const CardIcon = getKnowledgeIcon(major.id, kIdx);
                           return (
-                            <div key={kIdx} className={`mj-learn-card tone-${kIdx}`}>
+                            <div key={kIdx} className="mj-learn-card">
                               <div className="mj-learn-head">
-                                <div className={`mj-learn-ico tone-${kIdx}`}>
-                                  <CardIcon size={16} strokeWidth={2.2} />
+                                <div className="mj-learn-ico">
+                                  <CardIcon size={15} strokeWidth={1.9} />
                                 </div>
                                 <strong>{head || `Trọng tâm 0${kIdx + 1}`}</strong>
                               </div>
-                              <p className="mj-learn-desc">{truncateClean(body, 155)}</p>
+                              <p className="mj-learn-desc">{body}</p>
                             </div>
                           );
                         })}
@@ -1565,16 +1765,18 @@ export const SalekitFlipbook: React.FC = () => {
                     <div className="mj-bottom">
                       <div className="mj-highlights">
                         <div className="mj-sec-title">
-                          <span className="mj-slash">//</span>
+                          <span className="mj-sec-bar" aria-hidden="true" />
                           <h3>Tại sao lại chọn {major.name}?</h3>
                         </div>
                         <ul className="mj-hl-list">
                           {whyItems.slice(0, 3).map((item, uIdx) => {
                             const { head, body } = splitItem(item);
-                            const label = head ? truncateClean(head, 78) : truncateClean(body, 88);
+                            const label = head || body;
                             return (
                               <li key={uIdx}>
-                                <CheckCircle2 size={14} className="mj-hl-tick" />
+                                <span className="mj-hl-tick-wrap" aria-hidden="true">
+                                  <Check size={11} strokeWidth={2.6} />
+                                </span>
                                 <span>{label}</span>
                               </li>
                             );
@@ -1584,7 +1786,7 @@ export const SalekitFlipbook: React.FC = () => {
 
                       <div className="mj-careers-card">
                         <div className="mj-careers-head">
-                          <Briefcase size={14} className="mj-careers-ico" />
+                          <BriefcaseBusiness size={14} className="mj-careers-ico" strokeWidth={1.9} />
                           <span>Cơ hội nghề nghiệp</span>
                         </div>
                         <div className="mj-careers-body">
@@ -1594,11 +1796,14 @@ export const SalekitFlipbook: React.FC = () => {
                           {jobBullets.length > 1 ? (
                             <ul className="mj-careers-list">
                               {jobBullets.map((jb, ji) => (
-                                <li key={ji}>{truncateClean(jb, 75)}</li>
+                                <li key={ji}>
+                                  <span className="mj-careers-bullet" aria-hidden="true" />
+                                  <span>{jb}</span>
+                                </li>
                               ))}
                             </ul>
                           ) : (
-                            <p className="mj-careers-fallback">{truncateClean(jobText, 185)}</p>
+                            <p className="mj-careers-fallback">{jobText}</p>
                           )}
                         </div>
                       </div>
@@ -1647,13 +1852,17 @@ export const SalekitFlipbook: React.FC = () => {
               </div>
             </div>
 
-            {/* PAGE 53: BROCHURE - MÔI TRƯỜNG NĂNG ĐỘNG, SÁNG TẠO */}
+            {/* PAGE 53: BROCHURE - MÔI TRƯỜNG NĂNG ĐỘNG */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_env_creative.jpg?v=7" alt="Môi trường năng động, sáng tạo tại CTECH" />
+                <SafeImage src="/brochure/ctech_env_creative.jpg?v=8" alt="Môi trường năng động tại CTECH" />
+                <div className="fb3d-fullposter-title tone-gold" style={{ top: '11%' }} aria-hidden="true">
+                  <strong>MÔI TRƯỜNG</strong>
+                  <span>NĂNG ĐỘNG</span>
+                </div>
               </div>
               <div className="fb3d-page-foot">
-                <span>MÔI TRƯỜNG NĂNG ĐỘNG, SÁNG TẠO</span>
+                <span>MÔI TRƯỜNG NĂNG ĐỘNG</span>
                 <span>TRANG {TOTAL_PAGES - 11} / {TOTAL_PAGES}</span>
               </div>
             </div>
@@ -1661,7 +1870,11 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 54: BROCHURE - CÙNG NHAU TOẢ SÁNG */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_shine_together.jpg?v=7" alt="Cùng nhau toả sáng tại CTECH" />
+                <SafeImage src="/brochure/ctech_shine_together.jpg?v=8" alt="Cùng nhau toả sáng tại CTECH" />
+                <div className="fb3d-fullposter-title tone-green" style={{ top: '11%' }} aria-hidden="true">
+                  <strong>CÙNG NHAU</strong>
+                  <span>TOẢ SÁNG</span>
+                </div>
               </div>
               <div className="fb3d-page-foot">
                 <span>CÙNG NHAU TOẢ SÁNG</span>
@@ -1672,7 +1885,11 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 55: BROCHURE - THỰC HÀNH HÔM NAY */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_practice_today.jpg?v=7" alt="Thực hành hôm nay tại CTECH" />
+                <SafeImage src="/brochure/ctech_practice_today.jpg?v=8" alt="Thực hành hôm nay tại CTECH" />
+                <div className="fb3d-fullposter-title tone-gold" style={{ top: '13%' }} aria-hidden="true">
+                  <strong>THỰC HÀNH</strong>
+                  <span>HÔM NAY</span>
+                </div>
               </div>
               <div className="fb3d-page-foot">
                 <span>THỰC HÀNH HÔM NAY</span>
@@ -1683,7 +1900,11 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 56: BROCHURE - THỰC CHIẾN TƯƠNG LAI */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_combat_future.jpg?v=7" alt="Thực chiến tương lai cùng CTECH" />
+                <SafeImage src="/brochure/ctech_combat_future.jpg?v=8" alt="Thực chiến tương lai cùng CTECH" />
+                <div className="fb3d-fullposter-title tone-green" style={{ top: '12%' }} aria-hidden="true">
+                  <strong>THỰC CHIẾN</strong>
+                  <span>TƯƠNG LAI</span>
+                </div>
               </div>
               <div className="fb3d-page-foot">
                 <span>THỰC CHIẾN TƯƠNG LAI</span>
@@ -1694,7 +1915,12 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 57: BROCHURE - CHƯƠNG TRÌNH HỌC BỔNG ĐA DẠNG */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_scholar_diversity.jpg?v=7" alt="Chương trình học bổng đa dạng tại CTECH" />
+                <SafeImage src="/brochure/ctech_scholar_diversity.jpg?v=8" alt="Chương trình học bổng đa dạng tại CTECH" />
+                <div className="fb3d-fullposter-title tone-gold" style={{ top: '3%' }} aria-hidden="true">
+                  <span className="is-lead">CHƯƠNG TRÌNH</span>
+                  <strong>HỌC BỔNG</strong>
+                  <span>ĐA DẠNG</span>
+                </div>
               </div>
               <div className="fb3d-page-foot">
                 <span>CHƯƠNG TRÌNH HỌC BỔNG ĐA DẠNG</span>
@@ -1705,7 +1931,12 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 58: BROCHURE - HỢP TÁC QUỐC TẾ RỘNG MỞ */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_intl_open.jpg?v=7" alt="Hợp tác quốc tế rộng mở tại CTECH" />
+                <SafeImage src="/brochure/ctech_intl_open.jpg?v=8" alt="Hợp tác quốc tế rộng mở tại CTECH" />
+                <div className="fb3d-fullposter-title tone-green" style={{ top: '3%' }} aria-hidden="true">
+                  <span className="is-lead">HỢP TÁC</span>
+                  <strong>QUỐC TẾ</strong>
+                  <span>RỘNG MỞ</span>
+                </div>
               </div>
               <div className="fb3d-page-foot">
                 <span>HỢP TÁC QUỐC TẾ RỘNG MỞ</span>
@@ -1713,24 +1944,32 @@ export const SalekitFlipbook: React.FC = () => {
               </div>
             </div>
 
-            {/* PAGE 59: BROCHURE - KỸ NĂNG NGHỀ & HOẠT ĐỘNG CTECH */}
+            {/* PAGE 59: BROCHURE - VỮNG KIẾN THỨC */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_skills_showcase.jpg?v=7" alt="Kỹ năng nghề và hoạt động sinh viên CTECH" />
+                <SafeImage src="/brochure/ctech_skills_showcase.jpg?v=7" alt="Vững kiến thức - hoạt động và đào tạo tại CTECH" />
+                <div className="fb3d-fullposter-title tone-gold" aria-hidden="true">
+                  <strong>VỮNG</strong>
+                  <span>KIẾN THỨC</span>
+                </div>
               </div>
               <div className="fb3d-page-foot">
-                <span>KỸ NĂNG NGHỀ &amp; HOẠT ĐỘNG CTECH</span>
+                <span>VỮNG KIẾN THỨC</span>
                 <span>TRANG {TOTAL_PAGES - 5} / {TOTAL_PAGES}</span>
               </div>
             </div>
 
-            {/* PAGE 60: BROCHURE - THỰC HÀNH ĐA NGÀNH & VĂN HOÁ */}
+            {/* PAGE 60: BROCHURE - CHẮC TAY NGHỀ */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_culture_skills.jpg?v=7" alt="Thực hành đa ngành và giao lưu văn hoá CTECH" />
+                <SafeImage src="/brochure/ctech_culture_skills.jpg?v=7" alt="Chắc tay nghề - thực hành đa ngành tại CTECH" />
+                <div className="fb3d-fullposter-title tone-green" aria-hidden="true">
+                  <strong>CHẮC</strong>
+                  <span>TAY NGHỀ</span>
+                </div>
               </div>
               <div className="fb3d-page-foot">
-                <span>THỰC HÀNH ĐA NGÀNH &amp; VĂN HOÁ</span>
+                <span>CHẮC TAY NGHỀ</span>
                 <span>TRANG {TOTAL_PAGES - 4} / {TOTAL_PAGES}</span>
               </div>
             </div>
@@ -1769,48 +2008,73 @@ export const SalekitFlipbook: React.FC = () => {
             </div>
 
             {/* PAGE 58: SCHOLARSHIPS & COMMITMENTS */}
-            <div className="fb-leaf-node fb3d-page">
-              <span className="fb3d-eyebrow">HỌC BỔNG · XÉT TUYỂN · QUYỀN LỢI</span>
-              <h2>Quỹ Học bổng 10 Tỷ đồng &amp; Cam kết</h2>
-              <div className="fb3d-scholar-poster">
-                <div className="sch-poster-card highlight">
-                  <div className="sch-poster-head">
-                    <Sparkles size={16} />
-                    <strong>QUỸ HỌC BỔNG TRỊ GIÁ 10 TỶ ĐỒNG</strong>
-                  </div>
-                  <ul>
-                    <li><strong>100 suất</strong> học bổng <strong>Nisso Kosan</strong> (tương đương 30–45 triệu đồng / 3 năm).</li>
-                    <li><strong>200 suất</strong> học bổng từ <strong>TSUNAGU</strong>.</li>
-                    <li>Quỹ học bổng của <strong>chính phủ Nhật Bản</strong> từ tập đoàn <strong>Terumo</strong>.</li>
-                    <li>Quỹ học bổng <strong>500 triệu đồng</strong> từ <strong>Hải Phong Group &amp; Việt Hồng Mitsubishi</strong>.</li>
-                    <li>Hàng trăm suất học bổng dành cho Sinh viên xuất sắc từ trường <strong>CTECH</strong> &amp; hỗ trợ 70% học phí Nhà nước (11 ngành đặc thù).</li>
-                  </ul>
+            <div className="fb-leaf-node fb3d-page sc2-page">
+              <div className="sc2-bg-photo" aria-hidden="true">
+                <SafeImage src="/brochure/scholarship_ceremony.jpg" alt="" />
+              </div>
+
+              <div className="mv2-head">
+                <div className="fw2-bar-row">
+                  <span className="fw2-eyebrow">HỌC BỔNG · XÉT TUYỂN · QUYỀN LỢI</span>
+                  <span className="fw2-num-badge">62</span>
+                </div>
+                <h2>
+                  Quỹ Học bổng <span>10 Tỷ đồng</span>
+                </h2>
+              </div>
+
+              <div className="sc2-fund">
+                <div className="sc2-fund-head">
+                  <span className="sc2-fund-kicker">
+                    <Sparkles size={13} /> QUỸ HỌC BỔNG TRỊ GIÁ
+                  </span>
+                  <span className="sc2-fund-amount">
+                    10 <small>TỶ ĐỒNG</small>
+                  </span>
                 </div>
 
-                <div className="sch-poster-card admissions">
-                  <div className="sch-poster-head">
-                    <BookOpen size={15} />
-                    <strong>Các hình thức xét tuyển bao gồm:</strong>
+                <div className="sc2-stats">
+                  <div className="sc2-stat">
+                    <strong>100 suất</strong>
+                    <span>Học bổng <b>Nisso Kosan</b></span>
+                    <em>tương đương 30–45 triệu đồng / 3 năm</em>
                   </div>
-                  <div className="sch-admit-pills">
-                    <span>✓ Theo học bạ</span>
-                    <span>✓ Theo điểm thi tốt nghiệp THPT</span>
+                  <div className="sc2-stat">
+                    <strong>200 suất</strong>
+                    <span>Học bổng từ <b>TSUNAGU</b></span>
+                  </div>
+                  <div className="sc2-stat">
+                    <strong>500 triệu</strong>
+                    <span>Từ <b>Hải Phong Group &amp; Việt Hồng Mitsubishi</b></span>
                   </div>
                 </div>
 
-                <div className="sch-poster-card">
-                  <div className="sch-poster-head">
-                    <Sparkles size={15} />
-                    <strong>Cam kết 100% Sinh viên nhận được các quyền lợi:</strong>
+                <ul className="sc2-more">
+                  <li>
+                    Quỹ học bổng của <b>chính phủ Nhật Bản</b> từ tập đoàn <b>Terumo</b>.
+                  </li>
+                  <li>
+                    Hàng trăm suất học bổng dành cho Sinh viên xuất sắc từ trường <b>CTECH</b> &amp; hỗ trợ <b>70% học phí</b> Nhà nước (11 ngành đặc thù).
+                  </li>
+                </ul>
+              </div>
+
+              <div className="sc2-admit">
+                <div className="sc2-admit-head">
+                  <BookOpen size={15} />
+                  <strong>Các hình thức xét tuyển bao gồm</strong>
+                </div>
+                <div className="sc2-admit-grid">
+                  <div className="sc2-admit-card">
+                    <span className="sc2-admit-num">01</span>
+                    <span className="sc2-admit-ico"><Check size={14} /></span>
+                    <strong>Theo học bạ</strong>
                   </div>
-                  <ul>
-                    <li>Học tập và phát triển kiến thức, kỹ năng toàn diện.</li>
-                    <li>Tối thiểu 6 tháng thực hành có thu nhập tại doanh nghiệp.</li>
-                    <li>Được tư vấn giới thiệu việc làm ngay khi tốt nghiệp.</li>
-                    <li>Cơ hội liên thông Đại học trong nước và Quốc tế.</li>
-                    <li>Cơ hội tham gia các chương trình trải nghiệm Quốc tế.</li>
-                    <li>Cơ hội nhận học bổng từ các tổ chức liên kết trong nước và quốc tế.</li>
-                  </ul>
+                  <div className="sc2-admit-card">
+                    <span className="sc2-admit-num">02</span>
+                    <span className="sc2-admit-ico"><Check size={14} /></span>
+                    <strong>Theo điểm thi tốt nghiệp THPT</strong>
+                  </div>
                 </div>
               </div>
               <div className="fb3d-page-foot">
@@ -1819,72 +2083,153 @@ export const SalekitFlipbook: React.FC = () => {
               </div>
             </div>
 
-            {/* PAGE 55: CTECH CAM KẾT (7 COMMITMENTS) */}
-            <div className="fb-leaf-node fb3d-page fb3d-commit-page">
-              <div className="fb3d-commit-head">
-                <span className="fb3d-eyebrow">CAM KẾT CHẤT LƯỢNG ĐÀO TẠO &amp; ĐẦU RA</span>
-                <h2><span className="c-green">CTECH</span> <span className="c-dark">CAM KẾT?</span></h2>
+            {/* PAGE 63: CTECH CAM KẾT (7 GOLDEN COMMITMENTS — BENTO REDESIGN) */}
+            <div className="fb-leaf-node fb3d-page fb3d-commit-page cm-page">
+              <div className="cm-head">
+                <span className="cm-eyebrow">
+                  <ShieldCheck size={13} />
+                  <span>CAM KẾT CHẤT LƯỢNG ĐÀO TẠO &amp; ĐẦU RA</span>
+                </span>
+                <h2>
+                  <span className="cm-t-dark">7 CAM KẾT VÀNG</span>{' '}
+                  <span className="cm-t-green">CTECH</span>
+                </h2>
               </div>
-              <ol className="fb3d-commit-list">
-                <li>
-                  <span className="cm-num">1.</span>
-                  <p>Nhà trường cam kết một môi trường giáo dục tiên tiến và nhân văn nhất nên các vấn đề liên quan tới khảo thí, cơ hội việc làm và đồng hành cùng các em được công khai và công bằng.</p>
-                </li>
-                <li>
-                  <span className="cm-num">2.</span>
-                  <p>Nhà trường cam kết <strong>100% sinh viên ra trường có việc làm</strong>, được kết nối phỏng vấn và tuyển dụng trực tiếp tại mạng lưới doanh nghiệp đối tác ngay sau khi tốt nghiệp.</p>
-                </li>
-                <li>
-                  <span className="cm-num">3.</span>
-                  <p>Cơ hội nghề nghiệp được Nhà trường kết nối trong suốt quá trình học tập của người học tại trường với <strong>trên 500 doanh nghiệp lớn</strong> đến từ các nước phát triển như Nhật, Đức, Mỹ, Úc, Hàn Quốc, Trung Quốc...</p>
-                </li>
-                <li>
-                  <span className="cm-num">4.</span>
-                  <p>Các dịch vụ kết nối hỗ trợ tài chính từ ngân sách, các quỹ học bổng giúp sinh viên yên tâm học tập và giảm áp lực tài chính cho gia đình.</p>
-                </li>
-                <li>
-                  <span className="cm-num">5.</span>
-                  <p>Trường CTECH chủ động tạo ra môi trường học tập an toàn, thân thiện, hỗ trợ sự phát triển toàn diện của người học.</p>
-                </li>
-                <li>
-                  <span className="cm-num">6.</span>
-                  <p>Cơ sở vật chất hiện đại được đầu tư mới nhất, nhập khẩu từ các nước tiên tiến như Nhật, Đức, Hàn Quốc, Mỹ đáp ứng nhu cầu thực hành và ứng dụng trong thực tế cao.</p>
-                </li>
-                <li>
-                  <span className="cm-num">7.</span>
-                  <p>Chất lượng giảng dạy và học tập với chương trình đào tạo được thiết kế phù hợp và liên tục cập nhật những kiến thức mới hợp xu hướng.</p>
-                </li>
-              </ol>
-              <div className="fb3d-commit-cta" {...stopFlipProps}>
-                <Link to="/dang-ky" className="btn-commit-gold">ĐĂNG KÝ TƯ VẤN</Link>
+
+              {/* Hero Commitment Spotlight (#01) */}
+              <div className="cm-hero">
+                <div className="cm-hero-stat">
+                  <strong>100%</strong>
+                  <span>CÓ VIỆC LÀM</span>
+                </div>
+                <div className="cm-hero-body">
+                  <div className="cm-hero-top">
+                    <span className="cm-hero-tag">01 · CAM KẾT ĐẦU RA</span>
+                    <Sparkles size={14} className="cm-hero-spark" />
+                  </div>
+                  <p>
+                    Nhà trường cam kết <strong>100% sinh viên ra trường có việc làm</strong>, được kết nối phỏng vấn và tuyển dụng trực tiếp tại mạng lưới doanh nghiệp đối tác ngay sau khi tốt nghiệp.
+                  </p>
+                </div>
               </div>
+
+              {/* 6 Supporting Commitments in Balanced 2x3 Bento Grid (#02-#07) */}
+              <div className="cm-grid">
+                <article className="cm-card">
+                  <div className="cm-card-top">
+                    <span className="cm-card-ico"><Globe size={15} /></span>
+                    <strong>500+ Doanh nghiệp toàn cầu</strong>
+                    <span className="cm-card-num">02</span>
+                  </div>
+                  <p>
+                    Cơ hội nghề nghiệp được Nhà trường kết nối trong suốt quá trình học tập của người học tại trường với <strong>trên 500 doanh nghiệp lớn</strong> đến từ các nước phát triển như Nhật, Đức, Mỹ, Úc, Hàn Quốc, Trung Quốc...
+                  </p>
+                </article>
+
+                <article className="cm-card">
+                  <div className="cm-card-top">
+                    <span className="cm-card-ico"><ShieldCheck size={15} /></span>
+                    <strong>Công khai &amp; Công bằng</strong>
+                    <span className="cm-card-num">03</span>
+                  </div>
+                  <p>
+                    Nhà trường cam kết một môi trường giáo dục tiên tiến và nhân văn nhất nên các vấn đề liên quan tới khảo thí, cơ hội việc làm và đồng hành cùng các em được công khai và công bằng.
+                  </p>
+                </article>
+
+                <article className="cm-card">
+                  <div className="cm-card-top">
+                    <span className="cm-card-ico"><Wallet size={15} /></span>
+                    <strong>Hỗ trợ tài chính &amp; Học bổng</strong>
+                    <span className="cm-card-num">04</span>
+                  </div>
+                  <p>
+                    Các dịch vụ kết nối hỗ trợ tài chính từ ngân sách, các quỹ học bổng giúp sinh viên yên tâm học tập và giảm áp lực tài chính cho gia đình.
+                  </p>
+                </article>
+
+                <article className="cm-card">
+                  <div className="cm-card-top">
+                    <span className="cm-card-ico"><HeartHandshake size={15} /></span>
+                    <strong>Môi trường an toàn &amp; Thân thiện</strong>
+                    <span className="cm-card-num">05</span>
+                  </div>
+                  <p>
+                    Trường CTECH chủ động tạo ra môi trường học tập an toàn, thân thiện, hỗ trợ sự phát triển toàn diện của người học.
+                  </p>
+                </article>
+
+                <article className="cm-card">
+                  <div className="cm-card-top">
+                    <span className="cm-card-ico"><Building2 size={15} /></span>
+                    <strong>Cơ sở vật chất chuẩn quốc tế</strong>
+                    <span className="cm-card-num">06</span>
+                  </div>
+                  <p>
+                    Cơ sở vật chất hiện đại được đầu tư mới nhất, nhập khẩu từ các nước tiên tiến như Nhật, Đức, Hàn Quốc, Mỹ đáp ứng nhu cầu thực hành và ứng dụng trong thực tế cao.
+                  </p>
+                </article>
+
+                <article className="cm-card">
+                  <div className="cm-card-top">
+                    <span className="cm-card-ico"><BookOpen size={15} /></span>
+                    <strong>Chương trình cập nhật xu hướng</strong>
+                    <span className="cm-card-num">07</span>
+                  </div>
+                  <p>
+                    Chất lượng giảng dạy và học tập với chương trình đào tạo được thiết kế phù hợp và liên tục cập nhật những kiến thức mới hợp xu hướng.
+                  </p>
+                </article>
+              </div>
+
+              <div className="cm-cta-row" {...stopFlipProps}>
+                <Link to="/dang-ky" className="cm-cta-btn">
+                  <span>ĐĂNG KÝ TƯ VẤN NGAY</span>
+                  <ArrowRight size={15} />
+                </Link>
+              </div>
+
               <div className="fb3d-page-foot">
                 <span>7 CAM KẾT VÀNG CTECH</span>
                 <span>TRANG {TOTAL_PAGES - 1} / {TOTAL_PAGES}</span>
               </div>
             </div>
 
-            {/* PAGE 54: HARD BACK COVER */}
-            <div className="fb-leaf-node fb3d-page fb3d-cover back">
-              <div className="fb3d-back-emblem">
-                <SafeImage src="/brochure/ctech_logo_white.png" alt="CTECH Official Logo" />
+            {/* PAGE 64: HARD BACK COVER + JOURNEY ROADMAP */}
+            <div className="fb-leaf-node fb3d-page fb3d-cover back bk-cover-v2">
+              <div className="bk-top-head">
+                <div className="bk-emblem">
+                  <SafeImage src="/brochure/ctech_logo_white.png" alt="CTECH Official Logo" />
+                </div>
+                <span className="bk-kicker">KẾT NỐI TƯ VẤN &amp; THAM QUAN CAMPUS</span>
+                <h2>Sẵn sàng đồng hành cùng Bạn &amp; Gia đình</h2>
               </div>
-              <span className="fb3d-cover-kicker">KẾT NỐI TƯ VẤN & THAM QUAN CAMPUS</span>
-              <h2>Sẵn sàng đồng hành cùng Bạn &amp; Gia đình</h2>
-              <div className="fb3d-contact-cards">
-                <div><MapPin size={16} /> Số 60 Quốc lộ 1A, xã Thường Tín, Hà Nội</div>
-                <div><Phone size={16} /> Hotline: 1800 6770 · 0986 301 916 · contact@ctech.edu.vn</div>
+
+              <div className="bk-contact-grid">
+                <div className="bk-contact-pill">
+                  <MapPin size={14} className="bk-contact-ico" />
+                  <span>Số 60 Quốc lộ 1A, xã Thường Tín, Hà Nội</span>
+                </div>
+                <div className="bk-contact-pill">
+                  <Phone size={14} className="bk-contact-ico" />
+                  <span>Hotline: 1800 6770 · 0986 301 916 · contact@ctech.edu.vn</span>
+                </div>
               </div>
-              <div className="fb3d-back-steps-wrap">
+
+              <div className="bk-roadmap-slot">
                 <AdmissionRoadmap />
               </div>
-              <div className="fb3d-back-actions" {...stopFlipProps}>
-                <Link to="/dang-ky" className="btn-gold">ĐĂNG KÝ TUYỂN SINH</Link>
-                <button type="button" className="btn-ghost" onClick={copyConsultText}>
+
+              <div className="bk-actions" {...stopFlipProps}>
+                <Link to="/dang-ky" className="bk-btn-gold">
+                  <span>ĐĂNG KÝ TUYỂN SINH</span>
+                  <ArrowRight size={15} />
+                </Link>
+                <button type="button" className="bk-btn-ghost" onClick={copyConsultText}>
                   <Copy size={14} /> Sao chép tin nhắn gửi Zalo
                 </button>
               </div>
-              {copiedMsg && <p className="copied-toast">{copiedMsg}</p>}
+              {copiedMsg && <p className="copied-toast bk-toast">{copiedMsg}</p>}
               <div className="fb3d-page-foot light">
                 <span>CTECH SALEKIT HANDBOOK</span>
                 <span>TRANG {TOTAL_PAGES} / {TOTAL_PAGES}</span>
