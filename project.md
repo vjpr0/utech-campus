@@ -1,7 +1,7 @@
 # CTECH / UTECH Campus — Salekit Flipbook (Hồ sơ bàn giao dự án)
 
-> **Cập nhật lần cuối:** 2026-12-01  
-> **Thư mục mã nguồn (Mac):** `/Users/mr.steve/Documents/GitHub/utech-campus`  
+> **Cập nhật lần cuối:** 2026-12-02  
+> **Thư mục mã nguồn (Windows):** `c:\Users\Quick\Desktop\it\utech-campus`  
 > **GitHub Repository:** `https://github.com/vjpr0/utech-campus.git` (Private · nhánh `main`)  
 > **Chạy local xem cẩm nang:** `npm run dev` → mở `http://localhost:5173/salekit/flipbook`  
 > *(Server SQLite có thể báo `no such table: majors` — không ảnh hưởng xem flipbook vì dữ liệu trang là tĩnh ở frontend.)*
@@ -49,9 +49,40 @@
    - Cập nhật `PARTNER_BRANDS` + `DOMESTIC_PARTNER_GROUPS` trong `flipbookData.ts`.
 7. Build client `npm run build --prefix client` đã pass sau các chỉnh sửa trên.
 
+### Phiên 2026-12-02 (Windows — Hoàn thiện UI/UX Flipbook, Ảnh thật & Trình chiếu Slide)
+
+1. **Thay sạch 9/34 ảnh AI bằng 100% ảnh chụp thật CTECH (`?v=real2`):**
+   - Đã thay toàn bộ 9 ảnh AI hoạt hình (`05_vi_mach.jpg`, `12_marketing.jpg`, `13_logistics.jpg`, `22_tieng_anh.jpg`, `23_tieng_trung.jpg`, `27_nong_nghiep.jpg`, `30_cong_trinh_xd.jpg`, `31_tieng_duc_tc.jpg`, `33_cham_soc_nct.jpg`) bằng ảnh thật trích xuất từ bài viết `ctech.edu.vn`, đồng thời tinh chỉnh `getCareerPhoto` trong `SalekitFlipbook.tsx`.
+2. **Tái cấu trúc toàn bộ 34 trang Chuyên ngành (Trang 17–50, `.mj-page`):**
+   - Bỏ nhãn `Cao đẳng · 3 năm`, dời 2 nút `← 7 Khoa` và `Chi tiết ↗` xuống cạnh `Mã ngành`.
+   - Chuẩn hóa tiêu đề mục: `"Bạn sẽ được trang bị kỹ năng và kiến thức gì?"` và `"Tại sao lại chọn {tên_ngành}?"`.
+   - Nâng cấp bố cục theo **Phương án A**: đưa icon lên cùng hàng tiêu đề ở 3 box kỹ năng (chữ full chiều ngang), chuyển `"Tại sao lại chọn..."` thành 1 hàng ngang 3 thẻ, kéo box `"Cơ hội nghề nghiệp"` xuống sát đáy full chiều ngang với ảnh lớn (44%) + danh sách nghề rõ nét (`overflows: []` trên cả 34 ngành).
+3. **Đồng bộ gáy sách & Trang 52–60 (Bộ ảnh Canva nét căng):**
+   - Bỏ `data-density="hard"` trên bìa đầu/cuối để hết dải xanh đậm lòi ở mép trái trang trong; đổi nền `.fb3d-fullposter-page` sang trắng `#ffffff`.
+   - Thay thế 8 ảnh Trang 53–60 từ bộ PNG Canva (`1800x2545`) và ảnh Trang 52 (`ctech_edu_passport.jpg`), xóa sạch thanh số trang in sẵn trên ảnh (`16`, `11..34`) để dùng thống nhất số trang `TRANG 52/64 – 60/64` của Flipbook (`?v=7`).
+4. **Nâng cấp Trang 14 & Trang 51 (Sự kiện):**
+   - `PhotoEvidenceStack` (Trang 14): tự động trượt slide mỗi 4s + nút Play/Pause + tạm dừng khi di chuột.
+   - `EventsFestivalsPage` (Trang 51): bỏ danh sách bài viết dưới đáy, mở rộng khung sự kiện lớn và hiển thị 4 ảnh gallery cho mỗi sự kiện trong 12 sự kiện.
+5. **Âm thanh giấy thật & Chế độ Trình chiếu Slide Mode:**
+   - Tạo 2 file âm thanh nội bộ (`client/public/sounds/book-open.wav`, `page-flip.wav`) + `client/src/utils/flipSound.ts` (Web Audio API cache buffer) + nút bật/tắt `Âm thanh / Tắt tiếng` lưu `localStorage`.
+   - Nâng cấp nút **Trình chiếu** thành Slide Mode toàn màn hình nền tối: HUD nổi tự ẩn sau 2.8s, chuyển đổi **2 trang / 1 trang phóng to**, con trỏ **Laser đỏ** (`L`), phím tắt (`←/→/Space/Esc/S/L/M`).
+   - Ràng buộc tỉ lệ `.fb3d-stf-outer` theo chuẩn `1.6315` của StPageFlip + vùng đệm HUD để không bị cắt mép dưới ở mọi độ phân giải (`1536x864`, `1480x900`).
+6. **Script khởi chạy `start.bat`:**
+   - Cập nhật `start.bat` hỗ trợ 3 chế độ (Local Dev, Production, Cloudflare Quick Tunnel `--protocol http2` tự retry) và đồng bộ `start-utech.bat`.
+7. **Kiểm chứng:** `npm run build` tại `client/` pass (`1.43s`) và Playwright xác nhận 34 trang chuyên ngành, Trang 52–60, âm thanh & Slide Mode hoạt động ổn định.
+
 ---
 
 ## 3. Tồn đọng cần xử lý & Mong muốn cho Co-worker / Phiên sau
+
+### ✅ Đã xử lý xong ở phiên 2026-12-02
+- Toàn bộ 9 ảnh AI chuyên ngành đã được thay bằng ảnh thật 100% của CTECH.
+- Bố cục 34 trang chuyên ngành, Trang 51, Trang 52–60, âm thanh lật trang và chế độ Trình chiếu Slide Mode đã hoàn thiện và kiểm thử qua Playwright.
+
+### 🔄 Hướng mở rộng tiếp theo (Backend & Hạ tầng)
+1. **Nâng cấp Backend chịu tải & Vector DB:** Chuyển từ SQLite đơn luồng sang mô hình `Nginx Load Balancer` → cụm `Node API Workers` → `L1 LRU RAM + L2 Redis 7 (Singleflight + ETag)` → `PostgreSQL 17 (pgvector + HNSW + FTS không dấu)` (kèm fallback SQLite khi dev lẻ).
+2. **Bảo mật & Dữ liệu thật:** Thêm đăng nhập Admin bảo vệ API xuất Excel/danh sách thí sinh (`/api/admissions/*`), rate-limit chống spam form và đồng bộ 34 ngành CTECH vào DB.
+3. **Frontend Code-Splitting:** Tách `React.lazy` theo route và preload cửa sổ trượt `±3 trang` cho Flipbook.
 
 ### ⚠️ Vấn đề tồn đọng quan trọng nhất
 1. **9/34 ngành đang dùng ảnh minh họa AI (phong cách hoạt hình) lấy từ `ctech.edu.vn/storage/categories/`**:

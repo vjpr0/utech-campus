@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, MapPin, Sparkles, Compass } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Check, ChevronLeft, ChevronRight, MapPin, Sparkles, Compass, Pause, Play } from 'lucide-react';
 import {
   CAMPUS_BUILDINGS,
   EDUCATION_TRACKS,
@@ -152,16 +152,30 @@ export const CampusMapInteractive: React.FC<{ onGoVr?: () => void }> = ({ onGoVr
   );
 };
 
-/* 4. Interactive Polaroid Photo Evidence Stack (Page 12 / Scholarships) */
+/* 4. Interactive Polaroid Photo Evidence Stack (Page 14 / Scholarships) */
 export const PhotoEvidenceStack: React.FC = () => {
   const [idx, setIdx] = useState<number>(0);
+  const [autoPlay, setAutoPlay] = useState<boolean>(true);
   const item = EVENT_PHOTO_STACK[idx];
+
+  useEffect(() => {
+    if (!autoPlay) return;
+    const timer = window.setInterval(() => {
+      setIdx((i) => (i + 1) % EVENT_PHOTO_STACK.length);
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [autoPlay]);
 
   const prev = () => setIdx((i) => (i - 1 + EVENT_PHOTO_STACK.length) % EVENT_PHOTO_STACK.length);
   const next = () => setIdx((i) => (i + 1) % EVENT_PHOTO_STACK.length);
 
   return (
-    <div className="ux-stack-wrap" {...stopProps}>
+    <div
+      className="ux-stack-wrap"
+      {...stopProps}
+      onMouseEnter={() => setAutoPlay(false)}
+      onMouseLeave={() => setAutoPlay(true)}
+    >
       <div className="ux-stack-card">
         <div className="ux-stack-img-wrap">
           <SafeImage src={item.image} alt={item.title} />
@@ -188,9 +202,20 @@ export const PhotoEvidenceStack: React.FC = () => {
             />
           ))}
         </div>
-        <button type="button" onClick={next} aria-label="Ảnh tiếp theo">
-          <ChevronRight size={16} />
-        </button>
+        <div className="ux-stack-right-btns">
+          <button
+            type="button"
+            className="ux-stack-play-btn"
+            onClick={() => setAutoPlay((p) => !p)}
+            aria-label={autoPlay ? 'Tạm dừng tự động trượt' : 'Tiếp tục tự động trượt'}
+            title={autoPlay ? 'Đang tự động trượt' : 'Đã tạm dừng'}
+          >
+            {autoPlay ? <Pause size={12} /> : <Play size={12} />}
+          </button>
+          <button type="button" onClick={next} aria-label="Ảnh tiếp theo">
+            <ChevronRight size={16} />
+          </button>
+        </div>
       </div>
     </div>
   );

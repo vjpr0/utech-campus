@@ -396,6 +396,7 @@ interface CtechEventSlide {
   title: string;
   summary: string;
   image: string;
+  gallery: string[];
   url: string;
 }
 
@@ -407,6 +408,12 @@ const CTECH_EVENT_SLIDES: CtechEventSlide[] = [
     title: 'Cosplay CTECH Festival 2026 Trở Lại: Bùng Nổ Lễ Hội Văn Hóa Nhật Bản!',
     summary: 'Ngày hội giao lưu văn hóa Nhật Bản sôi động với các màn hóa trang ấn tượng, sân khấu nghệ thuật, gian hàng trải nghiệm văn hóa, kết nối doanh nghiệp và học bổng dành cho sinh viên CTECH.',
     image: '/brochure/events/ev_09.jpg',
+    gallery: [
+      '/brochure/events/ev_09.jpg',
+      '/brochure/ctech_official/p14_06.jpg',
+      '/brochure/ctech_official/p23_01.jpg',
+      '/brochure/ctech_official/p36_04.jpg',
+    ],
     url: 'https://ctech.edu.vn/cosplay-ctech-festival-2026-tro-lai-bung-no-le-hoi-van-hoa-nhat-ban',
   },
   {
@@ -416,6 +423,12 @@ const CTECH_EVENT_SLIDES: CtechEventSlide[] = [
     title: 'Sinh viên CTECH Trải nghiệm Nghệ thuật Cắm hoa Ikebana – Hoa đạo (Kadō)',
     summary: 'Không chỉ dừng lại ở những trang sách ngữ pháp hay từ vựng, sinh viên Ngành Tiếng Nhật – Khoa Ngoại ngữ CTECH đã có buổi học thực chiến đầy chất thơ với nghệ thuật cắm hoa Ikebana truyền thống Nhật Bản.',
     image: '/brochure/events/ev_08.jpg',
+    gallery: [
+      '/brochure/events/ev_08.jpg',
+      '/brochure/ctech_official/p20_01.jpg',
+      '/brochure/ctech_official/p13_02.jpg',
+      '/brochure/ctech_official/p35_03.jpg',
+    ],
     url: 'https://ctech.edu.vn/sinh-vien-ctech-trai-nghiem-nghe-thuat-cam-hoa-ikebana-hoa-dao-kado',
   },
   {
@@ -425,6 +438,12 @@ const CTECH_EVENT_SLIDES: CtechEventSlide[] = [
     title: 'Hải Phong Group và CTECH vinh dự làm việc cùng Nguyên Thủ tướng Nhật Bản Kishida Fumio',
     summary: 'Tại Tòa nhà Văn phòng Nghị sĩ số 1 thuộc Hạ viện Nhật Bản (Tokyo), đại diện Hải Phong Group và CTECH cùng Hiệp hội Giáo dục Kế toán Quốc gia Nhật Bản (ZENKEI) đã làm việc với Nguyên Thủ tướng Kishida Fumio và Bộ Ngoại giao Nhật Bản.',
     image: '/brochure/events/ev_02.png',
+    gallery: [
+      '/brochure/events/ev_02.png',
+      '/brochure/events/ev_01.png',
+      '/brochure/ctech_official/p33_01.jpg',
+      '/brochure/ctech_official/p33_02.jpg',
+    ],
     url: 'https://ctech.edu.vn/hai-phong-group-va-ctech-vinh-du-lam-viec-cung-nguyen-thu-tuong-nhat-ban-kishida-fumio-khang-dinh-vi-the-nang-tam-hop-tac-quoc-te',
   },
   {
@@ -434,6 +453,12 @@ const CTECH_EVENT_SLIDES: CtechEventSlide[] = [
     title: 'CTECH mở rộng cánh cửa hội nhập qua buổi làm việc chiến lược cùng Đại học Toyo (Nhật Bản)',
     summary: 'Thông qua kết nối từ Đại sứ quán Nhật Bản tại Việt Nam, CTECH đón tiếp và làm việc chiến lược cùng Đại học Toyo nhằm mở rộng cơ hội chuyển tiếp du học và thực tập quốc tế cho sinh viên.',
     image: '/brochure/events/ev_01.png',
+    gallery: [
+      '/brochure/events/ev_01.png',
+      '/brochure/ctech_official/p33_08.jpg',
+      '/brochure/ctech_official/p34_01.jpg',
+      '/brochure/ctech_official/p34_02.jpg',
+    ],
     url: 'https://ctech.edu.vn/ctech-mo-rong-canh-cua-hoi-nhap-qua-buoi-lam-viec-chien-luoc-cung-dai-hoc-toyo-nhat-ban',
   },
   {
@@ -443,6 +468,12 @@ const CTECH_EVENT_SLIDES: CtechEventSlide[] = [
     title: 'Rộn ràng Lễ khai giảng năm học 2026 – 2027 tại Trường Cao đẳng Kỹ thuật – Công nghệ Bách Khoa (CTECH)',
     summary: 'Hàng nghìn tân sinh viên cùng giảng viên và đại diện doanh nghiệp đối tác tham dự Lễ khai giảng trang trọng, mở ra hành trình thực học – thực hành – thực nghiệp tại khuôn viên 22.000 m².',
     image: '/brochure/events/ev_03.png',
+    gallery: [
+      '/brochure/events/ev_03.png',
+      '/brochure/ctech_official/p11_01.jpg',
+      '/brochure/ctech_official/p14_01.jpg',
+      '/brochure/ctech_official/p25_01.jpg',
+    ],
     url: 'https://ctech.edu.vn/ron-rang-le-khai-giang-nam-hoc-2026-2027-tai-truong-cao-dang-ky-thuat-cong-nghe-bach-khoa-ctech',
   },
   {
@@ -452,6 +483,12 @@ const CTECH_EVENT_SLIDES: CtechEventSlide[] = [
     title: 'Sinh Viên CTECH Xuất Ngoại Trải Nghiệm Thực Tế Tại Đông Hưng, Trung Quốc',
     summary: 'CTECH phối hợp cùng các đối tác doanh nghiệp tổ chức chuyến đi thực tế xuyên biên giới tại Đông Hưng (Trung Quốc) cho sinh viên khối ngành Công nghệ thông tin, Tiếng Trung Quốc và Du lịch.',
     image: '/brochure/events/ev_04.jpg',
+    gallery: [
+      '/brochure/events/ev_04.jpg',
+      '/brochure/ctech_official/p19_01.jpg',
+      '/brochure/ctech_official/p13_08.jpg',
+      '/brochure/ctech_official/p33_06.jpg',
+    ],
     url: 'https://ctech.edu.vn/sinh-vien-ctech-xuat-ngoai-trai-nghiem-thuc-te-tai-dong-hung-trung-quoc',
   },
   {
@@ -461,6 +498,12 @@ const CTECH_EVENT_SLIDES: CtechEventSlide[] = [
     title: 'Khoa Chăm Sóc Sức Khỏe CTECH Kỷ Niệm 60 Năm Ngày Quốc Tế Điều Dưỡng',
     summary: 'Sự kiện tri ân và tôn vinh những “thiên thần áo trắng”, tiếp thêm ngọn lửa đam mê nghề nghiệp cho thế hệ sinh viên khối ngành Điều dưỡng, Y sĩ đa khoa và Chăm sóc sắc đẹp CTECH.',
     image: '/brochure/events/ev_05.jpg',
+    gallery: [
+      '/brochure/events/ev_05.jpg',
+      '/brochure/ctech_official/p16_03.jpg',
+      '/brochure/ctech_official/p35_07.jpg',
+      '/brochure/ctech_official/p33_03.jpg',
+    ],
     url: 'https://ctech.edu.vn/cham-soc-suc-khoe-ctech-ky-niem-60-nam-ngay-quoc-te-dieu-duong',
   },
   {
@@ -470,6 +513,12 @@ const CTECH_EVENT_SLIDES: CtechEventSlide[] = [
     title: 'Sinh Viên Ô Tô K14 CTECH Sẵn Sàng Thực Chiến Tại VinFast, Toyodenso',
     summary: 'Sinh viên Khóa K14 ngành Công nghệ Ô tô hào hứng bước vào kỳ thực tập tốt nghiệp có lương trực tiếp tại dây chuyền sản xuất và bảo dưỡng của các tập đoàn hàng đầu.',
     image: '/brochure/events/ev_10.jpg',
+    gallery: [
+      '/brochure/events/ev_10.jpg',
+      '/brochure/ctech_official/p16_01.jpg',
+      '/brochure/ctech_official/p15_01.jpg',
+      '/brochure/ctech_official/p36_02.jpg',
+    ],
     url: 'https://ctech.edu.vn/sinh-vien-o-to-k14-ctech-len-day-cot-san-sang-thuc-chien-tai-vinfast-toyodenso',
   },
   {
@@ -479,6 +528,12 @@ const CTECH_EVENT_SLIDES: CtechEventSlide[] = [
     title: 'Hội thảo Cơ hội Việc làm Ngành Bảo trì – Bảo dưỡng Ô tô Tỉnh Ishikawa (Nhật Bản)',
     summary: 'Chương trình kết nối trực tiếp sinh viên khối Kỹ thuật Ô tô CTECH với Hiệp hội Ô tô tỉnh Ishikawa (Nhật Bản), mở rộng lộ trình làm việc kỹ thuật viên tại Nhật Bản ngay khi tốt nghiệp.',
     image: '/brochure/events/ev_11.jpg',
+    gallery: [
+      '/brochure/events/ev_11.jpg',
+      '/brochure/ctech_official/p13_07.jpg',
+      '/brochure/ctech_official/p21_01.jpg',
+      '/brochure/ctech_official/p36_02.jpg',
+    ],
     url: 'https://ctech.edu.vn/hoi-thao-chia-se-co-hoi-viec-lam-nganh-bao-tri-bao-duong-o-to-tinh-ishikawa-nhat-ban',
   },
   {
@@ -488,23 +543,66 @@ const CTECH_EVENT_SLIDES: CtechEventSlide[] = [
     title: 'Ngày hội Nhập học – Chào Tân Sinh viên (CTECH Open Day)',
     summary: 'Hoạt động trải nghiệm khuôn viên, tham quan xưởng thực hành, giao lưu cùng các Câu lạc bộ sinh viên và nhận tư vấn định hướng nghề nghiệp trực tiếp tại CTECH.',
     image: '/brochure/events/ev_12.webp',
+    gallery: [
+      '/brochure/events/ev_12.webp',
+      '/brochure/ctech_official/p13_01.jpg',
+      '/brochure/ctech_official/p14_03.jpg',
+      '/brochure/ctech_official/p33_05.jpg',
+    ],
     url: 'https://ctech.edu.vn/dieu-gi-dang-cho-ban-o-ngay-hoi-nhap-hoc-chao-tan-sinh-vien-ctech-open-day-2025',
+  },
+  {
+    id: 'ev-13',
+    category: 'HỘI THAO & PHONG TRÀO',
+    date: '18/11/2025',
+    title: 'Giải Thể thao Sinh viên & Lễ Hội Văn Nghệ Chào Mừng Ngày Nhà Giáo 20/11',
+    summary: 'Sân chơi rèn luyện thể chất, tinh thần đồng đội và tỏa sáng tài năng nghệ thuật qua giải bóng chuyền, bóng đá sinh viên mở rộng và đêm nhạc Thanh Xuân Rực Rỡ.',
+    image: '/brochure/ctech_official/p13_10.jpg',
+    gallery: [
+      '/brochure/ctech_official/p13_10.jpg',
+      '/brochure/ctech_official/p14_04.jpg',
+      '/brochure/ctech_official/p14_02.jpg',
+      '/brochure/ctech_official/p13_01.jpg',
+    ],
+    url: 'https://ctech.edu.vn/tin-tuc-su-kien',
+  },
+  {
+    id: 'ev-14',
+    category: 'HỌC BỔNG DOANH NGHIỆP',
+    date: '14/11/2025',
+    title: 'Lễ Trao Học Bổng Doanh Nghiệp Quốc Tế Tsunagu, Nisso Kosan & Hải Phong Group',
+    summary: 'Hàng trăm suất học bổng giá trị được trao tận tay sinh viên CTECH, khẳng định cam kết đồng hành đào tạo và tuyển dụng trực tiếp từ các tập đoàn Nhật Bản, Hàn Quốc.',
+    image: '/brochure/ctech_official/p33_06.jpg',
+    gallery: [
+      '/brochure/ctech_official/p33_06.jpg',
+      '/brochure/ctech_official/p35_05.jpg',
+      '/brochure/ctech_official/p33_04.jpg',
+      '/brochure/ctech_official/p36_03.jpg',
+    ],
+    url: 'https://ctech.edu.vn/tin-tuc-su-kien',
   },
 ];
 
 export const EventsFestivalsPage: React.FC = () => {
   const [activeIdx, setActiveIdx] = React.useState<number>(0);
+  const [activePhotoIdx, setActivePhotoIdx] = React.useState<number>(0);
   const [autoPlay, setAutoPlay] = React.useState<boolean>(true);
+
+  React.useEffect(() => {
+    setActivePhotoIdx(0);
+  }, [activeIdx]);
 
   React.useEffect(() => {
     if (!autoPlay) return;
     const timer = window.setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % CTECH_EVENT_SLIDES.length);
-    }, 4000);
+    }, 4500);
     return () => window.clearInterval(timer);
   }, [autoPlay]);
 
   const current = CTECH_EVENT_SLIDES[activeIdx] || CTECH_EVENT_SLIDES[0];
+  const gallery = current.gallery && current.gallery.length > 0 ? current.gallery : [current.image];
+  const mainPhoto = gallery[activePhotoIdx] || current.image;
 
   const handlePrev = () => {
     setActiveIdx((prev) => (prev - 1 + CTECH_EVENT_SLIDES.length) % CTECH_EVENT_SLIDES.length);
@@ -522,10 +620,10 @@ export const EventsFestivalsPage: React.FC = () => {
       onMouseEnter={() => setAutoPlay(false)}
       onMouseLeave={() => setAutoPlay(true)}
     >
-      {/* Featured Auto-Slide Card */}
+      {/* Full-Height Featured Auto-Slide Event Showcase with Photo Gallery */}
       <div className="ev-auto-stage">
         <div className="ev-auto-photo">
-          <SafeImage src={current.image} alt={current.title} />
+          <SafeImage src={mainPhoto} alt={current.title} />
           <div className="ev-auto-top-badges">
             <span className="ev-auto-cat">{current.category}</span>
             <span className="ev-auto-date">
@@ -553,39 +651,41 @@ export const EventsFestivalsPage: React.FC = () => {
           </div>
         </div>
 
+        <div className="ev-gallery-row">
+          {gallery.map((photoSrc, pIdx) => (
+            <button
+              key={`${current.id}-${pIdx}`}
+              type="button"
+              className={`ev-gallery-thumb ${pIdx === activePhotoIdx ? 'active' : ''}`}
+              onClick={() => setActivePhotoIdx(pIdx)}
+              title={`Xem ảnh ${pIdx + 1} của sự kiện`}
+            >
+              <SafeImage src={photoSrc} alt={`${current.title} - ảnh ${pIdx + 1}`} />
+            </button>
+          ))}
+        </div>
+
         <div className="ev-auto-body">
           <h3>{current.title}</h3>
           <p>{current.summary}</p>
           <div className="ev-auto-foot">
-            <span className="ev-auto-status">
-              {autoPlay ? '● Đang tự động lướt sự kiện' : '❚❚ Đang tạm dừng'}
-            </span>
+            <div className="ev-dot-pager">
+              {CTECH_EVENT_SLIDES.map((ev, idx) => (
+                <button
+                  key={ev.id}
+                  type="button"
+                  className={idx === activeIdx ? 'active' : ''}
+                  onClick={() => setActiveIdx(idx)}
+                  aria-label={ev.title}
+                  title={ev.title}
+                />
+              ))}
+            </div>
             <a href={current.url} target="_blank" rel="noreferrer" className="ev-read-more">
               Xem bài viết trên ctech.edu.vn <ExternalLink size={11} />
             </a>
           </div>
         </div>
-      </div>
-
-      {/* Interactive Event Thumbnail Strip */}
-      <div className="ev-auto-strip">
-        {CTECH_EVENT_SLIDES.map((ev, idx) => (
-          <button
-            key={ev.id}
-            type="button"
-            className={`ev-strip-item ${idx === activeIdx ? 'active' : ''}`}
-            onClick={() => setActiveIdx(idx)}
-            title={ev.title}
-          >
-            <div className="ev-strip-thumb">
-              <SafeImage src={ev.image} alt={ev.title} />
-            </div>
-            <div className="ev-strip-meta">
-              <span className="ev-strip-date">{ev.date}</span>
-              <strong>{ev.title}</strong>
-            </div>
-          </button>
-        ))}
       </div>
     </div>
   );

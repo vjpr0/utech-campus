@@ -19,7 +19,50 @@ import {
   List,
   ZoomIn,
   ZoomOut,
+  Calendar,
+  Layers,
+  Gauge,
+  Briefcase,
+  CheckCircle2,
+  Code2,
+  Cpu,
+  Database,
+  Smartphone,
+  Palette,
+  PenTool,
+  Film,
+  Car,
+  Wrench,
+  CircuitBoard,
+  Cog,
+  Zap,
+  TrendingUp,
+  Megaphone,
+  Truck,
+  Camera,
+  Map as MapIcon,
+  UtensilsCrossed,
+  HeartPulse,
+  Stethoscope,
+  FlaskConical,
+  Globe,
+  Languages,
+  Sprout,
+  HardHat,
+  Building2,
+  Volume2,
+  VolumeX,
+  Presentation,
+  Crosshair,
+  Columns2,
+  Square,
+  X,
 } from 'lucide-react';
+import {
+  preloadFlipSounds,
+  playBookOpenSound,
+  playPageFlipSound,
+} from '../utils/flipSound';
 import { useAppMode } from '../context/ModeContext';
 import { SafeImage } from '../components/SafeImage';
 import { RoadmapSCurve } from '../components/RoadmapSCurve';
@@ -39,6 +82,7 @@ import { REAL_IMAGES } from '../data/ecosystemData';
 import {
   BOOK_LOGOS,
   BOOK_MAJORS,
+  type BookMajorSpread,
   MAJOR_INTERACTIVE_EXTRAS,
   DOMESTIC_PARTNER_GROUPS,
   INTL_PARTNER_GROUPS,
@@ -89,8 +133,116 @@ const FlipbookLeavesGate = memo(
   () => true,
 );
 
+const FACULTY_CAREER_PHOTOS: Array<[string, string[]]> = [
+  ['công nghệ thông tin', ['/brochure/ctech_official/p20_02.jpg', '/brochure/ctech_official/p25_02.jpg']],
+  ['ô tô', ['/brochure/ctech_official/p16_01.jpg', '/brochure/ctech_official/p13_07.jpg']],
+  ['điện', ['/brochure/ctech_official/p23_03.jpg', '/brochure/ctech_official/p13_06.jpg']],
+  ['kinh tế', ['/brochure/ctech_official/p27_01.jpg', '/brochure/ctech_official/p35_01.jpg']],
+  ['sức khỏe', ['/brochure/events/ev_05.jpg', '/brochure/ctech_official/p33_03.jpg']],
+  ['ngoại ngữ', ['/brochure/ctech_official/p34_01.jpg', '/brochure/ctech_official/p13_08.jpg']],
+  ['nhật bản', ['/brochure/ctech_official/p20_01.jpg', '/brochure/ctech_official/p33_02.jpg']],
+];
+
+function getCareerPhoto(major: BookMajorSpread, idx: number): string {
+  const id = major.id.toLowerCase();
+  const fac = major.faculty.toLowerCase();
+  let pool: string[];
+  if (id.includes('mon-an') || id.includes('du-lich')) {
+    pool = ['/brochure/ctech_official/p35_01.jpg', '/brochure/events/ev_04.jpg'];
+  } else if (id.includes('di-u-du-ng') || id.includes('y-si') || id.includes('cao-tu-i') || id.includes('hoa-hoc') || id.includes('s-c-dep')) {
+    pool = ['/brochure/events/ev_05.jpg', '/brochure/ctech_official/p33_03.jpg'];
+  } else if (id.includes('di-n') || id.includes('di-u-khi-n') || id.includes('co-khi') || id.includes('cnc') || id.includes('vi-mach')) {
+    pool = ['/brochure/ctech_official/p23_03.jpg', '/brochure/ctech_official/p13_06.jpg'];
+  } else if (id.includes('ki-n-truc') || id.includes('xay-d-ng')) {
+    pool = ['/brochure/ctech_official/p11_02.jpg', '/brochure/ctech_official/p35_04.jpg'];
+  } else if (id.includes('nong-nghi-p')) {
+    pool = ['/brochure/ctech_official/p11_02.jpg', '/brochure/ctech_official/p33_02.jpg'];
+  } else if (id.includes('truy-n-thong') || id.includes('quan-h')) {
+    pool = ['/brochure/ctech_official/p27_01.jpg', '/brochure/ctech_official/p13_01.jpg'];
+  } else if (id.includes('kinh-doanh') || id.includes('marketing') || id.includes('logistics')) {
+    pool = ['/brochure/ctech_official/p28_01.jpg', '/brochure/ctech_official/p33_06.jpg'];
+  } else {
+    pool =
+      FACULTY_CAREER_PHOTOS.find(([k]) => fac.includes(k))?.[1] || [
+        '/brochure/ctech_official/p33_06.jpg',
+        '/brochure/ctech_official/p11_01.jpg',
+      ];
+  }
+  const primary = pool[idx % pool.length];
+  if (primary !== major.imageLeft) return primary;
+  const fallback = pool[(idx + 1) % pool.length];
+  return fallback !== major.imageLeft ? fallback : '/brochure/ctech_official/p33_06.jpg';
+}
+
+function getMajorHeroIcon(id: string) {
+  if (id.includes('thi-t-k-d-hoa')) return Palette;
+  if (id.includes('cong-ngh-thong-tin') || id.includes('l-p-trinh')) return Code2;
+  if (id.includes('o-to')) return Car;
+  if (id.includes('vi-mach')) return Cpu;
+  if (id.includes('co-di-n-t') || id.includes('cnc') || id.includes('co-khi')) return Cog;
+  if (id.includes('di-n') || id.includes('di-u-khi-n')) return Zap;
+  if (id.includes('quan-tri-kinh-doanh')) return TrendingUp;
+  if (id.includes('marketing') || id.includes('quan-h-cong-chung')) return Megaphone;
+  if (id.includes('logistics')) return Truck;
+  if (id.includes('truy-n-thong')) return Camera;
+  if (id.includes('du-lich')) return MapIcon;
+  if (id.includes('mon-an')) return UtensilsCrossed;
+  if (id.includes('y-si')) return Stethoscope;
+  if (id.includes('di-u-du-ng') || id.includes('cao-tu-i')) return HeartPulse;
+  if (id.includes('s-c-dep')) return Sparkles;
+  if (id.includes('hoa-hoc')) return FlaskConical;
+  if (id.includes('nong-nghi-p')) return Sprout;
+  if (id.includes('ki-n-truc')) return Compass;
+  if (id.includes('xay-d-ng')) return HardHat;
+  if (id.includes('ti-ng-')) return Languages;
+  return Globe;
+}
+
+function getKnowledgeIcon(id: string, kIdx: number) {
+  if (id.includes('thi-t-k-d-hoa')) return [PenTool, Palette, Film][kIdx % 3];
+  if (id.includes('cong-ngh-thong-tin') || id.includes('l-p-trinh'))
+    return [Code2, Database, Smartphone][kIdx % 3];
+  if (id.includes('o-to')) return [Wrench, Cpu, Car][kIdx % 3];
+  if (id.includes('vi-mach') || id.includes('di-n') || id.includes('di-u-khi-n'))
+    return [CircuitBoard, Zap, Cpu][kIdx % 3];
+  if (id.includes('co-khi') || id.includes('cnc')) return [Cog, Wrench, Gauge][kIdx % 3];
+  if (id.includes('kinh-doanh') || id.includes('marketing'))
+    return [TrendingUp, Megaphone, Briefcase][kIdx % 3];
+  if (id.includes('logistics')) return [Truck, Layers, Globe][kIdx % 3];
+  if (id.includes('truy-n-thong') || id.includes('quan-h')) return [Camera, Megaphone, Sparkles][kIdx % 3];
+  if (id.includes('du-lich')) return [MapIcon, Globe, Compass][kIdx % 3];
+  if (id.includes('mon-an')) return [UtensilsCrossed, Sparkles, CheckCircle2][kIdx % 3];
+  if (id.includes('di-u-du-ng') || id.includes('y-si') || id.includes('cao-tu-i'))
+    return [Stethoscope, HeartPulse, CheckCircle2][kIdx % 3];
+  if (id.includes('s-c-dep')) return [Sparkles, HeartPulse, Palette][kIdx % 3];
+  if (id.includes('hoa-hoc')) return [FlaskConical, Layers, CheckCircle2][kIdx % 3];
+  if (id.includes('nong-nghi-p')) return [Sprout, Cpu, Layers][kIdx % 3];
+  if (id.includes('ki-n-truc') || id.includes('xay-d-ng'))
+    return [Compass, HardHat, Building2][kIdx % 3];
+  if (id.includes('ti-ng-')) return [Languages, Globe, BookOpen][kIdx % 3];
+  return [Layers, Cpu, CheckCircle2][kIdx % 3];
+}
+
+function formatPracticePct(major: BookMajorSpread): string {
+  const total = Number(String(major.totalHours || '').replace(/[^\d]/g, ''));
+  const prac = Number(String(major.practiceHours || '').replace(/[^\d]/g, ''));
+  if (total > 0 && prac > 0) {
+    const pct = ((prac / total) * 100).toFixed(1).replace('.', ',').replace(',0', '');
+    return `≈ ${pct}%`;
+  }
+  return `≈ ${major.practicePct ?? 70}%`;
+}
+
+function truncateClean(text: string, maxLen: number): string {
+  const clean = text.trim();
+  if (clean.length <= maxLen) return clean;
+  const cut = clean.slice(0, maxLen);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > maxLen * 0.5 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\-]+$/, '')}…`;
+}
+
 export const SalekitFlipbook: React.FC = () => {
-  const { isFullscreen, toggleFullscreen } = useAppMode();
+  const { isFullscreen } = useAppMode();
   const sourceRef = useRef<HTMLDivElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const vrAnchorRef = useRef<HTMLDivElement | null>(null);
@@ -105,6 +257,37 @@ export const SalekitFlipbook: React.FC = () => {
   const [zoomed, setZoomed] = useState<boolean>(false);
   const [copiedMsg, setCopiedMsg] = useState<string>('');
   const [isBookMoving, setIsBookMoving] = useState<boolean>(false);
+
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('ctech_flipbook_sound') !== 'off';
+    } catch {
+      return true;
+    }
+  });
+  const soundEnabledRef = useRef<boolean>(soundEnabled);
+
+  const [isPresenting, setIsPresenting] = useState<boolean>(false);
+  const [slideMode, setSlideMode] = useState<'spread' | 'single'>('spread');
+  const [singleSide, setSingleSide] = useState<'left' | 'right'>('left');
+  const [laserOn, setLaserOn] = useState<boolean>(false);
+  const [laserPos, setLaserPos] = useState<{ x: number; y: number }>({ x: -100, y: -100 });
+  const [hudVisible, setHudVisible] = useState<boolean>(true);
+  const hadNativeFsRef = useRef<boolean>(false);
+  const lastSoundFlipRef = useRef<number>(0);
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+    try {
+      localStorage.setItem('ctech_flipbook_sound', soundEnabled ? 'on' : 'off');
+    } catch {
+      // ignore storage errors
+    }
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    preloadFlipSounds();
+  }, []);
 
   const isVrPageVisible = !showIntro && !showTocDrawer && !isBookMoving && (currentPage === 10 || currentPage === 11);
 
@@ -225,6 +408,10 @@ export const SalekitFlipbook: React.FC = () => {
     pf.on('flip', (e) => {
       setCurrentPage(e.data);
       setIsBookMoving(false);
+      if (soundEnabledRef.current && Date.now() - lastSoundFlipRef.current > 140) {
+        lastSoundFlipRef.current = Date.now();
+        playPageFlipSound();
+      }
     });
 
     pf.on('changeState', (e) => {
@@ -296,6 +483,7 @@ export const SalekitFlipbook: React.FC = () => {
 
   const flipTo = useCallback((pageIndex: number) => {
     const target = Math.max(0, Math.min(TOTAL_PAGES - 1, pageIndex));
+    setSingleSide(target % 2 === 1 ? 'right' : 'left');
     const pf = pfRef.current;
     if (pf) {
       const cur = pf.getCurrentPageIndex();
@@ -303,6 +491,10 @@ export const SalekitFlipbook: React.FC = () => {
         pf.turnToPage(target);
         setCurrentPage(target);
         setIsBookMoving(false);
+        if (soundEnabledRef.current && Date.now() - lastSoundFlipRef.current > 140) {
+          lastSoundFlipRef.current = Date.now();
+          playPageFlipSound();
+        }
       } else if (target < cur) {
         const internal = pf as unknown as {
           getPageCollection(): {
@@ -354,14 +546,138 @@ export const SalekitFlipbook: React.FC = () => {
     triggerFlipPrev(pf);
   }, [triggerFlipPrev]);
 
+  const enterPresentation = useCallback(() => {
+    setShowTocDrawer(false);
+    setZoomed(false);
+    setIsPresenting(true);
+    setHudVisible(true);
+    if (!document.fullscreenElement) {
+      hadNativeFsRef.current = false;
+      document.documentElement
+        .requestFullscreen?.()
+        .then(() => {
+          hadNativeFsRef.current = true;
+        })
+        .catch(() => {});
+    } else {
+      hadNativeFsRef.current = true;
+    }
+  }, []);
+
+  const exitPresentation = useCallback(() => {
+    setIsPresenting(false);
+    setLaserOn(false);
+    setShowTocDrawer(false);
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }, []);
+
+  useEffect(() => {
+    const onFsChange = () => {
+      const active = Boolean(document.fullscreenElement);
+      if (active) {
+        hadNativeFsRef.current = true;
+      } else if (hadNativeFsRef.current) {
+        hadNativeFsRef.current = false;
+        setIsPresenting(false);
+        setLaserOn(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  // Re-measure StPageFlip viewport when toggling Presentation mode
+  useEffect(() => {
+    const pf = pfRef.current as unknown as { update?: () => void } | null;
+    const t = setTimeout(() => {
+      try {
+        pf?.update?.();
+        window.dispatchEvent(new Event('resize'));
+      } catch {
+        // ignore update error
+      }
+    }, 120);
+    return () => clearTimeout(t);
+  }, [isPresenting]);
+
+  // Auto-hide presentation HUD after 2.8s of pointer inactivity
+  useEffect(() => {
+    if (!isPresenting) return;
+    let timer = setTimeout(() => setHudVisible(false), 2800);
+    const onMove = (ev: MouseEvent) => {
+      setHudVisible(true);
+      if (laserOn) {
+        setLaserPos({ x: ev.clientX, y: ev.clientY });
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => setHudVisible(false), 2800);
+    };
+    window.addEventListener('mousemove', onMove);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('mousemove', onMove);
+    };
+  }, [isPresenting, laserOn]);
+
+  const nextSlide = useCallback(() => {
+    if (isPresenting && slideMode === 'single') {
+      const leftIdx = currentPage % 2 === 0 ? currentPage : currentPage - 1;
+      if (singleSide === 'left' && leftIdx + 1 < TOTAL_PAGES) {
+        setSingleSide('right');
+        if (soundEnabledRef.current) playPageFlipSound();
+        return;
+      }
+      if (leftIdx + 2 < TOTAL_PAGES) {
+        setSingleSide('left');
+        flipNext();
+      }
+      return;
+    }
+    flipNext();
+  }, [isPresenting, slideMode, singleSide, currentPage, flipNext]);
+
+  const prevSlide = useCallback(() => {
+    if (isPresenting && slideMode === 'single') {
+      const leftIdx = currentPage % 2 === 0 ? currentPage : currentPage - 1;
+      if (singleSide === 'right') {
+        setSingleSide('left');
+        if (soundEnabledRef.current) playPageFlipSound();
+        return;
+      }
+      if (leftIdx > 0) {
+        setSingleSide('right');
+        flipPrev();
+      }
+      return;
+    }
+    flipPrev();
+  }, [isPresenting, slideMode, singleSide, currentPage, flipPrev]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') flipNext();
-      if (e.key === 'ArrowLeft') flipPrev();
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || (isPresenting && e.key === ' ')) {
+        if (isPresenting && e.key === ' ') e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        prevSlide();
+      } else if (isPresenting && e.key === 'Escape') {
+        exitPresentation();
+      } else if (isPresenting && (e.key === 'l' || e.key === 'L')) {
+        setLaserOn((v) => !v);
+      } else if (isPresenting && (e.key === 's' || e.key === 'S')) {
+        setSlideMode((m) => (m === 'spread' ? 'single' : 'spread'));
+      } else if (isPresenting && (e.key === 'm' || e.key === 'M')) {
+        setSoundEnabled((v) => !v);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [flipNext, flipPrev]);
+  }, [isPresenting, nextSlide, prevSlide, exitPresentation]);
 
   const copyConsultText = () => {
     const msg = 'Tôi muốn nhận tư vấn lộ trình học tại Trường Cao đẳng Kỹ thuật – Công nghệ Bách Khoa (CTECH).';
@@ -372,11 +688,45 @@ export const SalekitFlipbook: React.FC = () => {
   };
 
   const spreadLeftIdx = currentPage % 2 === 0 ? currentPage : currentPage - 1;
-  const displayPageLabel = `Trang ${String(spreadLeftIdx + 1).padStart(2, '0')}–${String(Math.min(TOTAL_PAGES, spreadLeftIdx + 2)).padStart(2, '0')} / ${TOTAL_PAGES}`;
+  const activeSlidePageNum =
+    slideMode === 'single'
+      ? Math.min(TOTAL_PAGES, spreadLeftIdx + 1 + (singleSide === 'right' ? 1 : 0))
+      : null;
+  const displayPageLabel =
+    isPresenting && slideMode === 'single' && activeSlidePageNum !== null
+      ? `Slide ${String(activeSlidePageNum).padStart(2, '0')} / ${TOTAL_PAGES}`
+      : `Trang ${String(spreadLeftIdx + 1).padStart(2, '0')}–${String(Math.min(TOTAL_PAGES, spreadLeftIdx + 2)).padStart(2, '0')} / ${TOTAL_PAGES}`;
+
+  const canGoPrev =
+    isPresenting && slideMode === 'single'
+      ? !(spreadLeftIdx === 0 && singleSide === 'left')
+      : currentPage > 0;
+  const canGoNext =
+    isPresenting && slideMode === 'single'
+      ? (activeSlidePageNum ?? 1) < TOTAL_PAGES
+      : currentPage < TOTAL_PAGES - 1;
 
   return (
-    <div className={`fb3d-app-shell ${isFullscreen ? 'is-fullscreen' : ''}`}>
-      {showIntro && <FlipbookIntro vrReady={vrReady} onComplete={() => setShowIntro(false)} />}
+    <div
+      className={`fb3d-app-shell ${isFullscreen || isPresenting ? 'is-fullscreen' : ''} ${isPresenting ? 'is-presenting' : ''} ${isPresenting && laserOn ? 'has-laser' : ''}`}
+    >
+      {showIntro && (
+        <FlipbookIntro
+          vrReady={vrReady}
+          onComplete={() => {
+            setShowIntro(false);
+            if (soundEnabledRef.current) playBookOpenSound();
+          }}
+        />
+      )}
+
+      {isPresenting && laserOn && (
+        <div
+          className="fb3d-laser-dot"
+          style={{ transform: `translate3d(${laserPos.x}px, ${laserPos.y}px, 0)` }}
+          aria-hidden="true"
+        />
+      )}
 
       {/* Preloaded Cached VR Tour Overlay (always mounted once, positioned over Page 10 anchor) */}
       <div
@@ -409,6 +759,15 @@ export const SalekitFlipbook: React.FC = () => {
         </div>
 
         <div className="fb3d-topbar-right">
+          <button
+            type="button"
+            className={`fb3d-icon-btn ${soundEnabled ? 'is-active' : ''}`}
+            onClick={() => setSoundEnabled((v) => !v)}
+            title={soundEnabled ? 'Tắt âm thanh lật trang' : 'Bật âm thanh lật trang'}
+          >
+            {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+            <span className="hide-sm">{soundEnabled ? 'Âm thanh' : 'Tắt tiếng'}</span>
+          </button>
           <button type="button" className="fb3d-icon-btn" onClick={() => setShowTocDrawer((v) => !v)}>
             <List size={16} />
             <span>Mục lục</span>
@@ -416,9 +775,14 @@ export const SalekitFlipbook: React.FC = () => {
           <button type="button" className="fb3d-icon-btn" onClick={() => setZoomed((z) => !z)} title="Phóng to / Thu nhỏ">
             {zoomed ? <ZoomOut size={16} /> : <ZoomIn size={16} />}
           </button>
-          <button type="button" className="fb3d-icon-btn" onClick={toggleFullscreen}>
-            {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-            <span className="hide-sm">{isFullscreen ? 'Thoát' : 'Trình chiếu'}</span>
+          <button
+            type="button"
+            className="fb3d-icon-btn primary-present"
+            onClick={() => (isPresenting ? exitPresentation() : enterPresentation())}
+            title="Mở chế độ Trình chiếu Slide toàn màn hình"
+          >
+            {isPresenting ? <Minimize2 size={16} /> : <Presentation size={16} />}
+            <span className="hide-sm">{isPresenting ? 'Thoát' : 'Trình chiếu'}</span>
           </button>
         </div>
       </header>
@@ -481,22 +845,26 @@ export const SalekitFlipbook: React.FC = () => {
       <main className="fb3d-stage">
         <button
           type="button"
-          className="fb3d-side-arrow left"
-          onClick={flipPrev}
-          disabled={currentPage === 0}
+          className={`fb3d-side-arrow left ${isPresenting && !hudVisible ? 'is-dimmed' : ''}`}
+          onClick={prevSlide}
+          disabled={!canGoPrev}
           aria-label="Trang trước"
         >
           <ChevronLeft size={24} />
         </button>
 
-        <div className={`fb3d-stf-outer ${zoomed ? 'is-zoomed' : ''}`}>
+        <div
+          className={`fb3d-stf-outer ${zoomed && !isPresenting ? 'is-zoomed' : ''} ${
+            isPresenting && slideMode === 'single' ? `slide-single focus-${singleSide}` : ''
+          }`}
+        >
           <div ref={hostRef} className="fb3d-stf-host" />
         </div>
 
         <div ref={sourceRef} className="fb3d-page-source" aria-hidden="true">
           <FlipbookLeavesGate>
-            {/* PAGE 1: HARD COVER */}
-            <div className="fb-leaf-node fb3d-page fb3d-cover front-hero" data-density="hard">
+            {/* PAGE 1: COVER */}
+            <div className="fb-leaf-node fb3d-page fb3d-cover front-hero">
               <div className="fb3d-cover-bg">
                 <SafeImage src="/brochure/ctech_official/p11_01.jpg" alt="Toàn cảnh Campus CTECH" />
               </div>
@@ -1082,166 +1450,176 @@ export const SalekitFlipbook: React.FC = () => {
                 return [raw.trim()];
               };
 
-              const hasExtraFullKnowledge = knowledgeItems.length === 4;
-              const mainKnowledgeItems = hasExtraFullKnowledge ? knowledgeItems.slice(0, 3) : knowledgeItems;
-              const extraKnowledgeItem = hasExtraFullKnowledge ? knowledgeItems[3] : '';
-
+              const mainKnowledgeItems = knowledgeItems.slice(0, 3);
               const jobText = major.careers || major.careerNote || '';
-              const jobBullets = splitAllBullets(jobText);
-              const extraCareerNote =
-                major.careerNote && major.careers && major.careerNote !== major.careers ? major.careerNote : '';
+              const jobBullets = splitAllBullets(jobText).slice(0, 4);
+              const HeroIcon = getMajorHeroIcon(major.id);
+              const practicePctText = formatPracticePct(major);
+              const titleLenCls = major.name.length > 40 ? 'len-xl' : major.name.length > 26 ? 'len-lg' : '';
 
               return (
-                <div key={major.id} className="fb-leaf-node fb3d-page vid-page-single">
-                  {/* Expanded Green Header Box containing Major Title, Code & Crisp Photo */}
-                  <div className="vid-intro-split">
-                    <div className="vid-intro-left">
-                      <div className="vid-intro-head">
-                        <div className="vid-kicker">{stripFacultyPrefix(major.faculty)} · CTECH</div>
-                        <h2 className="vid-title-sm">{major.name}</h2>
+                <div key={major.id} className="fb-leaf-node fb3d-page vid-page-single mj-page">
+                  <div className="mj-hero">
+                    <div className="mj-hero-left">
+                      <div className="mj-kicker-row">
+                        <span className="mj-kicker">{stripFacultyPrefix(major.faculty)} · CTECH</span>
                       </div>
-                      <p>{major.overview}</p>
-                      <div className="vid-intro-meta">
-                        <span className="vid-code-pill">
-                          {major.code ? `Mã ngành: ${major.code}` : 'CTECH · Hệ Thực hành'}
+                      <h2 className={`mj-title ${titleLenCls}`}>{major.name}</h2>
+                      <p className="mj-overview">{truncateClean(major.overview, 170)}</p>
+                      <div className="mj-pills">
+                        <span className="mj-pill-code">
+                          {major.code ? `Mã ngành: ${major.code}` : 'CTECH · Thực hành'}
                         </span>
-                        <span className="vid-level-pill">{major.level}</span>
+                        <div className="mj-top-actions" {...stopFlipProps}>
+                          <button
+                            type="button"
+                            className="mj-action-btn"
+                            onClick={() => flipTo(14)}
+                            title="Quay về Sơ đồ 7 Khoa Đào tạo (Trang 15)"
+                          >
+                            <ArrowLeft size={11} /> 7 Khoa
+                          </button>
+                          <a
+                            href={major.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mj-action-btn primary"
+                            title={`Xem chi tiết ngành ${major.name} trên ctech.edu.vn`}
+                          >
+                            Chi tiết <ExternalLink size={11} />
+                          </a>
+                        </div>
                       </div>
                     </div>
-                    <div className="vid-intro-right">
-                      <div className="vid-header-actions" {...stopFlipProps}>
-                        <button
-                          type="button"
-                          className="vid-back-faculty-btn"
-                          onClick={() => flipTo(14)}
-                          title="Quay về Sơ đồ 7 Khoa Đào tạo (Trang 15)"
-                        >
-                          <ArrowLeft size={10} /> Sơ đồ 7 Khoa
-                        </button>
-                        <a
-                          href={major.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="vid-detail-top-btn"
-                          title={`Xem chi tiết ngành ${major.name} trên ctech.edu.vn`}
-                        >
-                          Chi tiết <ExternalLink size={10} />
-                        </a>
+
+                    <div className="mj-hero-right">
+                      <div className="mj-hero-photo-wrap">
+                        <SafeImage
+                          src={major.imageLeft.includes('?') ? major.imageLeft : `${major.imageLeft}?v=real2`}
+                          alt={major.name}
+                        />
                       </div>
-                      <div className="vid-intro-photo">
-                        <SafeImage src={major.imageLeft} alt={major.name} />
+                      <div className={`mj-hero-badge ${idx % 2 === 1 ? 'gold' : ''}`}>
+                        <HeroIcon size={20} strokeWidth={2.2} />
                       </div>
                     </div>
                   </div>
 
-                  {/* Duration Stats Panel: 4 KPI Metrics */}
-                  <div className="vid-duration-panel compact no-donut">
-                    <div className="vid-duration-metrics">
-                      <div className="vid-metric year">
-                        <span className="val">{durationVal}</span>
-                        <span className="lbl">Chính quy</span>
+                  <div className="mj-body">
+                    <div className="mj-kpi-bar">
+                      <div className="mj-kpi-item">
+                        <div className="mj-kpi-ico">
+                          <Calendar size={18} strokeWidth={2.1} />
+                        </div>
+                        <div className="mj-kpi-txt">
+                          <strong>{durationVal}</strong>
+                          <span>Thời gian đào tạo</span>
+                        </div>
                       </div>
-                      <div className="vid-metric total">
-                        <span className="val">{major.totalHours || `${practicePct}%`}</span>
-                        <span className="lbl">{major.totalHours ? 'Tổng giờ' : 'Thực hành'}</span>
+                      <div className="mj-kpi-item">
+                        <div className="mj-kpi-ico">
+                          <Layers size={18} strokeWidth={2.1} />
+                        </div>
+                        <div className="mj-kpi-txt">
+                          <strong>{major.totalHours || `${theoryPct}%`}</strong>
+                          <span>{major.totalHours ? 'Tổng giờ đào tạo' : 'Lý thuyết nền tảng'}</span>
+                        </div>
                       </div>
-                      <div className="vid-metric">
-                        <span className="val">{major.practiceHours || `${practicePct}%`}</span>
-                        <span className="lbl">{major.practiceHours ? 'Giờ thực hành' : 'Xưởng/Lab'}</span>
-                      </div>
-                      <div className="vid-metric">
-                        <span className="val">{major.theoryHours || `${theoryPct}%`}</span>
-                        <span className="lbl">{major.theoryHours ? 'Giờ lý thuyết' : 'Nền tảng'}</span>
+                      <div className="mj-kpi-item accent">
+                        <div className="mj-kpi-ico">
+                          <Gauge size={18} strokeWidth={2.1} />
+                        </div>
+                        <div className="mj-kpi-txt">
+                          <strong>{major.practiceHours || `${practicePct}%`}</strong>
+                          <span>
+                            {major.practiceHours ? `Giờ thực hành (${practicePctText})` : 'Xưởng & Phòng Lab'}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Section 2: Knowledge & Skills (Compact so Major Hero Box Expands) */}
-                  <div className="vid-section compact vid-knowledge-sec">
-                    <div className="vid-section-head">
-                      <span className="vid-num">2</span>
-                      <h3>Kiến thức và kỹ năng được trang bị</h3>
-                    </div>
-                    <div className="vid-grid-3">
-                      {mainKnowledgeItems.map((item, kIdx) => {
-                        const { head, body } = splitItem(item);
-                        const bullets = splitAllBullets(body);
-                        return (
-                          <div key={kIdx} className="vid-card-col top-green unified">
-                            {head ? (
-                              <div className="vid-card-top">
-                                <strong>{head}</strong>
+                    <div className="mj-sec">
+                      <div className="mj-sec-title">
+                        <span className="mj-slash">//</span>
+                        <h3>Bạn sẽ được trang bị kỹ năng và kiến thức gì?</h3>
+                      </div>
+                      <div className="mj-learn-grid">
+                        {mainKnowledgeItems.map((item, kIdx) => {
+                          const { head, body } = splitItem(item);
+                          const CardIcon = getKnowledgeIcon(major.id, kIdx);
+                          return (
+                            <div key={kIdx} className={`mj-learn-card tone-${kIdx}`}>
+                              <div className="mj-learn-head">
+                                <div className={`mj-learn-ico tone-${kIdx}`}>
+                                  <CardIcon size={16} strokeWidth={2.2} />
+                                </div>
+                                <strong>{head || `Trọng tâm 0${kIdx + 1}`}</strong>
                               </div>
-                            ) : (
-                              <div className="vid-card-top">
-                                <strong>Trọng tâm 0{kIdx + 1}</strong>
-                              </div>
-                            )}
-                            {bullets.length > 1 ? (
-                              <ul className="vid-bullet-list">
-                                {bullets.map((b, bi) => (
-                                  <li key={bi}>{b}</li>
-                                ))}
-                              </ul>
-                            ) : (
-                              <p>{body}</p>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                    {extraKnowledgeItem && (
-                      <div className="vid-knowledge-extra-strip">
-                        <strong>Trọng tâm 04:</strong> {extraKnowledgeItem}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Section 3: USP Cards (Full Uncapped) */}
-                  <div className="vid-section compact">
-                    <div className="vid-section-head">
-                      <span className="vid-num">3</span>
-                      <h3>Tại sao chọn ngành {major.name}</h3>
-                    </div>
-                    <div className="vid-grid-3">
-                      {whyItems.map((item, uIdx) => {
-                        const { head, body } = splitItem(item);
-                        return (
-                          <div key={uIdx} className="vid-card-col usp unified">
-                            <div className="vid-usp-top">
-                              <span className="usp-pill">0{uIdx + 1}</span>
+                              <p className="mj-learn-desc">{truncateClean(body, 155)}</p>
                             </div>
-                            {head ? <strong>{head}</strong> : null}
-                            <p>{body}</p>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Section 4: Full-Width Future Jobs (All Careers Shown) */}
-                  <div className="vid-bottom-row full-width">
-                    <div className="vid-jobs-box compact full-width">
-                      <div className="vid-jobs-mark">04</div>
-                      <div className="vid-jobs-content">
-                        <h4>Công việc tương lai</h4>
-                        {jobBullets.length > 1 ? (
-                          <ul className={`vid-jobs-bullets ${jobBullets.length >= 5 ? 'dense' : ''}`}>
-                            {jobBullets.map((jb, ji) => (
-                              <li key={ji}>{jb}</li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p>{jobText}</p>
-                        )}
-                        {extraCareerNote && <p className="vid-jobs-extra">{extraCareerNote}</p>}
+                    <div className="mj-bottom">
+                      <div className="mj-highlights">
+                        <div className="mj-sec-title">
+                          <span className="mj-slash">//</span>
+                          <h3>Tại sao lại chọn {major.name}?</h3>
+                        </div>
+                        <ul className="mj-hl-list">
+                          {whyItems.slice(0, 3).map((item, uIdx) => {
+                            const { head, body } = splitItem(item);
+                            const label = head ? truncateClean(head, 78) : truncateClean(body, 88);
+                            return (
+                              <li key={uIdx}>
+                                <CheckCircle2 size={14} className="mj-hl-tick" />
+                                <span>{label}</span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+
+                      <div className="mj-careers-card">
+                        <div className="mj-careers-head">
+                          <Briefcase size={14} className="mj-careers-ico" />
+                          <span>Cơ hội nghề nghiệp</span>
+                        </div>
+                        <div className="mj-careers-body">
+                          <div className="mj-careers-thumb">
+                            <SafeImage src={getCareerPhoto(major, idx)} alt={`Thực hành ${major.name}`} />
+                          </div>
+                          {jobBullets.length > 1 ? (
+                            <ul className="mj-careers-list">
+                              {jobBullets.map((jb, ji) => (
+                                <li key={ji}>{truncateClean(jb, 75)}</li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="mj-careers-fallback">{truncateClean(jobText, 185)}</p>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  <div className="fb3d-page-foot">
-                    <span>CHUYÊN NGÀNH · {major.school}</span>
-                    <span>TRANG {pNum} / {TOTAL_PAGES}</span>
+                  <div className="mj-wave-foot">
+                    <svg className="mj-wave-svg" viewBox="0 0 640 44" preserveAspectRatio="none" aria-hidden="true">
+                      <path
+                        d="M0,44 C180,38 330,36 455,20 C535,9 590,2 640,0 L640,44 L0,44 Z"
+                        fill="#f5c238"
+                      />
+                      <path
+                        d="M0,44 C210,43 355,40 475,24 C548,14 598,8 640,6 L640,44 L0,44 Z"
+                        fill="#0a784a"
+                      />
+                    </svg>
+                    <div className="mj-foot-labels">
+                      <span className="mj-foot-left">CHUYÊN NGÀNH · {major.school}</span>
+                      <span className="mj-foot-right">TRANG {pNum} / {TOTAL_PAGES}</span>
+                    </div>
                   </div>
                 </div>
               );
@@ -1261,7 +1639,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 52: BROCHURE - GIÁO DỤC LÀ TẤM HỘ CHIẾU CHO TƯƠNG LAI */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_edu_passport.jpg?v=4" alt="Giáo dục là tấm hộ chiếu cho tương lai - CTECH" />
+                <SafeImage src="/brochure/ctech_edu_passport.jpg?v=7" alt="Giáo dục là tấm hộ chiếu cho tương lai - CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>TRIẾT LÝ GIÁO DỤC CTECH</span>
@@ -1272,7 +1650,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 53: BROCHURE - MÔI TRƯỜNG NĂNG ĐỘNG, SÁNG TẠO */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_env_creative.jpg?v=4" alt="Môi trường năng động, sáng tạo tại CTECH" />
+                <SafeImage src="/brochure/ctech_env_creative.jpg?v=7" alt="Môi trường năng động, sáng tạo tại CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>MÔI TRƯỜNG NĂNG ĐỘNG, SÁNG TẠO</span>
@@ -1283,7 +1661,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 54: BROCHURE - CÙNG NHAU TOẢ SÁNG */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_shine_together.jpg?v=4" alt="Cùng nhau toả sáng tại CTECH" />
+                <SafeImage src="/brochure/ctech_shine_together.jpg?v=7" alt="Cùng nhau toả sáng tại CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>CÙNG NHAU TOẢ SÁNG</span>
@@ -1294,7 +1672,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 55: BROCHURE - THỰC HÀNH HÔM NAY */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_practice_today.jpg?v=4" alt="Thực hành hôm nay tại CTECH" />
+                <SafeImage src="/brochure/ctech_practice_today.jpg?v=7" alt="Thực hành hôm nay tại CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>THỰC HÀNH HÔM NAY</span>
@@ -1305,7 +1683,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 56: BROCHURE - THỰC CHIẾN TƯƠNG LAI */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_combat_future.jpg?v=4" alt="Thực chiến tương lai cùng CTECH" />
+                <SafeImage src="/brochure/ctech_combat_future.jpg?v=7" alt="Thực chiến tương lai cùng CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>THỰC CHIẾN TƯƠNG LAI</span>
@@ -1316,7 +1694,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 57: BROCHURE - CHƯƠNG TRÌNH HỌC BỔNG ĐA DẠNG */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_scholar_diversity.jpg?v=4" alt="Chương trình học bổng đa dạng tại CTECH" />
+                <SafeImage src="/brochure/ctech_scholar_diversity.jpg?v=7" alt="Chương trình học bổng đa dạng tại CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>CHƯƠNG TRÌNH HỌC BỔNG ĐA DẠNG</span>
@@ -1327,7 +1705,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 58: BROCHURE - HỢP TÁC QUỐC TẾ RỘNG MỞ */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_intl_open.jpg?v=4" alt="Hợp tác quốc tế rộng mở tại CTECH" />
+                <SafeImage src="/brochure/ctech_intl_open.jpg?v=7" alt="Hợp tác quốc tế rộng mở tại CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>HỢP TÁC QUỐC TẾ RỘNG MỞ</span>
@@ -1338,7 +1716,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 59: BROCHURE - KỸ NĂNG NGHỀ & HOẠT ĐỘNG CTECH */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_skills_showcase.jpg?v=4" alt="Kỹ năng nghề và hoạt động sinh viên CTECH" />
+                <SafeImage src="/brochure/ctech_skills_showcase.jpg?v=7" alt="Kỹ năng nghề và hoạt động sinh viên CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>KỸ NĂNG NGHỀ &amp; HOẠT ĐỘNG CTECH</span>
@@ -1349,7 +1727,7 @@ export const SalekitFlipbook: React.FC = () => {
             {/* PAGE 60: BROCHURE - THỰC HÀNH ĐA NGÀNH & VĂN HOÁ */}
             <div className="fb-leaf-node fb3d-page fb3d-fullposter-page">
               <div className="fb3d-fullposter-frame">
-                <SafeImage src="/brochure/ctech_culture_skills.jpg?v=4" alt="Thực hành đa ngành và giao lưu văn hoá CTECH" />
+                <SafeImage src="/brochure/ctech_culture_skills.jpg?v=7" alt="Thực hành đa ngành và giao lưu văn hoá CTECH" />
               </div>
               <div className="fb3d-page-foot">
                 <span>THỰC HÀNH ĐA NGÀNH &amp; VĂN HOÁ</span>
@@ -1487,7 +1865,7 @@ export const SalekitFlipbook: React.FC = () => {
             </div>
 
             {/* PAGE 54: HARD BACK COVER */}
-            <div className="fb-leaf-node fb3d-page fb3d-cover back" data-density="hard">
+            <div className="fb-leaf-node fb3d-page fb3d-cover back">
               <div className="fb3d-back-emblem">
                 <SafeImage src="/brochure/ctech_logo_white.png" alt="CTECH Official Logo" />
               </div>
@@ -1517,14 +1895,97 @@ export const SalekitFlipbook: React.FC = () => {
 
         <button
           type="button"
-          className="fb3d-side-arrow right"
-          onClick={flipNext}
-          disabled={currentPage >= TOTAL_PAGES - 1}
+          className={`fb3d-side-arrow right ${isPresenting && !hudVisible ? 'is-dimmed' : ''}`}
+          onClick={nextSlide}
+          disabled={!canGoNext}
           aria-label="Trang tiếp theo"
         >
           <ChevronRight size={24} />
         </button>
       </main>
+
+      {isPresenting && (
+        <div
+          className={`fb3d-present-hud ${hudVisible ? '' : 'is-hidden'}`}
+          onMouseEnter={() => setHudVisible(true)}
+        >
+          <button
+            type="button"
+            className="fb3d-hud-btn"
+            onClick={prevSlide}
+            disabled={!canGoPrev}
+            title="Slide trước (←)"
+          >
+            <ChevronLeft size={16} />
+          </button>
+          <span className="fb3d-hud-counter">{displayPageLabel}</span>
+          <button
+            type="button"
+            className="fb3d-hud-btn"
+            onClick={nextSlide}
+            disabled={!canGoNext}
+            title="Slide sau (→ / Space)"
+          >
+            <ChevronRight size={16} />
+          </button>
+
+          <span className="fb3d-hud-sep" />
+
+          <button
+            type="button"
+            className={`fb3d-hud-btn ${slideMode === 'single' ? 'active' : ''}`}
+            onClick={() => {
+              setSlideMode((m) => (m === 'spread' ? 'single' : 'spread'));
+              setSingleSide(currentPage % 2 === 1 ? 'right' : 'left');
+            }}
+            title="Đổi chế độ 2 trang / 1 trang phóng to (S)"
+          >
+            {slideMode === 'single' ? <Square size={14} /> : <Columns2 size={14} />}
+            <span>{slideMode === 'single' ? '1 trang' : '2 trang'}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`fb3d-hud-btn ${laserOn ? 'active' : ''}`}
+            onClick={() => setLaserOn((v) => !v)}
+            title="Bật/tắt con trỏ Laser (L)"
+          >
+            <Crosshair size={14} />
+            <span>Laser</span>
+          </button>
+
+          <button
+            type="button"
+            className={`fb3d-hud-btn ${soundEnabled ? 'active' : ''}`}
+            onClick={() => setSoundEnabled((v) => !v)}
+            title="Bật/tắt âm thanh (M)"
+          >
+            {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+          </button>
+
+          <button
+            type="button"
+            className="fb3d-hud-btn"
+            onClick={() => setShowTocDrawer((v) => !v)}
+            title="Mục lục"
+          >
+            <List size={14} />
+            <span>Mục lục</span>
+          </button>
+
+          <span className="fb3d-hud-sep" />
+
+          <button
+            type="button"
+            className="fb3d-hud-btn danger"
+            onClick={exitPresentation}
+            title="Thoát trình chiếu (Esc)"
+          >
+            <X size={14} />
+            <span>Thoát</span>
+          </button>
+        </div>
+      )}
 
       {/* Heyzine-style Bottom Control Bar */}
       <footer className="fb3d-bottom-bar">
