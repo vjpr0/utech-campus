@@ -172,6 +172,29 @@ export const PortalDashboard: React.FC = () => {
                 </span>
               </span>
             </Link>
+
+            <Link className="ph-card sales thpt" to="/salekit/thpt">
+              <span className="ph-card-media">
+                <span className="ph-card-photo"><img src="/brochure/ctech_official/p11_02.jpg" alt="" /></span>
+                <span className="ph-card-badge">DÀNH CHO HỌC SINH LỚP 9 &amp; PHỤ HUYNH</span>
+                <span className="ph-card-icon"><GraduationCap size={22} /></span>
+              </span>
+              <span className="ph-card-body">
+                <h3>Cẩm nang THPT Hà Nội</h3>
+                <p>
+                  Học THPT ngay trong campus CTECH: chương trình GDPT 2018, tổ hợp môn, hướng nghiệp tại xưởng – lab và tuyển sinh lớp 10.
+                </p>
+                <span className="ph-chips">
+                  <span><BookOpen size={12} /> Bản khung · đang cập nhật</span>
+                  <span><Sparkles size={12} /> Lật trang 3D</span>
+                  <span><Box size={12} /> VR Tour 360°</span>
+                </span>
+                <span className="ph-card-link">
+                  Mở cẩm nang THPT
+                  <span className="ph-arrow"><ArrowUpRight size={17} /></span>
+                </span>
+              </span>
+            </Link>
           </div>
 
           <p className="ph-footnote">

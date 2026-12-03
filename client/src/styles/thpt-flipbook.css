@@ -1,0 +1,485 @@
+/* ==========================================================================
+   Cẩm nang sách lật THPT Hà Nội — chỉ bổ sung class `th-*`.
+   Khung, thanh công cụ và các trang dùng lại class của cuốn CTECH (salekit.css).
+   ========================================================================== */
+
+/* ---------- Khung "chờ bổ sung" ---------- */
+.th-pending {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px dashed #d9a520;
+  border-radius: 10px;
+  background: #fffaf0;
+  text-align: left;
+}
+
+.th-pending-code {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #f5c238;
+  color: #3b2b05;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.th-pending-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.th-pending-body strong {
+  color: #063d2b;
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.th-pending-body span {
+  color: #9a6b07;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.th-pending.on-dark {
+  border-color: rgba(249, 198, 64, 0.75);
+  background: rgba(6, 57, 43, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+.th-pending.on-dark .th-pending-body strong {
+  color: #ffffff;
+}
+
+.th-pending.on-dark .th-pending-body span {
+  color: #f9c640;
+}
+
+/* ---------- Trang chuẩn ---------- */
+.th-page {
+  gap: 12px;
+}
+
+.th-head {
+  flex-shrink: 0;
+}
+
+.th-lead {
+  margin: 0;
+  color: #2f4a3d;
+  font-size: 0.9rem;
+}
+
+.th-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.th-block {
+  padding: 12px 14px;
+  border: 1px solid #dcebe2;
+  border-left: 4px solid #0a7e4e;
+  border-radius: 10px;
+  background: #f6fbf8;
+}
+
+.th-block-title {
+  margin: 0 0 6px;
+  color: #063d2b;
+  font-size: 0.92rem !important;
+  font-weight: 800;
+}
+
+.th-text {
+  margin: 0;
+  color: #2f4a3d;
+  font-size: 0.86rem;
+}
+
+.th-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.th-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #2f4a3d;
+  font-size: 0.86rem;
+}
+
+.th-list li svg {
+  flex-shrink: 0;
+  margin-top: 5px;
+  color: #0a7e4e;
+}
+
+/* ---------- Dải ảnh minh họa ---------- */
+.th-photo-strip {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  min-height: 150px;
+  flex: 1 1 150px;
+  max-height: 260px;
+}
+
+.th-photo-strip.n1 { grid-template-columns: 1fr; }
+.th-photo-strip.n2 { grid-template-columns: 1fr 1fr; }
+.th-photo-strip.n3 { grid-template-columns: 1fr 1fr 1fr; }
+
+.th-photo {
+  overflow: hidden;
+  border-radius: 12px;
+  border: 2px solid #f5c238;
+}
+
+.th-photo img,
+.th-photo .safe-img-fallback {
+  width: 100%;
+  height: 100% !important;
+  object-fit: cover;
+  display: block;
+}
+
+.th-photo-note {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(6, 57, 43, 0.78);
+  color: #f9e7b0;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.th-photo-strip + .fb3d-page-foot {
+  margin-top: 0;
+}
+
+/* ---------- Trang tổ hợp môn ---------- */
+.th-combo-hero {
+  position: relative;
+  flex-shrink: 0;
+  height: 210px;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 2px solid #f5c238;
+}
+
+.th-combo-hero img,
+.th-combo-hero .safe-img-fallback {
+  width: 100%;
+  height: 100% !important;
+  object-fit: cover;
+}
+
+.th-combo-hero-cap {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 26px 16px 12px;
+  background: linear-gradient(180deg, rgba(6, 57, 43, 0) 0%, rgba(6, 57, 43, 0.92) 70%);
+}
+
+.th-combo-kicker {
+  color: #f9c640;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.fb3d-page .th-combo-hero-cap h2 {
+  margin: 2px 0 0;
+  color: #ffffff;
+  font-size: 1.4rem;
+  font-weight: 900;
+}
+
+/* ---------- Lộ trình lớp 10 → 12 ---------- */
+.th-journey {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.th-journey-step {
+  position: relative;
+  display: flex;
+  gap: 12px;
+}
+
+.th-journey-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 40px;
+  bottom: -12px;
+  width: 2px;
+  background: linear-gradient(180deg, #0a7e4e, #f5c238);
+}
+
+.th-journey-dot {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0a7e4e, #063d2b);
+  color: #f9c640;
+  font-weight: 900;
+  font-size: 0.86rem;
+}
+
+.th-journey-step.is-final .th-journey-dot {
+  background: linear-gradient(135deg, #f9c640, #d99a1e);
+  color: #3b2b05;
+}
+
+.th-journey-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.th-journey-card > strong {
+  color: #063d2b;
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+/* ---------- Mốc thời gian & học phí ---------- */
+.th-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.th-timeline li {
+  display: grid;
+  grid-template-columns: 16px 110px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: #2f4a3d;
+}
+
+.th-timeline li svg {
+  color: #0a7e4e;
+}
+
+.th-fee-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.th-fee-table th,
+.th-fee-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #e3eee8;
+  text-align: left;
+  vertical-align: top;
+}
+
+.th-fee-table th {
+  color: #2f4a3d;
+  font-weight: 700;
+}
+
+.th-fee-table td strong {
+  display: block;
+  color: #063d2b;
+}
+
+.th-fee-table td small {
+  color: #6b8577;
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.th-tuition-disclaimer {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff8e6;
+  border: 1px solid #f0d78a;
+  color: #5c4a1a;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.th-draft-note {
+  margin-top: 12px;
+  padding: 8px 10px;
+  border-left: 3px solid #f9c640;
+  background: rgba(249, 198, 64, 0.12);
+  color: #5c4a1a;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.th-draft-note.is-inline {
+  margin: 8px 0 0;
+  border-left: none;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.th-journey-list {
+  margin: 4px 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.82rem;
+  color: #3d5346;
+  line-height: 1.4;
+}
+
+.th-faq-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.th-faq-item dt {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 800;
+  color: #063d2b;
+  font-size: 0.88rem;
+  margin-bottom: 4px;
+}
+
+.th-faq-num {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: #0a7e4e;
+  font-weight: 900;
+}
+
+.th-faq-item dd {
+  margin: 0 0 0 26px;
+  font-size: 0.82rem;
+  color: #3d5346;
+  line-height: 1.4;
+}
+
+.th-faq-page .th-faq-list {
+  gap: 6px;
+}
+
+.th-faq-page .th-faq-item dt {
+  font-size: 0.8rem;
+}
+
+.th-faq-page .th-faq-item dd {
+  font-size: 0.76rem;
+  margin-left: 22px;
+}
+
+/* ---------- Logo THPT trên các trang dùng lại của CTECH ---------- */
+.th-cover-logo {
+  width: 112px;
+  height: 112px;
+  padding: 10px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.th-cover-logo img,
+.th-cover-logo .safe-img-fallback {
+  width: 100%;
+  height: 100% !important;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.fb3d-page h1.th-cover-name {
+  margin: 8px 0 12px;
+  color: #ffffff;
+  font-size: 2.3rem;
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+}
+
+.th-cover-slogan {
+  margin: 0 0 12px;
+  color: #f9c640;
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.th-cover .th-pending {
+  max-width: 420px;
+  margin: 0 auto 14px;
+}
+
+.th-tc2-logo img,
+.th-bk-emblem img,
+.th-tq-logo {
+  padding: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.th-opener-logo {
+  padding: 8px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.th-portrait-empty {
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1.5px dashed #d9a520;
+  border-radius: 14px;
+  background: #fffaf0;
+  color: #9a6b07;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-align: center;
+  padding: 12px;
+}
+
+.th-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 78px;
+  transform: translateX(-50%);
+  z-index: 60;
+}

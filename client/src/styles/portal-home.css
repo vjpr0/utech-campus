@@ -418,6 +418,21 @@
 .ph-card.learning:hover { border-color: #8fc9a9; }
 .ph-card.sales:hover { border-color: #e7c967; }
 
+.ph-card.thpt {
+  grid-column: 1 / -1;
+  flex-direction: row;
+}
+
+.ph-card.thpt .ph-card-media {
+  flex: 0 0 42%;
+  height: auto;
+  min-height: 210px;
+}
+
+.ph-card.thpt .ph-card-icon {
+  bottom: 20px;
+}
+
 .ph-card-media {
   position: relative;
   display: block;
@@ -610,6 +625,16 @@
   }
   .ph-module-grid {
     grid-template-columns: 1fr;
+  }
+  .ph-card.thpt {
+    flex-direction: column;
+  }
+  .ph-card.thpt .ph-card-media {
+    flex: none;
+    height: 210px;
+  }
+  .ph-card.thpt .ph-card-icon {
+    bottom: -26px;
   }
 }
 

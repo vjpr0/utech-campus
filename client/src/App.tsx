@@ -22,6 +22,7 @@ const Contact = lazy(() => import('./pages/Contact').then(m => ({ default: m.Con
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
 const SalekitHub = lazy(() => import('./pages/SalekitHub').then(m => ({ default: m.SalekitHub })));
 const SalekitFlipbook = lazy(() => import('./pages/SalekitFlipbook').then(m => ({ default: m.SalekitFlipbook })));
+const SalekitThptFlipbook = lazy(() => import('./pages/SalekitThptFlipbook').then(m => ({ default: m.SalekitThptFlipbook })));
 const AcademyPortal = lazy(() => import('./pages/AcademyPortal').then(m => ({ default: m.AcademyPortal })));
 const PortalDashboard = lazy(() => import('./pages/PortalDashboard').then(m => ({ default: m.PortalDashboard })));
 
@@ -39,7 +40,8 @@ const AppLayout: React.FC = () => {
   const isPortalShell =
     pathname === '/' ||
     pathname.startsWith('/dao-tao') ||
-    pathname.startsWith('/salekit/flipbook');
+    pathname.startsWith('/salekit/flipbook') ||
+    pathname.startsWith('/salekit/thpt');
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
@@ -52,6 +54,7 @@ const AppLayout: React.FC = () => {
             <Route path="/trang-chu" element={<Home />} />
             <Route path="/salekit" element={<SalekitHub />} />
             <Route path="/salekit/flipbook" element={<SalekitFlipbook />} />
+            <Route path="/salekit/thpt" element={<SalekitThptFlipbook />} />
             <Route path="/dao-tao" element={<AcademyPortal />} />
             <Route path="/gioi-thieu" element={<About />} />
             <Route path="/nganh-dao-tao" element={<Majors />} />
