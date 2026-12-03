@@ -59,12 +59,12 @@ admissionsRouter.post('/register', formSubmitRateLimit, async (req: Request, res
 
   try {
     const result = await dbAdapter.createRegistration({
-      full_name: full_name.trim(),
-      phone: phone.trim(),
-      email: email.trim(),
-      major_interest: major_interest.trim(),
-      graduation_year: graduation_year ? graduation_year.trim() : '2026',
-      notes: notes ? notes.trim() : '',
+      full_name: String(full_name).trim().slice(0, 120),
+      phone: String(phone).trim().slice(0, 20),
+      email: String(email).trim().slice(0, 120),
+      major_interest: String(major_interest).trim().slice(0, 120),
+      graduation_year: graduation_year ? String(graduation_year).trim().slice(0, 10) : '2026',
+      notes: notes ? String(notes).trim().slice(0, 500) : '',
     });
 
     // O(1) namespace version bump (zero SCAN)
@@ -101,7 +101,8 @@ admissionsRouter.get(
       res.setHeader('Cache-Control', 'private, no-store');
       res.send(buffer);
     } catch (error) {
-      res.status(500).json({ success: false, message: (error as Error).message });
+      const status = (error as { statusCode?: number }).statusCode === 503 ? 503 : 500;
+      res.status(status).json({ success: false, message: (error as Error).message });
     }
   }
 );
@@ -118,7 +119,7 @@ admissionsRouter.get(
       const ver = await apiCache.getVersion('admissions:registrations');
 
       if (page || limit) {
-        const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+        const pageNum = Math.min(1000, Math.max(1, parseInt(String(page), 10) || 1));
         const limitNum = Math.max(1, Math.min(100, parseInt(String(limit), 10) || 20));
         const cacheKey = `admissions:registrations:v${ver}:p${pageNum}:l${limitNum}`;
 
@@ -161,13 +162,16 @@ admissionsRouter.put(
   async (req: Request, res: Response) => {
     const id = parseInt(String(req.params.id), 10);
     const { status } = req.body as { status?: string };
-    if (!Number.isFinite(id) || !status) {
+    const normalizedStatus = typeof status === 'string' ? status.trim().toUpperCase() : '';
+    const ALLOWED_STATUSES = new Set(['NEW', 'CONTACTED', 'COMPLETED']);
+
+    if (!Number.isFinite(id) || id <= 0 || !ALLOWED_STATUSES.has(normalizedStatus)) {
       res.status(400).json({ success: false, message: 'Mã hồ sơ hoặc trạng thái không hợp lệ' });
       return;
     }
 
     try {
-      await dbAdapter.updateRegistrationStatus(id, String(status));
+      await dbAdapter.updateRegistrationStatus(id, normalizedStatus);
       await apiCache.bumpVersion('admissions:registrations');
       res.json({ success: true, message: 'Cập nhật trạng thái thành công' });
     } catch (error) {
@@ -196,11 +200,11 @@ admissionsRouter.post('/contact', formSubmitRateLimit, async (req: Request, res:
 
   try {
     const result = await dbAdapter.createContact({
-      full_name: full_name.trim(),
-      email: email.trim(),
-      phone: phone ? phone.trim() : '',
-      subject: subject.trim(),
-      message: message.trim(),
+      full_name: String(full_name).trim().slice(0, 120),
+      email: String(email).trim().slice(0, 120),
+      phone: phone ? String(phone).trim().slice(0, 20) : '',
+      subject: String(subject).trim().slice(0, 150),
+      message: String(message).trim().slice(0, 1500),
     });
 
     await apiCache.bumpVersion('admissions:contacts');
@@ -224,7 +228,7 @@ admissionsRouter.get('/contacts', requireAdminAuth, async (req: Request, res: Re
     const ver = await apiCache.getVersion('admissions:contacts');
 
     if (page || limit) {
-      const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+      const pageNum = Math.min(1000, Math.max(1, parseInt(String(page), 10) || 1));
       const limitNum = Math.max(1, Math.min(100, parseInt(String(limit), 10) || 20));
       const cacheKey = `admissions:contacts:v${ver}:p${pageNum}:l${limitNum}`;
 

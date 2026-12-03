@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CTECH Load Test &amp; Mock Control Panel</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #171f27;
+      --panel-2: #1e2833;
+      --border: #2c3846;
+      --text: #e6edf3;
+      --muted: #8b9bb0;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .container { max-width: 1440px; margin: 0 auto; display: grid; gap: 14px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { font-size: 16px; font-weight: 700; color: #fff; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 390px 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 1020px) { .grid-2 { grid-template-columns: 1fr; } }
+    .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    .kpi .label { font-size: 11px; color: var(--muted); }
+    .kpi .val { font-family: var(--mono); font-size: 17px; font-weight: 700; margin-top: 2px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-family: var(--mono);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .badge.ok { border-color: #166534; color: #4ade80; }
+    .badge.warn { border-color: #92400e; color: #fbbf24; }
+    .badge.bad { border-color: #991b1b; color: #f87171; }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .weights-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+    input[type="text"], input[type="number"], select {
+      background: #0b1015;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      width: 100%;
+    }
+    button {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    button:hover:not(:disabled) { border-color: var(--accent-2); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: #15803d; border-color: #22c55e; color: #fff; }
+    button.danger { background: #991b1b; border-color: #ef4444; color: #fff; }
+    button.warn { background: #92400e; border-color: #f59e0b; color: #fff; }
+    button.mini { padding: 3px 8px; font-size: 11.5px; }
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #0b1015;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #38bdf8);
+      transition: width 0.25s ease;
+    }
+    canvas#chart {
+      width: 100%;
+      height: 150px;
+      background: #0b1015;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: block;
+      margin-bottom: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; margin-bottom: 10px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 5px 7px; text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .split-tables { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 800px) { .split-tables { grid-template-columns: 1fr; } }
+    pre.logbox, pre.mdbox {
+      background: #0b1015;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 12px;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre.mdbox { max-height: 320px; }
+    .report-list { display: flex; flex-direction: column; gap: 4px; max-height: 320px; overflow: auto; }
+    .report-item {
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 6px 8px;
+    }
+    .report-item.active { border-color: var(--accent-2); background: #162a3a; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .checkline { display: flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- TOP BAR -->
+    <div class="card topbar">
+      <div>
+        <div class="brand">CTECH Load Test &amp; Mock Data Control Panel</div>
+        <div class="muted">Điều khiển bơm dữ liệu, cấu hình RPS/VU, theo dõi RPS/p95/Cache/Worker trực tiếp</div>
+      </div>
+      <div class="row">
+        <input id="targetUrl" type="text" value="http://localhost:8080" style="width: 220px;" />
+        <button id="btnCheckConn" onclick="refreshDbStatus()">Kiểm tra kết nối</button>
+        <span id="badgeTarget" class="badge">Target: ...</span>
+        <span id="badgeDb" class="badge">Reg: - | Con: -</span>
+        <span id="badgeRun" class="badge">IDLE</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- LEFT COLUMN: MOCK SEEDER + LOAD CONFIG -->
+      <div style="display: grid; gap: 14px;">
+        <!-- MOCK DATA SEEDER -->
+        <div class="card">
+          <h2>
+            <span>1. Quản lý Dữ liệu Mock</span>
+            <span class="muted" style="font-weight:400;">Thẻ [LOADTEST_MOCK]</span>
+          </h2>
+          <div class="form-grid">
+            <label class="field">
+              Registrations (hồ sơ)
+              <input id="seedRegs" type="number" min="0" max="50000" value="2000" />
+            </label>
+            <label class="field">
+              Contacts (liên hệ)
+              <input id="seedContacts" type="number" min="0" max="20000" value="500" />
+            </label>
+          </div>
+          <div class="row" style="margin-bottom: 10px;">
+            <span class="muted">Preset nhanh:</span>
+            <button class="mini" onclick="setSeedPreset(500, 100)">500</button>
+            <button class="mini" onclick="setSeedPreset(2000, 500)">2,000</button>
+            <button class="mini" onclick="setSeedPreset(5000, 1000)">5,000</button>
+            <button class="mini" onclick="setSeedPreset(10000, 2500)">10,000</button>
+          </div>
+          <div class="row">
+            <button class="primary" id="btnSeed" onclick="seedMock()">Bơm Mock Data</button>
+            <button id="btnRecount" onclick="refreshDbStatus()">Đếm lại DB</button>
+            <button class="danger" id="btnClean" onclick="cleanMock()">Dọn sạch Mock</button>
+          </div>
+        </div>
+
+        <!-- LOAD TEST CONFIG -->
+        <div class="card">
+          <h2><span>2. Cấu hình Bắn tải Liên tục</span></h2>
+          <div class="row" style="margin-bottom: 10px;">
+            <button class="mini" onclick="applyPreset('mixed80')">Hỗn hợp 80 RPS</button>
+            <button class="mini" onclick="applyPreset('maxRead')">Đập tràn Max RPS</button>
+            <button class="mini" onclick="applyPreset('searchStorm')">Bão Search pg_trgm</button>
+            <button class="mini" onclick="applyPreset('writeLimit')">Stress Ghi &amp; 429</button>
+            <button class="mini" onclick="applyPreset('exportHealth')">Export + Health</button>
+          </div>
+
+          <div class="form-grid">
+            <label class="field">
+              Kịch bản (Scenario)
+              <select id="scenario" onchange="toggleWeightsBox()">
+                <option value="mixed">mixed (Hỗn hợp)</option>
+                <option value="read">read (Đọc + Cache)</option>
+                <option value="search">search (pg_trgm + FTS)</option>
+                <option value="write">write (POST Form + 429)</option>
+                <option value="export">export (Excel + Health)</option>
+              </select>
+            </label>
+            <label class="field">
+              Virtual Users (VUs)
+              <input id="vus" type="number" min="1" max="1000" value="40" />
+            </label>
+            <label class="field">
+              Thời gian duy trì (giây)
+              <input id="duration" type="number" min="1" max="3600" value="30" />
+            </label>
+            <label class="field">
+              Target RPS (0 = Max)
+              <input id="targetRps" type="number" min="0" max="20000" value="80" />
+            </label>
+            <label class="field">
+              Timeout / request (ms)
+              <input id="timeoutMs" type="number" min="1000" max="60000" value="10000" />
+            </label>
+          </div>
+
+          <div id="weightsBox" style="margin-bottom: 10px;">
+            <div class="muted" style="margin-bottom: 5px;">
+              Tỷ trọng kịch bản Mixed (tự động chuẩn hóa về 100% — <span id="weightSum">100</span>):
+            </div>
+            <div class="weights-grid">
+              <label class="field">Read<input id="wRead" type="number" min="0" value="55" oninput="updateWeightSum()" /></label>
+              <label class="field">Search<input id="wSearch" type="number" min="0" value="25" oninput="updateWeightSum()" /></label>
+              <label class="field">Write<input id="wWrite" type="number" min="0" value="10" oninput="updateWeightSum()" /></label>
+              <label class="field">Health<input id="wHealth" type="number" min="0" value="8" oninput="updateWeightSum()" /></label>
+              <label class="field">Export<input id="wExport" type="number" min="0" value="2" oninput="updateWeightSum()" /></label>
+            </div>
+          </div>
+
+          <div style="display: grid; gap: 6px; margin-bottom: 12px;">
+            <label class="checkline">
+              <input id="seedBefore" type="checkbox" /> Bơm số Mock bên trên trước khi bắt đầu bắn tải
+            </label>
+            <label class="checkline">
+              <input id="autoClean" type="checkbox" /> Tự động dọn sạch [LOADTEST_MOCK] ngay sau khi test xong
+            </label>
+            <label class="checkline">
+              <input id="saveReport" type="checkbox" checked /> Lưu báo cáo Markdown vào load-test/reports/
+            </label>
+          </div>
+
+          <div class="row">
+            <button class="primary" id="btnStart" onclick="startLoadTest()" style="flex:1;">Bắt đầu bắn tải</button>
+            <button class="danger" id="btnStop" onclick="stopLoadTest()" disabled>Dừng ngay</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: LIVE TELEMETRY + RESULTS + REPORTS -->
+      <div style="display: grid; gap: 14px;">
+        <div class="card">
+          <h2>
+            <span>3. Giám sát Live &amp; Kết quả</span>
+            <span id="timerLabel" class="muted" style="font-family:var(--mono);">0.0s / 0s</span>
+          </h2>
+
+          <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+
+          <div class="kpi-grid">
+            <div class="kpi"><div class="label">RPS (Live / Peak)</div><div class="val" id="kpiRps">0 / 0</div></div>
+            <div class="kpi"><div class="label">Tổng Request</div><div class="val" id="kpiTotal">0</div></div>
+            <div class="kpi"><div class="label">2xx OK</div><div class="val" id="kpiOk" style="color:var(--accent);">0 (0%)</div></div>
+            <div class="kpi"><div class="label">429 Rate Limit</div><div class="val" id="kpi429" style="color:var(--warn);">0</div></div>
+            <div class="kpi"><div class="label">5xx / NetErr</div><div class="val" id="kpiErr" style="color:var(--danger);">0 / 0</div></div>
+            <div class="kpi"><div class="label">p50 / p95 / p99 (ms)</div><div class="val" id="kpiLat">-</div></div>
+          </div>
+
+          <canvas id="chart" width="900" height="150"></canvas>
+
+          <div class="muted" style="margin-bottom: 4px;">Chi tiết theo nhóm API</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Nhóm</th><th>Total</th><th>2xx</th><th>429</th><th>5xx</th>
+                <th>p50(ms)</th><th>p95(ms)</th><th>p99(ms)</th><th>max(ms)</th>
+              </tr>
+            </thead>
+            <tbody id="groupTableBody">
+              <tr><td colspan="9" style="text-align:center;color:var(--muted);">Chưa có dữ liệu chạy tải</td></tr>
+            </tbody>
+          </table>
+
+          <div class="split-tables">
+            <div>
+              <div class="muted" style="margin-bottom: 4px;">Nginx Edge X-Cache-Status</div>
+              <table>
+                <thead><tr><th>Trạng thái</th><th>Số lượng</th></tr></thead>
+                <tbody id="cacheTableBody"><tr><td colspan="2" style="text-align:center;color:var(--muted);">-</td></tr></tbody>
+              </table>
+            </div>
+            <div>
+              <div class="muted" style="margin-bottom: 4px;">Load Balancing qua 3 Workers</div>
+              <table>
+                <thead><tr><th>Worker Host</th><th>Số hits</th></tr></thead>
+                <tbody id="workerTableBody"><tr><td colspan="2" style="text-align:center;color:var(--muted);">-</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="metricsBox" class="muted" style="margin-bottom: 10px; font-family:var(--mono);"></div>
+
+          <div class="muted" style="margin-bottom: 4px;">Live Console Logs</div>
+          <pre id="logBox" class="logbox">Sẵn sàng nhận lệnh...</pre>
+        </div>
+
+        <!-- REPORTS VIEWER -->
+        <div class="card">
+          <h2>
+            <span>4. Lịch sử Báo cáo (.md)</span>
+            <button class="mini" onclick="loadReportsList()">Làm mới</button>
+          </h2>
+          <div class="split-tables">
+            <div id="reportsList" class="report-list"></div>
+            <pre id="reportPreview" class="mdbox">Chọn 1 tệp báo cáo bên trái để xem nội dung...</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const chartData = []; // { rps, p95 }
+    let currentRunning = false;
+
+    function appendLog(msg) {
+      const box = document.getElementById('logBox');
+      const time = new Date().toLocaleTimeString('vi-VN', { hour12: false });
+      box.textContent += `\n[${time}] ${msg}`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function setSeedPreset(regs, contacts) {
+      document.getElementById('seedRegs').value = regs;
+      document.getElementById('seedContacts').value = contacts;
+    }
+
+    function updateWeightSum() {
+      const sum =
+        (Number(document.getElementById('wRead').value) || 0) +
+        (Number(document.getElementById('wSearch').value) || 0) +
+        (Number(document.getElementById('wWrite').value) || 0) +
+        (Number(document.getElementById('wHealth').value) || 0) +
+        (Number(document.getElementById('wExport').value) || 0);
+      document.getElementById('weightSum').textContent = sum;
+    }
+
+    function toggleWeightsBox() {
+      const sc = document.getElementById('scenario').value;
+      document.getElementById('weightsBox').style.display = sc === 'mixed' ? 'block' : 'none';
+    }
+
+    function applyPreset(name) {
+      const presets = {
+        mixed80: { scenario: 'mixed', vus: 40, duration: 30, targetRps: 80, weights: [55, 25, 10, 8, 2] },
+        maxRead: { scenario: 'read', vus: 100, duration: 20, targetRps: 0 },
+        searchStorm: { scenario: 'search', vus: 40, duration: 20, targetRps: 60 },
+        writeLimit: { scenario: 'write', vus: 20, duration: 15, targetRps: 30 },
+        exportHealth: { scenario: 'export', vus: 20, duration: 15, targetRps: 50 },
+      };
+      const p = presets[name];
+      if (!p) return;
+      document.getElementById('scenario').value = p.scenario;
+      document.getElementById('vus').value = p.vus;
+      document.getElementById('duration').value = p.duration;
+      document.getElementById('targetRps').value = p.targetRps;
+      if (p.weights) {
+        document.getElementById('wRead').value = p.weights[0];
+        document.getElementById('wSearch').value = p.weights[1];
+        document.getElementById('wWrite').value = p.weights[2];
+        document.getElementById('wHealth').value = p.weights[3];
+        document.getElementById('wExport').value = p.weights[4];
+        updateWeightSum();
+      }
+      toggleWeightsBox();
+    }
+
+    function setRunState(running) {
+      currentRunning = running;
+      document.getElementById('btnStart').disabled = running;
+      document.getElementById('btnStop').disabled = !running;
+      const badge = document.getElementById('badgeRun');
+      badge.textContent = running ? 'RUNNING' : 'IDLE';
+      badge.className = `badge ${running ? 'warn' : 'ok'}`;
+    }
+
+    function renderDbCounts(counts) {
+      const b = document.getElementById('badgeDb');
+      if (!counts) {
+        b.textContent = 'DB: unavailable';
+        b.className = 'badge bad';
+        return;
+      }
+      b.textContent = `Reg: ${counts.mockRegistrations}/${counts.totalRegistrations} | Con: ${counts.mockContacts}/${counts.totalContacts}`;
+      b.className = 'badge ok';
+    }
+
+    async function refreshDbStatus() {
+      const targetUrl = document.getElementById('targetUrl').value.trim();
+      try {
+        const res = await fetch(`/api/db-status?url=${encodeURIComponent(targetUrl)}`);
+        const data = await res.json();
+        const bt = document.getElementById('badgeTarget');
+        if (data.health && data.health.status === 'ok') {
+          bt.textContent = `${data.health.dbMode} | Redis=${data.health.redisConnected}`;
+          bt.className = 'badge ok';
+        } else {
+          bt.textContent = 'Target offline';
+          bt.className = 'badge bad';
+        }
+        renderDbCounts(data.counts);
+      } catch (e) {
+        appendLog(`Lỗi kiểm tra kết nối: ${e.message}`);
+      }
+    }
+
+    async function seedMock() {
+      const regCount = Number(document.getElementById('seedRegs').value) || 0;
+      const contactCount = Number(document.getElementById('seedContacts').value) || 0;
+      document.getElementById('btnSeed').disabled = true;
+      try {
+        const res = await fetch('/api/seed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ regCount, contactCount }),
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message);
+        renderDbCounts(data.counts);
+      } catch (e) {
+        appendLog(`❌ Lỗi bơm mock: ${e.message}`);
+      } finally {
+        document.getElementById('btnSeed').disabled = false;
+      }
+    }
+
+    async function cleanMock() {
+      document.getElementById('btnClean').disabled = true;
+      try {
+        const res = await fetch('/api/clean', { method: 'POST' });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message);
+        renderDbCounts(data.counts);
+      } catch (e) {
+        appendLog(`❌ Lỗi dọn mock: ${e.message}`);
+      } finally {
+        document.getElementById('btnClean').disabled = false;
+      }
+    }
+
+    async function startLoadTest() {
+      chartData.length = 0;
+      drawChart();
+      document.getElementById('progressBar').style.width = '0%';
+      document.getElementById('metricsBox').textContent = '';
+
+      const payload = {
+        url: document.getElementById('targetUrl').value.trim(),
+        scenario: document.getElementById('scenario').value,
+        vus: Number(document.getElementById('vus').value) || 40,
+        duration: Number(document.getElementById('duration').value) || 30,
+        targetRps: Number(document.getElementById('targetRps').value) || 0,
+        timeoutMs: Number(document.getElementById('timeoutMs').value) || 10000,
+        weights: {
+          read: Number(document.getElementById('wRead').value) || 0,
+          search: Number(document.getElementById('wSearch').value) || 0,
+          write: Number(document.getElementById('wWrite').value) || 0,
+          health: Number(document.getElementById('wHealth').value) || 0,
+          export: Number(document.getElementById('wExport').value) || 0,
+        },
+        seedBefore: document.getElementById('seedBefore').checked,
+        regCount: Number(document.getElementById('seedRegs').value) || 0,
+        contactCount: Number(document.getElementById('seedContacts').value) || 0,
+        autoClean: document.getElementById('autoClean').checked,
+        saveReport: document.getElementById('saveReport').checked,
+      };
+
+      try {
+        const res = await fetch('/api/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!data.success) {
+          appendLog(`❌ Không khởi chạy được: ${data.message}`);
+          return;
+        }
+        setRunState(true);
+      } catch (e) {
+        appendLog(`❌ Lỗi gọi /api/run: ${e.message}`);
+      }
+    }
+
+    async function stopLoadTest() {
+      try {
+        await fetch('/api/stop', { method: 'POST' });
+      } catch (e) {
+        appendLog(`❌ Lỗi dừng test: ${e.message}`);
+      }
+    }
+
+    function drawChart() {
+      const canvas = document.getElementById('chart');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.strokeStyle = '#1f2a36';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 3; i += 1) {
+        const y = (H / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+
+      if (chartData.length < 1) {
+        ctx.fillStyle = '#8b9bb0';
+        ctx.font = '12px monospace';
+        ctx.fillText('Đang chờ dữ liệu live RPS & p95 latency...', 14, 24);
+        return;
+      }
+
+      const maxRps = Math.max(10, ...chartData.map((d) => d.rps));
+      const maxP95 = Math.max(10, ...chartData.map((d) => d.p95));
+      const stepX = chartData.length > 1 ? (W - 20) / (chartData.length - 1) : 0;
+
+      // RPS line (green)
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      chartData.forEach((d, idx) => {
+        const x = 10 + idx * stepX;
+        const y = H - 18 - (d.rps / maxRps) * (H - 36);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // p95 line (sky blue)
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      chartData.forEach((d, idx) => {
+        const x = 10 + idx * stepX;
+        const y = H - 18 - (d.p95 / maxP95) * (H - 36);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = '#22c55e';
+      ctx.font = '11px monospace';
+      ctx.fillText(`RPS (max ${maxRps.toFixed(1)}/s)`, 10, 14);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText(`p95 ms (max ${maxP95.toFixed(1)}ms)`, 180, 14);
+    }
+
+    function renderTick(t) {
+      const pct = t.duration ? Math.min(100, (t.elapsedSec / t.duration) * 100) : 0;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('timerLabel').textContent = `${t.elapsedSec}s / ${t.duration}s`;
+
+      const peak = Math.max(t.windowRps, ...chartData.map((d) => d.rps), 0);
+      document.getElementById('kpiRps').textContent = `${t.windowRps} / ${peak.toFixed(1)}`;
+      document.getElementById('kpiTotal').textContent = t.totalRequests.toLocaleString('en-US');
+      const okPct = t.totalRequests ? ((t.ok2xx / t.totalRequests) * 100).toFixed(1) : '0.0';
+      document.getElementById('kpiOk').textContent = `${t.ok2xx.toLocaleString('en-US')} (${okPct}%)`;
+      document.getElementById('kpi429').textContent = t.rate429.toLocaleString('en-US');
+      document.getElementById('kpiErr').textContent = `${t.err5xx} / ${t.networkErr}`;
+      document.getElementById('kpiLat').textContent = `p95: ${t.winP95}ms`;
+
+      chartData.push({ rps: t.windowRps, p95: t.winP95 });
+      if (chartData.length > 120) chartData.shift();
+      drawChart();
+    }
+
+    function renderReport(r) {
+      if (!r) return;
+      document.getElementById('progressBar').style.width = '100%';
+      document.getElementById('timerLabel').textContent = `${r.durationSec}s / ${r.config.duration}s`;
+
+      const sc = r.statusCounts;
+      const okPct = r.totalRequests ? ((sc.ok2xx / r.totalRequests) * 100).toFixed(1) : '0.0';
+      document.getElementById('kpiRps').textContent = `${r.avgRps} / ${r.peakWindowRps}`;
+      document.getElementById('kpiTotal').textContent = r.totalRequests.toLocaleString('en-US');
+      document.getElementById('kpiOk').textContent = `${sc.ok2xx.toLocaleString('en-US')} (${okPct}%)`;
+      document.getElementById('kpi429').textContent = sc.rate429.toLocaleString('en-US');
+      document.getElementById('kpiErr').textContent = `${sc.err5xx} / ${sc.networkErr}`;
+      document.getElementById('kpiLat').textContent = `${r.allLatency.p50} / ${r.allLatency.p95} / ${r.allLatency.p99}`;
+
+      const tbody = document.getElementById('groupTableBody');
+      const groupEntries = Object.entries(r.byGroup || {});
+      tbody.innerHTML = groupEntries.length
+        ? groupEntries
+            .map(
+              ([name, g]) => `<tr>
+                <td>${name}</td><td>${g.total}</td><td>${g.ok2xx}</td><td>${g.rate429}</td><td>${g.err5xx}</td>
+                <td>${g.latency.p50}</td><td>${g.latency.p95}</td><td>${g.latency.p99}</td><td>${g.latency.max}</td>
+              </tr>`
+            )
+            .join('')
+        : '<tr><td colspan="9" style="text-align:center;">Không có dữ liệu</td></tr>';
+
+      const cacheEntries = Object.entries(r.cacheStatuses || {});
+      document.getElementById('cacheTableBody').innerHTML = cacheEntries.length
+        ? cacheEntries.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')
+        : '<tr><td colspan="2" style="text-align:center;">-</td></tr>';
+
+      const workerEntries = Object.entries(r.workerHosts || {});
+      document.getElementById('workerTableBody').innerHTML = workerEntries.length
+        ? workerEntries.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')
+        : '<tr><td colspan="2" style="text-align:center;">-</td></tr>';
+
+      if (r.metricsDelta?.available) {
+        const { before, after } = r.metricsDelta;
+        document.getElementById('metricsBox').textContent =
+          `Metrics Trước (${before.workerHost}): hitRate=${before.hitRate}% | LRU=${before.lruEntries} keys | dbQ=${before.dbQueries} || ` +
+          `Sau (${after.workerHost}): hitRate=${after.hitRate}% | LRU=${after.lruEntries} keys | dbQ=${after.dbQueries} | Pool=${JSON.stringify(after.dbPool)}`;
+      }
+    }
+
+    async function loadReportsList() {
+      try {
+        const res = await fetch('/api/reports');
+        const data = await res.json();
+        const box = document.getElementById('reportsList');
+        if (!data.reports || !data.reports.length) {
+          box.innerHTML = '<div class="muted">Chưa có tệp báo cáo nào.</div>';
+          return;
+        }
+        box.innerHTML = data.reports
+          .map(
+            (rep) => `<button class="report-item" onclick="viewReport('${rep.name}', this)">${rep.name}</button>`
+          )
+          .join('');
+      } catch (e) {
+        appendLog(`Lỗi tải danh sách báo cáo: ${e.message}`);
+      }
+    }
+
+    async function viewReport(name, btnEl) {
+      document.querySelectorAll('.report-item').forEach((el) => el.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      try {
+        const res = await fetch(`/api/reports/${encodeURIComponent(name)}`);
+        const text = await res.text();
+        document.getElementById('reportPreview').textContent = text;
+      } catch (e) {
+        document.getElementById('reportPreview').textContent = `Lỗi đọc báo cáo: ${e.message}`;
+      }
+    }
+
+    function connectStream() {
+      const ev = new EventSource('/api/stream');
+      ev.addEventListener('status', (e) => {
+        const s = JSON.parse(e.data);
+        setRunState(Boolean(s.running));
+        if (s.lastReport && !currentRunning) {
+          renderReport(s.lastReport);
+        }
+      });
+      ev.addEventListener('log', (e) => {
+        const d = JSON.parse(e.data);
+        appendLog(d.message);
+      });
+      ev.addEventListener('tick', (e) => {
+        renderTick(JSON.parse(e.data));
+      });
+      ev.addEventListener('done', (e) => {
+        const d = JSON.parse(e.data);
+        setRunState(false);
+        renderReport(d.report);
+        refreshDbStatus();
+        loadReportsList();
+      });
+      ev.addEventListener('error', (e) => {
+        if (e.data) {
+          const d = JSON.parse(e.data);
+          appendLog(`❌ Lỗi run: ${d.message}`);
+        }
+        setRunState(false);
+      });
+    }
+
+    toggleWeightsBox();
+    drawChart();
+    refreshDbStatus();
+    loadReportsList();
+    connectStream();
+  </script>
+</body>
+</html>

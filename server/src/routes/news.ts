@@ -1,15 +1,29 @@
 import { Router, type Request, type Response } from 'express';
 import { dbAdapter } from '../db.js';
+import { SEED_NEWS } from '../db/seedCtech.js';
 import { apiCache } from '../utils/cache.js';
 import { sendPreSerializedJson } from '../middleware/httpCache.js';
 
 export const newsRouter = Router();
+
+const VALID_NEWS_CATEGORIES = new Set(SEED_NEWS.map((n) => n.category));
+const SLUG_PATTERN = /^[a-z0-9-]{1,160}$/;
+
+class NotFoundSentinel extends Error {}
 
 // GET all news
 newsRouter.get('/', async (req: Request, res: Response) => {
   const rawSearch = typeof req.query.search === 'string' ? req.query.search : '';
   const search = rawSearch.trim().toLowerCase().slice(0, 40);
   const category = typeof req.query.category === 'string' ? req.query.category.trim().slice(0, 80) : '';
+
+  if (category.length > 0 && !VALID_NEWS_CATEGORIES.has(category)) {
+    res.setHeader('Cache-Control', 'private, no-cache');
+    res.setHeader('X-Cache-Tier', 'BYPASS-INVALID');
+    res.json({ success: true, data: [], fromCache: false });
+    return;
+  }
+
   const isSearchQuery = search.length > 0;
   const cacheKey = `news:list:${search}:${category}`;
 
@@ -40,6 +54,12 @@ newsRouter.get('/', async (req: Request, res: Response) => {
 // GET news detail by slug
 newsRouter.get('/:slug', async (req: Request, res: Response) => {
   const slug = String(req.params.slug);
+  if (!SLUG_PATTERN.test(slug)) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.status(404).json({ success: false, message: 'Bài viết không tồn tại' });
+    return;
+  }
+
   const cacheKey = `news:slug:${slug}`;
 
   try {
@@ -47,19 +67,23 @@ newsRouter.get('/:slug', async (req: Request, res: Response) => {
       cacheKey,
       async () => {
         const item = await dbAdapter.getNewsBySlug(slug);
-        return item ? { success: true, ...item } : null;
+        if (!item) {
+          throw new NotFoundSentinel('Bài viết không tồn tại');
+        }
+        return { success: true, ...item };
       },
       { l1TtlSec: 20, l2TtlSec: 300 }
     );
 
-    if (payload.bodyStr === 'null') {
-      res.status(404).json({ success: false, message: 'Bài viết không tồn tại' });
-      return;
-    }
-
     res.setHeader('X-Cache-Tier', cacheTier);
     sendPreSerializedJson(req, res, payload, { maxAge: 20, swr: 120 });
   } catch (error) {
+    if (error instanceof NotFoundSentinel) {
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.setHeader('X-Cache-Tier', 'BYPASS-404');
+      res.status(404).json({ success: false, message: 'Bài viết không tồn tại' });
+      return;
+    }
     res.status(500).json({ success: false, message: (error as Error).message });
   }
 });

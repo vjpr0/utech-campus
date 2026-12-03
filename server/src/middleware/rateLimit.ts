@@ -16,9 +16,11 @@ export interface RateLimitOptions {
 }
 
 function getClientIp(req: Request): string {
-  const fwd = req.headers['x-forwarded-for'];
-  if (typeof fwd === 'string' && fwd.length > 0) {
-    return fwd.split(',')[0].trim();
+  // Rely on Nginx-overwritten X-Real-IP ($remote_addr) or Express trust proxy (req.ip).
+  // Never blindly read leftmost X-Forwarded-For which clients can spoof freely.
+  const realIp = req.headers['x-real-ip'];
+  if (typeof realIp === 'string' && realIp.trim().length > 0) {
+    return realIp.trim();
   }
   return req.ip || req.socket.remoteAddress || 'unknown';
 }

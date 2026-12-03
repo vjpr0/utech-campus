@@ -1,15 +1,26 @@
 import { parentPort, workerData } from 'node:worker_threads';
 import * as XLSX from 'xlsx';
 
+/**
+ * Prevent CSV/Excel Formula Injection by prefixing dangerous leading characters with an apostrophe.
+ */
+export function sanitizeExcelCell(val: unknown): string {
+  const str = String(val ?? '').replace(/\0/g, '');
+  if (/^\s*[=+\-@\t\r]/.test(str)) {
+    return `'${str}`;
+  }
+  return str;
+}
+
 export function generateRegistrationsXlsxBytes(rows: Record<string, unknown>[]): Uint8Array {
   const excelData = rows.map((r) => ({
     'Mã hồ sơ': r.id,
-    'Họ và tên thí sinh': r.full_name,
-    'Số điện thoại / Zalo': r.phone,
-    'Địa chỉ Email': r.email,
-    'Ngành quan tâm': r.major_interest,
-    'Năm tốt nghiệp THPT': r.graduation_year,
-    'Ghi chú': (r.notes as string) || '',
+    'Họ và tên thí sinh': sanitizeExcelCell(r.full_name),
+    'Số điện thoại / Zalo': sanitizeExcelCell(r.phone),
+    'Địa chỉ Email': sanitizeExcelCell(r.email),
+    'Ngành quan tâm': sanitizeExcelCell(r.major_interest),
+    'Năm tốt nghiệp THPT': sanitizeExcelCell(r.graduation_year),
+    'Ghi chú': sanitizeExcelCell(r.notes),
     'Trạng thái':
       r.status === 'NEW'
         ? 'Mới tiếp nhận'

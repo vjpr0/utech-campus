@@ -1,6 +1,6 @@
 # CTECH / UTECH Campus — Salekit Flipbook (Hồ sơ bàn giao dự án)
 
-> **Cập nhật lần cuối:** 2026-12-03 (Windows: Frontend Phase 1 + Backend sync; Mac: Flipbook V2, mobile/tablet, Portal)  
+> **Cập nhật lần cuối:** 2026-12-03 (Windows: Bộ Load Test + Hardening Red-Team + Đồng bộ 34 ngành V2 vào DB; Mac: Flipbook V2, mobile/tablet, Portal)  
 > **Thư mục mã nguồn (Mac):** `/Users/mr.steve/Documents/GitHub/utech-campus`  
 > **Thư mục mã nguồn (Windows):** `c:\Users\Quick\Desktop\it\utech-campus`  
 > **GitHub Repository:** `https://github.com/vjpr0/utech-campus.git` (Private · nhánh `main`)  
@@ -193,6 +193,28 @@
 
 **Kiểm chứng:** `npm run build` trong `client/` pass; thử giả lập 390×844, 1180×820, 1366×768, 1536×864.
 
+### Phiên 2026-12-03 (Chiều — Bộ công cụ Load Test, Kiểm thử bảo mật Red-Team & Đồng bộ danh mục V2 Backend)
+
+*(Ghi nhận kỹ thuật theo phạm vi triển khai phía Backend & Kiểm thử vận hành trên môi trường Docker Production `http://localhost:8080`.)*
+
+1. **Xây dựng bộ công cụ Mock Data & Sustained Load Test (`load-test/`):**
+   - Triển khai bằng Node.js thuần (không phụ thuộc thư viện ngoài), gồm: [config.mjs](load-test/config.mjs), [mockGenerator.mjs](load-test/mockGenerator.mjs), [seedMock.mjs](load-test/seedMock.mjs), [engine.mjs](load-test/engine.mjs), [runner.mjs](load-test/runner.mjs), [reporter.mjs](load-test/reporter.mjs), và giao diện điều khiển Web Control Panel tại [uiServer.mjs](load-test/uiServer.mjs) / [ui.html](load-test/ui.html) (kèm file mở nhanh [start-loadtest-ui.bat](load-test/start-loadtest-ui.bat) cổng `4100`).
+   - Hỗ trợ bơm nhanh dữ liệu giả lập có thẻ `[LOADTEST_MOCK]` vào PostgreSQL, tự điều chỉnh số `VUs` / thời gian duy trì / `target-rps` / tỷ trọng kịch bản (`mixed`, `read`, `search`, `write`, `export`), theo dõi đồ thị RPS & p95 realtime qua SSE, xuất báo cáo `.md` và dọn sạch 100% bản ghi mock (`--clean` / `--auto-clean`).
+   - **Kết quả chạy thực tế:** Bơm `2.000` hồ sơ đăng ký + `500` liên hệ trong `2,95s`; kịch bản hỗn hợp `80 RPS` (`40 VUs`, `15s`) đạt `1.200` requests với **`0` lỗi `5xx`**, nhóm Read `p50 = 1,42ms` / `p95 = 1,72ms`, chia tải đều qua 3 worker containers; kịch bản tải cực đại (`20 VUs`, `10s`) đạt **`31.235` requests (Peak `3.686,66 req/s`)** với `p95 = 10,66ms`, `0` lỗi `5xx` và tự dọn sạch DB về `0` bản ghi mock.
+
+2. **Kiểm thử bảo mật hộp đen (Red-Team Audit) & Vá lỗi logic trên `server/src/`:**
+   - **Chống Cache Pollution ([majors.ts](server/src/routes/majors.ts), [news.ts](server/src/routes/news.ts)):** Rà soát phát hiện tham số lọc `?group=`, `?category=` lạ và kết quả `404` trên `/:slug` trước đó vẫn đi qua L1 LRU RAM. Đã bổ sung Whitelist theo tập `SEED_MAJORS` / `SEED_NEWS` (giá trị lạ trả `[]` + header `X-Cache-Tier: BYPASS-INVALID`, không chạm cache/DB) và `NotFoundSentinel` + regex `SLUG_PATTERN` để **tuyệt đối không lưu `404` vào L1/L2 Cache**.
+   - **Chống giả mạo IP Rate Limit ([rateLimit.ts](server/src/middleware/rateLimit.ts)):** Sửa `getClientIp()` bỏ đọc `X-Forwarded-For` từ client, chuyển sang dùng `X-Real-IP` do Nginx ghi đè từ `$remote_addr` hoặc `req.ip`.
+   - **Giới hạn luồng xuất Excel chống OOM ([excelWorker.ts](server/src/utils/excelWorker.ts)):** Đặt Semaphore cứng `MAX_CONCURRENT_EXCEL_WORKERS = 2` kèm timeout `15s` (request vượt ngưỡng nhận HTTP `503`), ngăn bùng nổ `worker_threads` gây tràn RAM.
+   - **Khóa toán học Vector & Kẹp phân trang ([majors.ts](server/src/routes/majors.ts), [admissions.ts](server/src/routes/admissions.ts)):** Bắt buộc vector 768 chiều trong `POST /api/majors/semantic-search` thỏa `Math.abs(n) <= 10` và `normSq > 1e-6` (loại bỏ zero-vector `[0..0]` và `1e308` gây lỗi `pgvector`); kẹp cứng `semantic-search limit` (`1..20`), `page` (`1..1000`), `limit` (`1..100`) và whitelist `status` (`NEW | CONTACTED | COMPLETED`).
+   - **Chống Excel Formula Injection & Input Bomb ([excelWorkerTask.ts](server/src/utils/excelWorkerTask.ts), [index.ts](server/src/index.ts), [admissions.ts](server/src/routes/admissions.ts)):** Bổ sung `sanitizeExcelCell()` tự thêm dấu `'` đầu ô bắt đầu bằng `=`, `+`, `-`, `@`, `\t`, `\r`; hạ giới hạn JSON body từ `256kb` xuống `64kb` và cắt `maxLength` từng trường nhập liệu (`full_name <= 120`, `notes <= 500`, `message <= 1500`...).
+   - *(Thẩm định thêm 2 kịch bản Deep Pagination & SQLite WAL Starvation: API list vốn khóa trần cứng trong adapter không nhận offset tùy ý ở query công khai, còn Dev SQLite đóng transaction trong vài ms trước khi trả HTTP nên không bị giữ khóa bởi client đọc chậm.)*
+   - **Kiểm chứng tự động ([redteamVerify.mjs](load-test/redteamVerify.mjs)):** Pass **5/5** bài test trực tiếp vào cụm Docker `http://localhost:8080` (900 request rác không làm tăng L1 LRU; giả `X-Forwarded-For` vẫn bị chặn `429` sau lượt 8; zero-vector/1e308 trả `400`; chuỗi `=HYPERLINK(...)` trong `.xlsx` xuất ra bị trung hòa thành `'=HYPERLINK(...)`; tham số `?page=99999999&limit=100000` bị kẹp đúng ngưỡng).
+
+3. **Đồng bộ danh mục 34 ngành V2 vào Backend Database ([seedCtech.ts](server/src/db/seedCtech.ts), [postgres.ts](server/src/db/postgres.ts)):**
+   - Đồng bộ toàn bộ tên ngành, nhóm ngành (`group_name` 7 Khoa chuẩn), tên Khoa (`faculty_name`), bậc/thời lượng (`degree`, `duration`), mô tả, kỹ năng và cơ hội nghề nghiệp trong `SEED_MAJORS` khớp 100% với tệp `client/src/data/ctech_34_nganh_app_data_v2.json`.
+   - Bổ sung cơ chế `syncMajorsCatalog()` (`ON CONFLICT (slug) DO UPDATE`) trong [postgres.ts](server/src/db/postgres.ts) để tự động đồng bộ lại danh mục 34 ngành trên DB sẵn có khi khởi động mà không ảnh hưởng dữ liệu thí sinh (`registrations`), liên hệ (`contacts`) hay cột `embedding` `pgvector`.
+
 ---
 
 ## 3. 🤝 Bàn giao, Hướng dẫn Chạy & Mong muốn gửi tới Đồng đội / Agent Frontend
@@ -226,6 +248,8 @@
 - Backend đã hoàn tất nâng cấp lên `PostgreSQL 17 (pgvector + pg_trgm) + Redis 7 + L1 LRU + Nginx Load Balancer` và pass Stress Test toàn diện.
 - **Flipbook UI phiên Mac:** Mục lục (trang 05 + drawer), sơ đồ 7 khoa (trang 15), KPI ngành, lịch sử/sứ mệnh, học bổng trang 62, poster 53–58 (xóa chữ + overlay); backup poster gốc tại `client/poster_originals/`.
 - **Phiên 2026-12-03:** Dữ liệu 34 ngành V2, mobile/tablet + scaled-spread, tiêu đề ngành ĐTYC, âm thanh nhẹ, trang chủ Portal, script verify V2.
+
+- **Phiên 2026-12-03 (Chiều):** Hoàn thiện bộ `load-test/` + Web UI `:4100`, vá 100% lỗ hổng Red-Team trên `server/src/` (pass 5/5 [redteamVerify.mjs](load-test/redteamVerify.mjs)) và đồng bộ 34 ngành V2 (`SEED_MAJORS` + `syncMajorsCatalog`) vào PostgreSQL & Redis.
 
 ### ⚠️ Có thể làm thêm (không bắt buộc)
 - Kiểm tra trực quan đủ 64 trang / 34 ngành trên trình duyệt (Playwright).

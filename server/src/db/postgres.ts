@@ -233,17 +233,12 @@ export class PostgresAdapter implements DbAdapter {
       if (Number(countRes.rows[0]?.count || 0) === 0) {
         await this.seedData(client);
       } else {
+        await this.syncMajorsCatalog(client);
         // Backfill search_text on existing rows for pg_trgm index coverage
-        const unaccentExprMajors = this.unaccentEnabled
-          ? "lower(unaccent(coalesce(name,'') || ' ' || coalesce(group_name,'') || ' ' || coalesce(description,'')))"
-          : "lower(coalesce(name,'') || ' ' || coalesce(group_name,'') || ' ' || coalesce(description,''))";
         const unaccentExprNews = this.unaccentEnabled
           ? "lower(unaccent(coalesce(title,'') || ' ' || coalesce(summary,'')))"
           : "lower(coalesce(title,'') || ' ' || coalesce(summary,''))";
 
-        await client.query(
-          `UPDATE majors SET search_text = ${unaccentExprMajors} WHERE search_text IS NULL`
-        );
         await client.query(
           `UPDATE news SET search_text = ${unaccentExprNews} WHERE search_text IS NULL`
         );
@@ -256,6 +251,58 @@ export class PostgresAdapter implements DbAdapter {
       await client.query('SELECT pg_advisory_unlock($1)', [ADVISORY_INIT_LOCK_ID]).catch(() => {});
       client.release();
     }
+  }
+
+  private async syncMajorsCatalog(client: pg.PoolClient): Promise<void> {
+    const textExprM = this.unaccentEnabled
+      ? "lower(unaccent(coalesce($2,'') || ' ' || coalesce($3,'') || ' ' || coalesce($8,'')))"
+      : "lower(coalesce($2,'') || ' ' || coalesce($3,'') || ' ' || coalesce($8,''))";
+
+    await client.query('BEGIN');
+    try {
+      for (const m of SEED_MAJORS) {
+        await client.query(
+          `INSERT INTO majors
+            (slug, name, group_name, faculty_name, degree, duration, tuition, description, image_url, curriculum_json, career_paths_json, search_text, search_tsv)
+           VALUES
+            ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
+             ${textExprM},
+             to_tsvector('simple', ${textExprM}))
+           ON CONFLICT (slug) DO UPDATE SET
+             name = EXCLUDED.name,
+             group_name = EXCLUDED.group_name,
+             faculty_name = EXCLUDED.faculty_name,
+             degree = EXCLUDED.degree,
+             duration = EXCLUDED.duration,
+             description = EXCLUDED.description,
+             curriculum_json = EXCLUDED.curriculum_json,
+             career_paths_json = EXCLUDED.career_paths_json,
+             search_text = EXCLUDED.search_text,
+             search_tsv = EXCLUDED.search_tsv`,
+          [
+            m.slug,
+            m.name,
+            m.group_name,
+            m.faculty_name,
+            m.degree,
+            m.duration,
+            m.tuition,
+            m.description,
+            m.image_url,
+            JSON.stringify(m.curriculum),
+            JSON.stringify(m.career_paths),
+          ]
+        );
+      }
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    }
+  }
+
+  private async seedRemainingTables(_client: pg.PoolClient): Promise<void> {
+    // Reserved for future incremental seed tables without wiping existing rows
   }
 
   private async seedData(client: pg.PoolClient): Promise<void> {

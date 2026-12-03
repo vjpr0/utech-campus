@@ -20,7 +20,7 @@ app.set('trust proxy', 1);
 // Middlewares
 app.use(cors());
 app.use(securityHeaders);
-app.use(express.json({ limit: '256kb' }));
+app.use(express.json({ limit: '64kb' }));
 
 // API Routes
 app.use('/api/auth', authRouter);
