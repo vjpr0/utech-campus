@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, AlertCircle } from 'lucide-react';
+import { apiFetch } from '../utils/apiClient';
 
 export const Contact: React.FC = () => {
   const [fullName, setFullName] = useState('');
@@ -24,7 +25,7 @@ export const Contact: React.FC = () => {
 
     setLoading(true);
     try {
-      const res = await fetch('/api/admissions/contact', {
+      const data = await apiFetch('/api/admissions/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -36,7 +37,6 @@ export const Contact: React.FC = () => {
         })
       });
 
-      const data = await res.json();
       if (data.success) {
         setSuccessMsg(data.message || 'Gửi liên hệ thành công!');
         setFullName('');
@@ -47,8 +47,8 @@ export const Contact: React.FC = () => {
       } else {
         setErrorMsg(data.message || 'Có lỗi xảy ra, vui lòng thử lại.');
       }
-    } catch {
-      setErrorMsg('Không thể kết nối đến máy chủ.');
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Không thể kết nối đến máy chủ.');
     } finally {
       setLoading(false);
     }

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Users, Mail, RefreshCw, FileSpreadsheet } from 'lucide-react';
 import type { Registration, ContactMessage } from '../types';
+import { apiFetch } from '../utils/apiClient';
 
 export const AdminDashboard: React.FC = () => {
   const [registrations, setRegistrations] = useState<Registration[]>([]);
@@ -11,12 +12,12 @@ export const AdminDashboard: React.FC = () => {
   const fetchData = () => {
     setLoading(true);
     Promise.all([
-      fetch('/api/admissions/registrations').then(r => r.json()),
-      fetch('/api/admissions/contacts').then(r => r.json())
+      apiFetch<Registration[]>('/api/admissions/registrations', { skipCache: true }),
+      apiFetch<ContactMessage[]>('/api/admissions/contacts', { skipCache: true })
     ])
       .then(([regData, contactData]) => {
-        if (regData.success) setRegistrations(regData.data);
-        if (contactData.success) setContacts(contactData.data);
+        if (regData.success && regData.data) setRegistrations(regData.data);
+        if (contactData.success && contactData.data) setContacts(contactData.data);
         setLoading(false);
       })
       .catch(() => setLoading(false));
@@ -29,7 +30,7 @@ export const AdminDashboard: React.FC = () => {
   const handleUpdateStatus = async (id: number, currentStatus: string) => {
     const nextStatus = currentStatus === 'NEW' ? 'CONTACTED' : currentStatus === 'CONTACTED' ? 'COMPLETED' : 'NEW';
     try {
-      await fetch(`/api/admissions/registrations/${id}/status`, {
+      await apiFetch(`/api/admissions/registrations/${id}/status`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: nextStatus })

@@ -8,6 +8,7 @@ import { FacultySpotlight } from '../components/FacultySpotlight';
 import { SilhouetteAvatar } from '../components/SilhouetteAvatar';
 import { SafeImage } from '../components/SafeImage';
 import { ReviewSpotlight } from '../components/ReviewSpotlight';
+import { apiFetch } from '../utils/apiClient';
 
 export const Home: React.FC = () => {
   const [majors, setMajors] = useState<Major[]>([]);
@@ -18,25 +19,30 @@ export const Home: React.FC = () => {
   const [settings, setSettings] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    fetch('/api/majors')
-      .then(r => r.json())
-      .then(d => { if (d.success) setMajors(d.data.slice(0, 3)); });
+    const controller = new AbortController();
+    const opts = { signal: controller.signal };
 
-    fetch('/api/lecturers')
-      .then(r => r.json())
-      .then(d => { if (d.success) setLecturers(d.data); });
+    apiFetch<Major[]>('/api/majors', opts)
+      .then(d => { if (d.success && d.data) setMajors(d.data.slice(0, 3)); })
+      .catch(() => {});
 
-    fetch('/api/reviews')
-      .then(r => r.json())
-      .then(d => { if (d.success) setReviews(d.data); });
+    apiFetch<Lecturer[]>('/api/lecturers', opts)
+      .then(d => { if (d.success && d.data) setLecturers(d.data); })
+      .catch(() => {});
 
-    fetch('/api/news')
-      .then(r => r.json())
-      .then(d => { if (d.success) setNews(d.data.slice(0, 3)); });
+    apiFetch<Review[]>('/api/reviews', opts)
+      .then(d => { if (d.success && d.data) setReviews(d.data); })
+      .catch(() => {});
 
-    fetch('/api/settings')
-      .then(r => r.json())
-      .then(d => { if (d.success) setSettings(d.data); });
+    apiFetch<NewsItem[]>('/api/news', opts)
+      .then(d => { if (d.success && d.data) setNews(d.data.slice(0, 3)); })
+      .catch(() => {});
+
+    apiFetch<Record<string, string>>('/api/settings', opts)
+      .then(d => { if (d.success && d.data) setSettings(d.data); })
+      .catch(() => {});
+
+    return () => controller.abort();
   }, []);
 
   const filteredReviews = reviewTab === 'all' 

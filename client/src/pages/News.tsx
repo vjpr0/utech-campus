@@ -3,26 +3,48 @@ import { Link } from 'react-router-dom';
 import { Search, Calendar, Tag, ArrowRight } from 'lucide-react';
 import type { NewsItem } from '../types';
 import { SafeImage } from '../components/SafeImage';
+import { apiFetch } from '../utils/apiClient';
 
 export const News: React.FC = () => {
   const [news, setNews] = useState<NewsItem[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const controller = new AbortController();
     setLoading(true);
-    const params = new URLSearchParams();
-    if (search) params.append('search', search);
-    if (category !== 'all') params.append('category', category);
 
-    fetch(`/api/news?${params.toString()}`)
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) setNews(data.data);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+    const timer = window.setTimeout(() => {
+      const params = new URLSearchParams();
+      if (search) params.append('search', search);
+      if (category !== 'all') params.append('category', category);
+
+      apiFetch<NewsItem[]>(`/api/news?${params.toString()}`, { signal: controller.signal })
+        .then(data => {
+          if (data.success && Array.isArray(data.data)) {
+            setNews(data.data);
+            if (!search && category === 'all') {
+              const uniqueCategories = Array.from(
+                new Set(data.data.map(item => item.category).filter(Boolean))
+              );
+              setCategories(uniqueCategories);
+            }
+          }
+          setLoading(false);
+        })
+        .catch((err) => {
+          if (err?.name !== 'AbortError') {
+            setLoading(false);
+          }
+        });
+    }, search ? 300 : 0);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [search, category]);
 
   return (
@@ -63,7 +85,7 @@ export const News: React.FC = () => {
             </div>
 
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-              {['all', 'Tuyển sinh', 'Hợp tác & NCKH', 'Đời sống sinh viên'].map(cat => (
+              {['all', ...categories].map(cat => (
                 <button
                   key={cat}
                   onClick={() => setCategory(cat)}

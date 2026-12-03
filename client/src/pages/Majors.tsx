@@ -3,28 +3,48 @@ import { Link } from 'react-router-dom';
 import { Search, Filter, ArrowRight, BookOpen, Clock, DollarSign } from 'lucide-react';
 import type { Major } from '../types';
 import { SafeImage } from '../components/SafeImage';
+import { apiFetch } from '../utils/apiClient';
 
 export const Majors: React.FC = () => {
   const [majors, setMajors] = useState<Major[]>([]);
+  const [groups, setGroups] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const [group, setGroup] = useState('all');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const controller = new AbortController();
     setLoading(true);
-    const params = new URLSearchParams();
-    if (search) params.append('search', search);
-    if (group !== 'all') params.append('group', group);
 
-    fetch(`/api/majors?${params.toString()}`)
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) {
-          setMajors(data.data);
-        }
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+    const timer = window.setTimeout(() => {
+      const params = new URLSearchParams();
+      if (search) params.append('search', search);
+      if (group !== 'all') params.append('group', group);
+
+      apiFetch<Major[]>(`/api/majors?${params.toString()}`, { signal: controller.signal })
+        .then(data => {
+          if (data.success && Array.isArray(data.data)) {
+            setMajors(data.data);
+            if (!search && group === 'all') {
+              const uniqueGroups = Array.from(
+                new Set(data.data.map(m => m.group_name).filter(Boolean))
+              );
+              setGroups(uniqueGroups);
+            }
+          }
+          setLoading(false);
+        })
+        .catch((err) => {
+          if (err?.name !== 'AbortError') {
+            setLoading(false);
+          }
+        });
+    }, search ? 300 : 0);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [search, group]);
 
   return (
@@ -75,10 +95,9 @@ export const Majors: React.FC = () => {
                 style={{ minWidth: '220px' }}
               >
                 <option value="all">Tất cả nhóm ngành</option>
-                <option value="Công nghệ & Máy tính">Công nghệ & Máy tính</option>
-                <option value="Kỹ thuật & Tự động">Kỹ thuật & Tự động</option>
-                <option value="Cơ khí & Chế tạo">Cơ khí & Chế tạo</option>
-                <option value="Quản lý & Kinh tế số">Quản lý & Kinh tế số</option>
+                {groups.map(g => (
+                  <option key={g} value={g}>{g}</option>
+                ))}
               </select>
             </div>
           </div>

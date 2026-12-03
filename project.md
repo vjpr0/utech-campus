@@ -1,6 +1,6 @@
 # CTECH / UTECH Campus — Salekit Flipbook (Hồ sơ bàn giao dự án)
 
-> **Cập nhật lần cuối:** 2026-12-02 (chiều, Mac/Cursor)  
+> **Cập nhật lần cuối:** 2026-12-03 (sáng, Windows — Đồng bộ Frontend Phase 1 với Backend)  
 > **Thư mục mã nguồn (Mac):** `/Users/mr.steve/Documents/GitHub/utech-campus`  
 > **Thư mục mã nguồn (Windows):** `c:\Users\Quick\Desktop\it\utech-campus`  
 > **GitHub Repository:** `https://github.com/vjpr0/utech-campus.git` (Private · nhánh `main`)  
@@ -133,7 +133,27 @@
 
 **Kiểm chứng phiên:** `npm run build` trong `client/` pass nhiều lần; kiểm tra trình duyệt Trang 05, 15, 21–22 (KPI), 62, drawer Mục lục nhanh.
 
-**Git:** commit `3933451` (sau rebase lên `origin/main`).
+**Git:** commit `3933451` (sau rebase lên `origin/main`, tiếp theo là `c5ceca7`).
+
+### Phiên 2026-12-03 (Windows — Đồng bộ Frontend Phase 1 với Backend, giữ nguyên 100% UI/Layout)
+
+> **Nguyên tắc thực thi:** Tuyệt đối **không chỉnh sửa** bố cục JSX, CSS (`salekit.css`), hay cụm Flipbook (`SalekitFlipbook.tsx`, `FlipbookEnhancements.tsx`, `RoadmapSCurve.tsx`). Chỉ nâng cấp tầng kết nối API, lọc động và tách bundle.
+
+1. **Lớp giao tiếp API tập trung (`client/src/utils/apiClient.ts`):**
+   - Tạo `apiFetch<T>` kiểm tra `content-type` (`application/json`) trước khi parse JSON để tránh crash khi Nginx/API trả lỗi HTTP (`429`, `401`/`403`, `5xx`), đồng thời chuẩn hóa thông báo lỗi tiếng Việt.
+   - Hỗ trợ `AbortController` (`signal`) để hủy request cũ khi đổi trang hoặc gõ tìm kiếm; tự động đính kèm `Authorization: Bearer <token>` từ `sessionStorage` (`ctech_admin_token`) nếu có.
+   - Bổ sung GET cache in-memory `15s` cho các endpoint không có `?search=` và `clearApiCache()` tự động khi phát sinh mutation (`POST`/`PUT`/`PATCH`/`DELETE`).
+2. **Đồng bộ Bộ lọc Động & Chống spam Request trên `/nganh-dao-tao` và `/tin-tuc`:**
+   - [Majors.tsx](client/src/pages/Majors.tsx): Thay thế 4 nhóm ngành UTECH cứng trước đây bằng danh sách nhóm (`group_name`) trích xuất động từ `/api/majors` (khớp đủ **7 nhóm / 34 ngành CTECH** trong PostgreSQL lẫn SQLite fallback); thêm debounce `300ms` khi gõ tìm kiếm + `AbortController`.
+   - [News.tsx](client/src/pages/News.tsx): Thay thế 3 chuyên mục cứng bằng danh sách `category` động từ `/api/news` (`Hợp tác & Học bổng`, `Thực tập Doanh nghiệp`, `Giao lưu Quốc tế`); thêm debounce `300ms` + `AbortController`.
+3. **Chuẩn hóa toàn bộ lời gọi `/api/` trên các trang Portal:**
+   - Cập nhật [Home.tsx](client/src/pages/Home.tsx), [MajorDetail.tsx](client/src/pages/MajorDetail.tsx), [PostDetail.tsx](client/src/pages/PostDetail.tsx), [Register.tsx](client/src/pages/Register.tsx), [Contact.tsx](client/src/pages/Contact.tsx), và [AdminDashboard.tsx](client/src/pages/AdminDashboard.tsx) dùng `apiFetch` với `.catch()`, `AbortController` và bỏ qua GET cache khi refresh Admin.
+4. **Route Code Splitting (`client/src/App.tsx`):**
+   - Chuyển toàn bộ 20 page component sang `React.lazy(...)` + `<Suspense fallback={...}>` mà giữ nguyên 100% route và `AppLayout`.
+   - Main bundle giảm từ ~`697 KB` xuống **`278.01 kB`** (gzip `89.19 kB`); cụm `SalekitFlipbook` (`305.62 kB`) được tách chunk riêng chỉ tải khi truy cập `/salekit/flipbook`.
+5. **Kiểm chứng thực tế:**
+   - `npm run build` (`tsc -b && vite build`) tại `client/` pass `0` lỗi (`1.64s`).
+   - Kiểm tra live qua Nginx (`http://localhost:8080`): `/api/majors` trả `34` ngành / `7` `group_name` động, tìm `?search=o%20to` trả `2` ngành khớp không dấu; `/api/news` trả `3` bài / `3` chuyên mục động; `/salekit/flipbook` HTTP `200` phục vụ chunk mới nhất.
 
 ---
 
@@ -155,12 +175,12 @@
    - Có sẵn `GET /api/admin/metrics` trả về `workerHost`, `cache.hitRate`, `cache.l1Hits`, `cache.l2Hits`, `cache.coalescedCount`, `cache.lruEntries`, `database` pool stats — có thể gắn một thanh trạng thái hệ thống nhỏ ở `/admin`.
 3. **Tìm kiếm Ngành Thông minh / Tư vấn AI:**
    - Có sẵn `POST /api/majors/semantic-search` nhận `{ query: "cong nghe o to", limit: 6 }` (tìm tiếng Việt không dấu cực nhanh bằng `pg_trgm + FTS`) hoặc `{ embedding: number[768], limit: 6 }` (chạy vector HNSW trên `pgvector`).
-4. **Xử lý mã phản hồi HTTP mới trên Frontend:**
-   - `429 Too Many Requests`: xảy ra khi thí sinh bấm gửi form `/register` hoặc `/contact` quá 8 lần/10 phút (hoặc export > 4 lần/phút) → hiển thị thông báo thân thiện từ `response.message`.
-   - `401 Unauthorized`: tự mở lại form đăng nhập Admin khi token hết hạn (12h).
-5. **Đề xuất tối ưu phía Frontend để đồng bộ tốc độ toàn hệ thống:**
-   - Tách route bằng `React.lazy` + `Suspense` trong `client/src/App.tsx` (hiện bundle JS chính đang là ~`697 KB`) để trang chủ tải tức thì trên 4G.
-   - Bổ sung **Sliding-Window Image Preloader** (`±3 trang` quanh `currentPage`) trong `SalekitFlipbook.tsx` để người dùng lật trang nào cũng có ảnh ngay 0ms.
+4. **Xử lý mã phản hồi HTTP mới trên Frontend:** *(✅ Đã xong ở Phase 1 qua `client/src/utils/apiClient.ts`)*
+   - `429 Too Many Requests`: đã chuẩn hóa thông báo tiếng Việt thân thiện khi gửi form quá tần suất hoặc bị rate limit ở Nginx/API.
+   - `401 Unauthorized` & kiểm tra `content-type`: tránh crash `res.json()`, sẵn sàng gắn màn hình mở khóa Admin ở Phase 2.
+5. **Đề xuất tối ưu phía Frontend & Kiểm thử Tải (Giai đoạn tiếp theo):**
+   - *(✅ Đã xong ở Phase 1)* Tách route bằng `React.lazy` + `Suspense` trong `client/src/App.tsx` (main bundle còn **`278.01 kB`** / gzip `89.19 kB`, `SalekitFlipbook` tách riêng `305.62 kB`).
+   - *(Tiếp theo — Phase 2)* Hoàn thiện **Admin Auth Login UI + tải Excel qua `Blob` + Widget `/api/admin/metrics`** trên [AdminDashboard.tsx](client/src/pages/AdminDashboard.tsx) để bật `ADMIN_AUTH_ENFORCED=true`; thêm UI **Semantic Search** (`/api/majors/semantic-search`); bổ sung **Sliding-Window Image Preloader** (`±3 trang`) trong `SalekitFlipbook.tsx`; và xây dựng **chương trình Mock Data + Sustained Load Test** (bắn request & ghi dữ liệu đồng thời duy trì theo thời gian, đo RPS/p95/p99/Cache/DB Pool).
 
 ### ✅ Đã hoàn thành ở các phiên 2026-12-01 & 2026-12-02 (Không còn tồn đọng)
 - Toàn bộ 9/34 ảnh AI chuyên ngành đã được thay bằng ảnh chụp thật 100% của CTECH (`?v=real2`).

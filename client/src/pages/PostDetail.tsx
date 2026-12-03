@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Calendar, Tag, Share2, ArrowRight } from 'lucide-react';
 import type { NewsItem } from '../types';
+import { apiFetch } from '../utils/apiClient';
 
 export const PostDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -10,16 +11,23 @@ export const PostDetail: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`/api/news/${slug}`)
-      .then(r => r.json())
+    const controller = new AbortController();
+    setLoading(true);
+    apiFetch<NewsItem>(`/api/news/${slug}`, { signal: controller.signal })
       .then(data => {
-        if (data.success) {
+        if (data.success && data.data) {
           setPost(data.data);
           setRelated(data.related || []);
         }
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch((err) => {
+        if (err?.name !== 'AbortError') {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
   }, [slug]);
 
   if (loading) {

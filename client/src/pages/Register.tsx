@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Send, CheckCircle2, AlertCircle, Sparkles, Award } from 'lucide-react';
 import type { Major } from '../types';
+import { apiFetch } from '../utils/apiClient';
 
 export const Register: React.FC = () => {
   const [majors, setMajors] = useState<Major[]>([]);
@@ -16,14 +17,17 @@ export const Register: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    fetch('/api/majors')
-      .then(r => r.json())
+    const controller = new AbortController();
+    apiFetch<Major[]>('/api/majors', { signal: controller.signal })
       .then(d => {
-        if (d.success && d.data.length > 0) {
+        if (d.success && d.data && d.data.length > 0) {
           setMajors(d.data);
           setMajorInterest(d.data[0].name);
         }
-      });
+      })
+      .catch(() => {});
+
+    return () => controller.abort();
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -38,7 +42,7 @@ export const Register: React.FC = () => {
 
     setLoading(true);
     try {
-      const res = await fetch('/api/admissions/register', {
+      const data = await apiFetch('/api/admissions/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -51,7 +55,6 @@ export const Register: React.FC = () => {
         })
       });
 
-      const data = await res.json();
       if (data.success) {
         setSuccessMsg(data.message || 'Đăng ký thành công!');
         setFullName('');
@@ -61,8 +64,8 @@ export const Register: React.FC = () => {
       } else {
         setErrorMsg(data.message || 'Có lỗi xảy ra, vui lòng thử lại.');
       }
-    } catch {
-      setErrorMsg('Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại mạng.');
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại mạng.');
     } finally {
       setLoading(false);
     }

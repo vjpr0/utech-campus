@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle, Clock, DollarSign, Award, BookOpen, Briefcase, Sparkles } from 'lucide-react';
 import type { Major } from '../types';
+import { apiFetch } from '../utils/apiClient';
 
 export const MajorDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -9,15 +10,22 @@ export const MajorDetail: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`/api/majors/${slug}`)
-      .then(r => r.json())
+    const controller = new AbortController();
+    setLoading(true);
+    apiFetch<Major>(`/api/majors/${slug}`, { signal: controller.signal })
       .then(data => {
-        if (data.success) {
+        if (data.success && data.data) {
           setMajor(data.data);
         }
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch((err) => {
+        if (err?.name !== 'AbortError') {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
   }, [slug]);
 
   if (loading) {
