@@ -123,31 +123,30 @@ export interface FacultyPuzzleGroup {
 
 export function buildFacultyPuzzleGroups(ctechMajors: BookMajorSpread[]): FacultyPuzzleGroup[] {
   const defs: Omit<FacultyPuzzleGroup, 'majors'>[] = [
-    { key: 'Khoa 3', name: 'Khoa Điện – Điện tử & Vi mạch Bán dẫn', shortName: 'Điện – Điện tử & Vi mạch Bán dẫn', spanClass: 'span-8', icon: Cpu },
-    { key: 'Khoa 2', name: 'Khoa Công nghệ Ô tô', shortName: 'Công nghệ Ô tô', spanClass: 'span-4', icon: Car },
     { key: 'Khoa 1', name: 'Khoa Công nghệ Thông tin', shortName: 'Công nghệ Thông tin', spanClass: 'span-6', icon: Laptop },
-    { key: 'Khoa 6', name: 'Khoa Ngoại ngữ', shortName: 'Ngoại ngữ Quốc tế', spanClass: 'span-6', icon: Languages },
+    { key: 'Khoa 2', name: 'Khoa Công nghệ Ô tô', shortName: 'Công nghệ Ô tô', spanClass: 'span-4', icon: Car },
+    { key: 'Khoa 3', name: 'Khoa Điện – Điện tử & Vi mạch Bán dẫn', shortName: 'Điện – Điện tử & Vi mạch Bán dẫn', spanClass: 'span-8', icon: Cpu },
     { key: 'Khoa 4', name: 'Khoa Kinh tế, Du lịch & Truyền thông', shortName: 'Kinh tế, Du lịch & Truyền thông', spanClass: 'span-7', icon: Briefcase },
     { key: 'Khoa 5', name: 'Khoa Chăm sóc Sức khỏe', shortName: 'Chăm sóc Sức khỏe', spanClass: 'span-5', icon: HeartPulse },
+    { key: 'Khoa 6', name: 'Khoa Ngoại ngữ', shortName: 'Ngoại ngữ Quốc tế', spanClass: 'span-6', icon: Languages },
     { key: 'Khoa 7', name: 'Khoa Ngôn ngữ Nhật & Phát triển Quốc tế', shortName: 'Ngôn ngữ Nhật & Phát triển Quốc tế', spanClass: 'span-12', icon: Compass },
   ];
 
   const cleanLabel = (name: string) =>
     name
       .replace('Công nghệ thông tin (Ứng dụng phần mềm)', 'Công nghệ thông tin (Phần mềm)')
-      .replace('Công nghệ kỹ thuật Điều khiển & Tự động hóa', 'Điều khiển & Tự động hóa')
+      .replace('Công nghệ kỹ thuật điều khiển và tự động hóa', 'Điều khiển & Tự động hóa')
       .replace('Công nghệ kỹ thuật Cơ điện tử', 'Cơ điện tử')
-      .replace('Công nghệ kỹ thuật Điện, điện tử', 'Điện – Điện tử')
-      .replace('Cắt gọt kim loại (Cơ khí CNC)', 'Cắt gọt kim loại (CNC)')
-      .replace('CNKT Hóa học (Định hướng Hóa sinh y học)', 'Công nghệ Hóa sinh y học')
-      .replace('Phiên dịch Tiếng Đức Kinh tế & Thương mại', 'Phiên dịch Tiếng Đức')
-      .replace('CNKT Kiến trúc', 'Công nghệ kỹ thuật Kiến trúc')
-      .replace('CNKT Xây dựng', 'Công nghệ kỹ thuật Xây dựng')
-      .replace('CNKT Công trình xây dựng', 'Công trình xây dựng')
-      .replace(
-        'Công nghệ kỹ thuật Điều khiển tự động (Đào Tạo Theo Yêu Cầu)',
-        'Điều khiển tự động (Đào Tạo Theo Yêu Cầu)',
-      );
+      .replace('Công nghệ kỹ thuật cơ điện tử', 'Cơ điện tử')
+      .replace('Công nghệ kỹ thuật điện, điện tử', 'Điện – Điện tử')
+      .replace('Cắt gọt kim loại', 'Cắt gọt kim loại (CNC)')
+      .replace('Công nghệ kỹ thuật hóa học', 'Công nghệ Hóa sinh y học')
+      .replace('Phiên dịch Tiếng Đức Kinh tế, Thương mại', 'Phiên dịch Tiếng Đức')
+      .replace('Công nghệ kỹ thuật kiến trúc', 'Kiến trúc')
+      .replace('Công nghệ kỹ thuật xây dựng', 'Xây dựng')
+      .replace('Công nghệ kỹ thuật công trình xây dựng', 'Công trình xây dựng')
+      .replace('Công nghệ kỹ thuật điều khiển tự động', 'Điều khiển tự động')
+      .replace('Chăm sóc sức khỏe người cao tuổi', 'Chăm sóc NCT');
 
   return defs.map((def) => {
     const matched = ctechMajors

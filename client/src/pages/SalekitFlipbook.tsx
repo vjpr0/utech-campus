@@ -95,8 +95,8 @@ import {
 import { REAL_IMAGES } from '../data/ecosystemData';
 import {
   BOOK_LOGOS,
-  BOOK_MAJORS,
   type BookMajorSpread,
+  CTECH_MAJORS_DATA,
   MAJOR_INTERACTIVE_EXTRAS,
   DOMESTIC_PARTNER_GROUPS,
   INTL_PARTNER_GROUPS,
@@ -105,7 +105,9 @@ import {
   TEXT_PARTNERS_CTECH,
 } from '../data/flipbookData';
 
-const CTECH_MAJORS = BOOK_MAJORS.filter((m) => m.school === 'CTECH');
+const CTECH_MAJORS = CTECH_MAJORS_DATA;
+/** Ngành ĐTYC vẫn hiển thị thời lượng gốc trên trang chi tiết (theo `num` V2): 5 = Vi mạch bán dẫn */
+const ON_DEMAND_SHOW_FULL_DURATION = new Set([5]);
 const TOTAL_PAGES = 16 + CTECH_MAJORS.length + 14; // 16 intro (incl. greeting) + 34 CTECH majors + 14 closing = 64 pages
 
 const TOC_ITEMS = [
@@ -116,8 +118,8 @@ const TOC_ITEMS = [
   { pageNum: '09', pageIdx: 8, label: 'Lộ trình Đào tạo Toàn diện (Roadmap)' },
   { pageNum: '10', pageIdx: 9, label: 'Cơ sở vật chất 22.000m² & Trải nghiệm VR Tour 360°' },
   { pageNum: '12', pageIdx: 11, label: 'Mạng lưới 500+ Đối tác Trong nước & Quốc tế (2 Trang)' },
-  { pageNum: '15', pageIdx: 14, label: 'Sơ đồ Tư duy 7 Khoa · Chào mừng 34 Chuyên ngành' },
-  { pageNum: '17', pageIdx: 16, label: 'Chi tiết 34 Chuyên ngành (Mỗi ngành 1 mặt riêng)' },
+  { pageNum: '15', pageIdx: 14, label: 'Sơ đồ 7 Khoa – 34 Chuyên Ngành' },
+  { pageNum: '17', pageIdx: 16, label: '34 Chuyên Ngành chi tiết' },
   { pageNum: String(TOTAL_PAGES - 13), pageIdx: TOTAL_PAGES - 14, label: 'Sự kiện, Lễ hội Quốc tế & Triết lý Giáo dục' },
   { pageNum: String(TOTAL_PAGES - 11), pageIdx: TOTAL_PAGES - 12, label: 'Môi trường Năng động · Học bổng · Kỹ năng nghề (8 Trang)' },
 ];
@@ -136,6 +138,31 @@ const TOC_FACULTY_FILTERS = [
 const TOC_FACULTY_LABELS: Record<string, string> = Object.fromEntries(
   buildFacultyPuzzleGroups(CTECH_MAJORS).map((g) => [g.key, `${g.shortName} · ${g.majors.length}`]),
 );
+
+/** Điện thoại & máy tính bảng dọc: hiển thị 1 trang, giữ bố cục gốc rồi thu phóng cho vừa màn hình */
+const COMPACT_QUERY = '(max-width: 900px), (max-width: 1180px) and (orientation: portrait)';
+const COMPACT_PAGE_W = 640;
+const COMPACT_PAGE_H = 784;
+/** Trang co dưới cỡ thiết kế (640px) thì bố cục vỡ → dựng 2 trang cỡ chuẩn rồi thu nhỏ đều (iPad ngang, laptop) */
+const SCALED_SPREAD_MAX_PAGE_W = 640;
+const SPREAD_DESIGN_W = COMPACT_PAGE_W * 2;
+const SWIPE_MIN_PX = 40;
+
+/** Mirrors the .fb3d-stf-outer CSS sizing; returns a scale for the fixed 2-page layout, or null to keep stretch mode */
+function computeSpreadScale(isPresenting: boolean): number | null {
+  if (typeof window === 'undefined') return null;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const availW = isPresenting ? vw - 110 : vw - 136;
+  const availH = isPresenting ? Math.min(860, vh - 84) : Math.min(820, vh - 132);
+  const bookW = Math.min(isPresenting ? 1480 : 1380, availW, availH * 1.6315);
+  const naturalPageW = Math.min(bookW / 2, availH * (COMPACT_PAGE_W / COMPACT_PAGE_H));
+  if (naturalPageW >= SCALED_SPREAD_MAX_PAGE_W) return null;
+  return Math.max(0.3, Math.min(1, availW / SPREAD_DESIGN_W, availH / COMPACT_PAGE_H));
+}
+const TAP_EDGE_RATIO = 0.3;
+const GESTURE_IGNORE_SELECTOR =
+  'button, a, input, select, textarea, iframe, [role="button"], .fb3d-vr-frame-wrap, .mm2-board';
 
 const stopFlipProps = {
   onMouseDown: (e: React.SyntheticEvent) => e.stopPropagation(),
@@ -223,14 +250,30 @@ export const SalekitFlipbook: React.FC = () => {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const vrAnchorRef = useRef<HTMLDivElement | null>(null);
   const pfRef = useRef<PageFlip | null>(null);
+  const stageRef = useRef<HTMLElement | null>(null);
+  const backFlipRafRef = useRef(0);
+  const currentPageRef = useRef<number>(0);
+  const vrPageIdxRef = useRef<number>(-1);
+  const touchStartRef = useRef<{ x: number; y: number; t: number; ignore: boolean } | null>(null);
+  const lastTouchEndRef = useRef<number>(0);
+
+  const [isCompact, setIsCompact] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.matchMedia(COMPACT_QUERY).matches,
+  );
+  const [compactScale, setCompactScale] = useState<number>(0.6);
+  const [spreadScale, setSpreadScale] = useState<number | null>(() =>
+    typeof window !== 'undefined' && window.matchMedia(COMPACT_QUERY).matches ? null : computeSpreadScale(false),
+  );
+  const spreadScaleRef = useRef<number>(spreadScale ?? 1);
+  const isScaledSpread = !isCompact && spreadScale !== null;
+  const [showSwipeHint, setShowSwipeHint] = useState<boolean>(false);
 
   const [showIntro, setShowIntro] = useState<boolean>(true);
   const [vrReady, setVrReady] = useState<boolean>(false);
   const [vrRect, setVrRect] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [showTocDrawer, setShowTocDrawer] = useState<boolean>(false);
-  const [tocFacultyFilter, setTocFacultyFilter] = useState<string>(`Tất cả (${CTECH_MAJORS.length})`);
-  const [zoomed, setZoomed] = useState<boolean>(false);
+  const [tocFacultyFilter, setTocFacultyFilter] = useState<string>(`Tất cả (${CTECH_MAJORS.length})`);  const [zoomed, setZoomed] = useState<boolean>(false);
   const [copiedMsg, setCopiedMsg] = useState<string>('');
   const [isBookMoving, setIsBookMoving] = useState<boolean>(false);
 
@@ -265,7 +308,63 @@ export const SalekitFlipbook: React.FC = () => {
     preloadFlipSounds();
   }, []);
 
-  const isVrPageVisible = !showIntro && !showTocDrawer && !isBookMoving && (currentPage === 10 || currentPage === 11);
+  useEffect(() => {
+    currentPageRef.current = currentPage;
+  }, [currentPage]);
+
+  useEffect(() => {
+    const mq = window.matchMedia(COMPACT_QUERY);
+    const onChange = () => setIsCompact(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Fit the fixed-size single page into the available stage area
+  useEffect(() => {
+    if (!isCompact) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+    const measure = () => {
+      const cs = getComputedStyle(stage);
+      const w = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const h = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      if (w <= 0 || h <= 0) return;
+      setCompactScale(Math.max(0.3, Math.min(w / COMPACT_PAGE_W, h / COMPACT_PAGE_H)));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(stage);
+    return () => ro.disconnect();
+  }, [isCompact]);
+
+  // When the stretched page would get too narrow, use a fixed 2-page design size scaled down uniformly
+  useEffect(() => {
+    if (isCompact) {
+      setSpreadScale(null);
+      return;
+    }
+    const measure = () => {
+      const s = computeSpreadScale(isPresenting);
+      if (s !== null) spreadScaleRef.current = s;
+      setSpreadScale(s);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [isCompact, isPresenting, isFullscreen]);
+
+  useEffect(() => {
+    if (!isCompact || showIntro) return;
+    setShowSwipeHint(true);
+    const t = setTimeout(() => setShowSwipeHint(false), 4200);
+    return () => clearTimeout(t);
+  }, [isCompact, showIntro]);
+
+  const isVrPageVisible =
+    !showIntro &&
+    !showTocDrawer &&
+    !isBookMoving &&
+    (isCompact ? currentPage === vrPageIdxRef.current : currentPage === 10 || currentPage === 11);
 
   useEffect(() => {
     if (!isBookMoving) return;
@@ -292,7 +391,7 @@ export const SalekitFlipbook: React.FC = () => {
       clearTimeout(t2);
       window.removeEventListener('resize', measure);
     };
-  }, [isVrPageVisible, zoomed, isFullscreen]);
+  }, [isVrPageVisible, zoomed, isFullscreen, compactScale, spreadScale]);
 
   useEffect(() => {
     const src = sourceRef.current;
@@ -318,29 +417,84 @@ export const SalekitFlipbook: React.FC = () => {
     host.appendChild(pfBlock);
 
     leafNodes.forEach((node) => pfBlock.appendChild(node));
+    const vrLeaf = src.ownerDocument.querySelector('.fb3d-vr-frame-wrap')?.closest('.fb-leaf-node');
+    vrPageIdxRef.current = vrLeaf ? leafNodes.indexOf(vrLeaf as HTMLElement) : -1;
 
-    const pf = new PageFlip(pfBlock, {
-      width: 620,
-      height: 760,
-      size: 'stretch',
-      minWidth: 340,
-      maxWidth: 740,
-      minHeight: 460,
-      maxHeight: 860,
-      drawShadow: true,
-      maxShadowOpacity: 0.25,
-      flippingTime: 560,
-      showCover: false,
-      showPageCorners: true,
-      disableFlipByClick: true,
-      usePortrait: true,
-      mobileScrollSupport: false,
-      swipeDistance: 25,
-      clickEventForward: true,
-      useMouseEvents: true,
-    });
+    const startPage = Math.max(0, Math.min(TOTAL_PAGES - 1, currentPageRef.current));
+    const pf = new PageFlip(
+      pfBlock,
+      isCompact
+        ? {
+            width: COMPACT_PAGE_W,
+            height: COMPACT_PAGE_H,
+            size: 'fixed',
+            drawShadow: true,
+            maxShadowOpacity: 0.25,
+            flippingTime: 520,
+            showCover: false,
+            showPageCorners: false,
+            disableFlipByClick: true,
+            usePortrait: true,
+            mobileScrollSupport: false,
+            // Gestures are handled on the stage because the book is CSS-scaled
+            useMouseEvents: false,
+            startPage,
+          }
+        : isScaledSpread
+        ? {
+            width: COMPACT_PAGE_W,
+            height: COMPACT_PAGE_H,
+            size: 'fixed',
+            drawShadow: true,
+            maxShadowOpacity: 0.25,
+            flippingTime: 560,
+            showCover: false,
+            showPageCorners: true,
+            disableFlipByClick: true,
+            usePortrait: false,
+            mobileScrollSupport: false,
+            swipeDistance: 25,
+            clickEventForward: true,
+            useMouseEvents: true,
+            startPage,
+          }
+        : {
+            width: 620,
+            height: 760,
+            size: 'stretch',
+            minWidth: 340,
+            maxWidth: 740,
+            minHeight: 460,
+            maxHeight: 860,
+            drawShadow: true,
+            maxShadowOpacity: 0.25,
+            flippingTime: 560,
+            showCover: false,
+            showPageCorners: true,
+            disableFlipByClick: true,
+            usePortrait: true,
+            mobileScrollSupport: false,
+            swipeDistance: 25,
+            clickEventForward: true,
+            useMouseEvents: true,
+            startPage,
+          },
+    );
 
     pf.loadFromHTML(leafNodes);
+
+    if (isScaledSpread) {
+      // The book is CSS-scaled: convert pointer positions back to unscaled book pixels
+      const ui = (pf as unknown as { getUI(): unknown }).getUI() as {
+        distElement: HTMLElement;
+        getMousePos: (x: number, y: number) => { x: number; y: number };
+      };
+      ui.getMousePos = (x, y) => {
+        const r = ui.distElement.getBoundingClientRect();
+        const s = spreadScaleRef.current || 1;
+        return { x: (x - r.left) / s, y: (y - r.top) / s };
+      };
+    }
 
     // Shrink corner hover-fold zone (default ~pageDiagonal/5) to a compact corner,
     // but keep it large enough for reliable button/swipe flip hit-testing.
@@ -421,6 +575,10 @@ export const SalekitFlipbook: React.FC = () => {
     dupObserver.observe(src, { childList: true });
 
     return () => {
+      if (backFlipRafRef.current) {
+        cancelAnimationFrame(backFlipRafRef.current);
+        backFlipRafRef.current = 0;
+      }
       dupObserver.disconnect();
       pfBlock.removeEventListener('mousedown', blockInteractiveFlip, true);
       pfBlock.removeEventListener('touchstart', blockInteractiveFlip, true);
@@ -440,17 +598,58 @@ export const SalekitFlipbook: React.FC = () => {
       }
       pfRef.current = null;
     };
-  }, []);
+  }, [isCompact, isScaledSpread]);
 
   const triggerFlipPrev = useCallback((pf: PageFlip) => {
     // StPageFlip.flipPrev() hardcodes x: 10 / y: height-2 without rect offset,
     // failing isPointOnCorners() when the book is centered on screen.
     const internal = pf as unknown as {
-      getBoundsRect(): { left: number; top: number; height: number };
-      getFlipController(): { flip(pos: { x: number; y: number }): void };
+      getBoundsRect(): { left: number; top: number; height: number; pageWidth: number };
+      getOrientation(): string;
+      getFlipController(): {
+        flip(pos: { x: number; y: number }): void;
+        fold(pos: { x: number; y: number }): void;
+        stopMove(): void;
+      };
     };
     const rect = internal.getBoundsRect();
-    internal.getFlipController().flip({ x: rect.left + 10, y: rect.top + rect.height - 2 });
+    const controller = internal.getFlipController();
+    if (internal.getOrientation() !== 'portrait') {
+      controller.flip({ x: rect.left + 10, y: rect.top + rect.height - 2 });
+      return;
+    }
+
+    // Portrait: the native back-flip starts off-screen (left of the single page), so half the
+    // animation is invisible. Drive a fold from the visible bottom-left corner across the page instead.
+    if (backFlipRafRef.current) return;
+    if (soundEnabledRef.current && Date.now() - lastSoundFlipRef.current > 240) {
+      lastSoundFlipRef.current = Date.now();
+      playPageFlipSound();
+    }
+    const pw = rect.pageWidth;
+    const startX = rect.left + pw + 2;
+    const endX = rect.left + pw * 2 - 6;
+    const startY = rect.top + rect.height - 2;
+    const liftY = rect.top + rect.height * 0.93;
+    const duration = 620;
+    const t0 = performance.now();
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / duration);
+      const e = ease(t);
+      const arc = Math.sin(Math.PI * t);
+      controller.fold({
+        x: startX + (endX - startX) * e,
+        y: startY + (liftY - startY) * arc,
+      });
+      if (t < 1) {
+        backFlipRafRef.current = requestAnimationFrame(step);
+      } else {
+        backFlipRafRef.current = 0;
+        controller.stopMove();
+      }
+    };
+    backFlipRafRef.current = requestAnimationFrame(step);
   }, []);
 
   const triggerFlipNext = useCallback((pf: PageFlip) => {
@@ -665,6 +864,59 @@ export const SalekitFlipbook: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isPresenting, nextSlide, prevSlide, exitPresentation]);
 
+  const isPinchZoomed = () => (window.visualViewport?.scale ?? 1) > 1.05;
+
+  const handleTapZone = useCallback(
+    (clientX: number, target: EventTarget | null) => {
+      if ((target as HTMLElement | null)?.closest(GESTURE_IGNORE_SELECTOR)) return;
+      const outer = hostRef.current?.parentElement;
+      if (!outer) return;
+      const r = outer.getBoundingClientRect();
+      if (clientX < r.left + r.width * TAP_EDGE_RATIO) flipPrev();
+      else if (clientX > r.right - r.width * TAP_EDGE_RATIO) flipNext();
+    },
+    [flipPrev, flipNext],
+  );
+
+  const onStageTouchStart = (e: React.TouchEvent) => {
+    if (!isCompact || e.touches.length !== 1) {
+      touchStartRef.current = null;
+      return;
+    }
+    const t = e.touches[0];
+    touchStartRef.current = {
+      x: t.clientX,
+      y: t.clientY,
+      t: Date.now(),
+      ignore: isPinchZoomed() || Boolean((e.target as HTMLElement).closest(GESTURE_IGNORE_SELECTOR)),
+    };
+  };
+
+  const onStageTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!isCompact || !start || start.ignore || e.changedTouches.length !== 1) return;
+    lastTouchEndRef.current = Date.now();
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) >= SWIPE_MIN_PX && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      setShowSwipeHint(false);
+      if (dx < 0) flipNext();
+      else flipPrev();
+      return;
+    }
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && Date.now() - start.t < 400) {
+      handleTapZone(t.clientX, e.target);
+    }
+  };
+
+  const onStageClick = (e: React.MouseEvent) => {
+    // Mouse clicks only; touch taps are handled in onStageTouchEnd
+    if (!isCompact || Date.now() - lastTouchEndRef.current < 700) return;
+    handleTapZone(e.clientX, e.target);
+  };
+
   const copyConsultText = () => {
     const msg = 'Tôi muốn nhận tư vấn lộ trình học tại Trường Cao đẳng Kỹ thuật – Công nghệ Bách Khoa (CTECH).';
     navigator.clipboard?.writeText(msg).then(() => {
@@ -678,8 +930,9 @@ export const SalekitFlipbook: React.FC = () => {
     slideMode === 'single'
       ? Math.min(TOTAL_PAGES, spreadLeftIdx + 1 + (singleSide === 'right' ? 1 : 0))
       : null;
-  const displayPageLabel =
-    isPresenting && slideMode === 'single' && activeSlidePageNum !== null
+  const displayPageLabel = isCompact
+    ? `Trang ${String(currentPage + 1).padStart(2, '0')} / ${TOTAL_PAGES}`
+    : isPresenting && slideMode === 'single' && activeSlidePageNum !== null
       ? `Slide ${String(activeSlidePageNum).padStart(2, '0')} / ${TOTAL_PAGES}`
       : `Trang ${String(spreadLeftIdx + 1).padStart(2, '0')}–${String(Math.min(TOTAL_PAGES, spreadLeftIdx + 2)).padStart(2, '0')} / ${TOTAL_PAGES}`;
 
@@ -758,18 +1011,22 @@ export const SalekitFlipbook: React.FC = () => {
             <List size={16} />
             <span>Mục lục</span>
           </button>
-          <button type="button" className="fb3d-icon-btn" onClick={() => setZoomed((z) => !z)} title="Phóng to / Thu nhỏ">
-            {zoomed ? <ZoomOut size={16} /> : <ZoomIn size={16} />}
-          </button>
-          <button
-            type="button"
-            className="fb3d-icon-btn primary-present"
-            onClick={() => (isPresenting ? exitPresentation() : enterPresentation())}
-            title="Mở chế độ Trình chiếu Slide toàn màn hình"
-          >
-            {isPresenting ? <Minimize2 size={16} /> : <Presentation size={16} />}
-            <span className="hide-sm">{isPresenting ? 'Thoát' : 'Trình chiếu'}</span>
-          </button>
+          {!isCompact && (
+            <>
+              <button type="button" className="fb3d-icon-btn" onClick={() => setZoomed((z) => !z)} title="Phóng to / Thu nhỏ">
+                {zoomed ? <ZoomOut size={16} /> : <ZoomIn size={16} />}
+              </button>
+              <button
+                type="button"
+                className="fb3d-icon-btn primary-present"
+                onClick={() => (isPresenting ? exitPresentation() : enterPresentation())}
+                title="Mở chế độ Trình chiếu Slide toàn màn hình"
+              >
+                {isPresenting ? <Minimize2 size={16} /> : <Presentation size={16} />}
+                <span className="hide-sm">{isPresenting ? 'Thoát' : 'Trình chiếu'}</span>
+              </button>
+            </>
+          )}
         </div>
       </header>
 
@@ -810,7 +1067,7 @@ export const SalekitFlipbook: React.FC = () => {
               })}
             </div>
 
-            <div className="tq-section-title">NHẢY THẲNG TỚI TỪNG CHUYÊN NGÀNH</div>
+            <div className="tq-section-title">CHUYÊN NGÀNH CHI TIẾT</div>
             <div className="tq-tabs">
               {TOC_FACULTY_FILTERS.map((f) => (
                 <button
@@ -847,7 +1104,20 @@ export const SalekitFlipbook: React.FC = () => {
       )}
 
       {/* StPageFlip Stage */}
-      <main className="fb3d-stage">
+      <main
+        ref={stageRef}
+        className="fb3d-stage"
+        onTouchStart={onStageTouchStart}
+        onTouchEnd={onStageTouchEnd}
+        onClick={onStageClick}
+      >
+        {isCompact && showSwipeHint && (
+          <div className="fb3d-swipe-hint" aria-hidden="true">
+            <ChevronLeft size={16} />
+            <span>Vuốt hoặc chạm mép trang để lật</span>
+            <ChevronRight size={16} />
+          </div>
+        )}
         <button
           type="button"
           className={`fb3d-side-arrow left ${isPresenting && !hudVisible ? 'is-dimmed' : ''}`}
@@ -859,11 +1129,28 @@ export const SalekitFlipbook: React.FC = () => {
         </button>
 
         <div
-          className={`fb3d-stf-outer ${zoomed && !isPresenting ? 'is-zoomed' : ''} ${
-            isPresenting && slideMode === 'single' ? `slide-single focus-${singleSide}` : ''
-          }`}
+          className={`fb3d-stf-outer ${isCompact ? 'is-compact' : ''} ${isScaledSpread ? 'is-scaled-spread' : ''} ${
+            zoomed && !isPresenting && !isCompact ? 'is-zoomed' : ''
+          } ${isPresenting && slideMode === 'single' ? `slide-single focus-${singleSide}` : ''}`}
+          style={
+            isCompact
+              ? { width: COMPACT_PAGE_W * compactScale, height: COMPACT_PAGE_H * compactScale }
+              : isScaledSpread && spreadScale
+                ? { width: SPREAD_DESIGN_W * spreadScale, height: COMPACT_PAGE_H * spreadScale }
+                : undefined
+          }
         >
-          <div ref={hostRef} className="fb3d-stf-host" />
+          <div
+            ref={hostRef}
+            className="fb3d-stf-host"
+            style={
+              isCompact
+                ? { width: COMPACT_PAGE_W, height: COMPACT_PAGE_H, transform: `scale(${compactScale})` }
+                : isScaledSpread && spreadScale
+                  ? { width: SPREAD_DESIGN_W, height: COMPACT_PAGE_H, transform: `scale(${spreadScale})` }
+                  : undefined
+            }
+          />
         </div>
 
         <div ref={sourceRef} className="fb3d-page-source" aria-hidden="true">
@@ -888,7 +1175,9 @@ export const SalekitFlipbook: React.FC = () => {
                   <div><strong>100%</strong><span>Sinh viên ra trường có việc làm</span></div>
                   <div><strong>500+</strong><span>Đối tác</span></div>
                 </div>
-                <div className="fb3d-cover-hint">Kéo góc trang hoặc bấm mũi tên để lật sách →</div>
+                <div className="fb3d-cover-hint">
+                  {isCompact ? 'Vuốt hoặc chạm mép phải để lật sách →' : 'Kéo góc trang hoặc bấm mũi tên để lật sách →'}
+                </div>
               </div>
               <div className="fb3d-page-foot light" style={{ position: 'relative', zIndex: 2 }}>
                 <span>CTECH OFFICIAL HANDBOOK</span>
@@ -1098,7 +1387,7 @@ export const SalekitFlipbook: React.FC = () => {
                   </button>
                   <button type="button" className="tc2-chip" onClick={() => flipTo(TOTAL_PAGES - 2)}>
                     <span className="tc2-chip-num">{TOTAL_PAGES - 1}</span>
-                    <span>CTECH Cam kết &amp; Roadmap Nhập học</span>
+                    <span>CTECH Cam kết và Nhập học</span>
                   </button>
                 </div>
               </div>
@@ -1618,7 +1907,19 @@ export const SalekitFlipbook: React.FC = () => {
                     : 'Đào tạo thực chiến gắn doanh nghiệp: Giáo trình cập nhật theo đặt hàng nhân lực và giảng viên chuyên gia.'
                 );
               }
-              const durationVal = major.durationShort || '3 năm';
+              const isOnDemand =
+                major.trainingGroup === 'Đào tạo theo yêu cầu' && !ON_DEMAND_SHOW_FULL_DURATION.has(major.num ?? 0);
+              const durationVal = isOnDemand ? 'Theo yêu cầu' : major.durationShort || '3 năm';
+              const theoryKpi = isOnDemand
+                ? { value: '30%', label: 'Lý thuyết' }
+                : major.totalHours
+                  ? { value: major.totalHours, label: 'Tổng giờ đào tạo' }
+                  : { value: `${theoryPct}%`, label: 'Lý thuyết nền tảng' };
+              const practiceKpi = isOnDemand
+                ? { value: '70%', label: 'Thực hành' }
+                : major.practiceHours
+                  ? { value: major.practiceHours, label: 'Giờ thực hành' }
+                  : { value: `${practicePct}%`, label: 'Xưởng & Phòng Lab' };
 
               const splitItem = (raw: string) => {
                 const colonIdx = raw.indexOf(':');
@@ -1658,7 +1959,10 @@ export const SalekitFlipbook: React.FC = () => {
               const mainKnowledgeItems = knowledgeItems.slice(0, 3);
               const jobText = major.careers || major.careerNote || '';
               const jobBullets = splitAllBullets(jobText).slice(0, 5);
-              const titleLen = major.name.length;
+              const majorCode = major.code?.trim() ?? '';
+              const hasCode = /^\d{5,}$/.test(majorCode);
+              const majorTitle = isOnDemand ? `${major.name} (Đào tạo theo yêu cầu)` : major.name;
+              const titleLen = majorTitle.length;
               const titleLenCls =
                 titleLen > 38 ? 'len-xxl' : titleLen > 29 ? 'len-xl' : titleLen > 22 ? 'len-lg' : titleLen > 15 ? 'len-md' : '';
 
@@ -1669,12 +1973,15 @@ export const SalekitFlipbook: React.FC = () => {
                       <div className="mj-kicker-row">
                         <span className="mj-kicker">{stripFacultyPrefix(major.faculty)}</span>
                       </div>
-                      <h2 className={`mj-title ${titleLenCls}`}>{major.name}</h2>
+                      <h2 className={`mj-title ${titleLenCls}`}>
+                        {major.name}
+                        {isOnDemand ? (
+                          <span className="mj-title-suffix"> (Đào tạo theo yêu cầu)</span>
+                        ) : null}
+                      </h2>
                       <p className="mj-overview">{major.overview.trim()}</p>
                       <div className="mj-pills">
-                        {major.code && /^\d{5,}$/.test(major.code.trim()) && (
-                          <span className="mj-pill-code">Mã ngành: {major.code.trim()}</span>
-                        )}
+                        {hasCode && <span className="mj-pill-code">Mã ngành: {majorCode}</span>}
                         <div className="mj-top-actions" {...stopFlipProps}>
                           <button
                             type="button"
@@ -1714,7 +2021,7 @@ export const SalekitFlipbook: React.FC = () => {
                           <Clock size={16} strokeWidth={1.9} />
                         </div>
                         <div className="mj-kpi-txt">
-                          <strong>{durationVal}</strong>
+                          <strong className={isOnDemand ? 'is-text' : undefined}>{durationVal}</strong>
                           <span>Thời gian đào tạo</span>
                         </div>
                       </div>
@@ -1723,8 +2030,8 @@ export const SalekitFlipbook: React.FC = () => {
                           <BookOpen size={16} strokeWidth={1.9} />
                         </div>
                         <div className="mj-kpi-txt">
-                          <strong>{major.totalHours || `${theoryPct}%`}</strong>
-                          <span>{major.totalHours ? 'Tổng giờ đào tạo' : 'Lý thuyết nền tảng'}</span>
+                          <strong>{theoryKpi.value}</strong>
+                          <span>{theoryKpi.label}</span>
                         </div>
                       </div>
                       <div className="mj-kpi-item">
@@ -1732,8 +2039,8 @@ export const SalekitFlipbook: React.FC = () => {
                           <Wrench size={16} strokeWidth={1.9} />
                         </div>
                         <div className="mj-kpi-txt">
-                          <strong>{major.practiceHours || `${practicePct}%`}</strong>
-                          <span>{major.practiceHours ? 'Giờ thực hành' : 'Xưởng & Phòng Lab'}</span>
+                          <strong>{practiceKpi.value}</strong>
+                          <span>{practiceKpi.label}</span>
                         </div>
                       </div>
                     </div>
@@ -1791,7 +2098,7 @@ export const SalekitFlipbook: React.FC = () => {
                         </div>
                         <div className="mj-careers-body">
                           <div className="mj-careers-thumb">
-                            <SafeImage src={getCareerPhoto(major, idx)} alt={`Thực hành ${major.name}`} />
+                            <SafeImage src={getCareerPhoto(major, (major.num ?? idx + 1) - 1)} alt={`Thực hành ${major.name}`} />
                           </div>
                           {jobBullets.length > 1 ? (
                             <ul className="mj-careers-list">
@@ -2091,8 +2398,7 @@ export const SalekitFlipbook: React.FC = () => {
                   <span>CAM KẾT CHẤT LƯỢNG ĐÀO TẠO &amp; ĐẦU RA</span>
                 </span>
                 <h2>
-                  <span className="cm-t-dark">7 CAM KẾT VÀNG</span>{' '}
-                  <span className="cm-t-green">CTECH</span>
+                  <span className="cm-t-green">CAM KẾT CTECH</span>
                 </h2>
               </div>
 
@@ -2190,7 +2496,7 @@ export const SalekitFlipbook: React.FC = () => {
               </div>
 
               <div className="fb3d-page-foot">
-                <span>7 CAM KẾT VÀNG CTECH</span>
+                <span>CAM KẾT CTECH</span>
                 <span>TRANG {TOTAL_PAGES - 1} / {TOTAL_PAGES}</span>
               </div>
             </div>

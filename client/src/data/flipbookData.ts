@@ -1,9 +1,12 @@
 // Auto-generated & curated from ctech.edu.vn, utech.edu.vn, vrtour.ctech.edu.vn
+export type CtechTrainingGroup = 'Cao đẳng' | 'Đào tạo theo yêu cầu';
+
 export interface BookMajorSpread {
   id: string;
   num?: number;
   school: 'UTECH' | 'CTECH';
   level: string;
+  trainingGroup?: CtechTrainingGroup;
   code?: string;
   duration?: string;
   practicePct?: number;
@@ -408,6 +411,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-01-cong-ngh-thong-tin-ng-dung-ph-n-m-m",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6480202",
     "faculty": "Khoa 1: Công nghệ thông tin",
     "name": "Công nghệ thông tin (Ứng dụng phần mềm)",
@@ -449,7 +453,8 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-02-l-p-trinh-may-tinh",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
-    "code": "6480208",
+    "trainingGroup": "Cao đẳng",
+    "code": "6480207",
     "faculty": "Khoa 1: Công nghệ thông tin",
     "name": "Lập trình máy tính",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
@@ -490,6 +495,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-03-thi-t-k-d-hoa",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6210402",
     "faculty": "Khoa 1: Công nghệ thông tin",
     "name": "Thiết kế đồ họa",
@@ -531,6 +537,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-04-cong-ngh-o-to",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6510216",
     "faculty": "Khoa 2: Công nghệ ô tô",
     "name": "Công nghệ ô tô",
@@ -571,8 +578,9 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "num": 5,
     "id": "ctech-05-vi-mach-ban-d-n",
     "school": "CTECH",
-    "level": "Cao đẳng · 3 năm",
-    "code": "Trình độ Cao đẳng",
+    "level": "Đào tạo theo yêu cầu · 3 năm",
+    "trainingGroup": "Đào tạo theo yêu cầu",
+
     "faculty": "Khoa 3: Điện - điện tử và vi mạch bán dẫn",
     "name": "Vi mạch bán dẫn",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
@@ -613,9 +621,10 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-06-cong-ngh-ky-thu-t-co-di-n-t",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6510304",
     "faculty": "Khoa 3: Điện - điện tử và vi mạch bán dẫn",
-    "name": "Công nghệ kỹ thuật Cơ điện tử",
+    "name": "Công nghệ kỹ thuật cơ điện tử",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Đào tạo Kỹ sư thực hành kết hợp cơ khí chính xác, mạch điện tử và điều khiển tự động; chuyên vận hành, lắp đặt và bảo trì các hệ thống sản xuất tự động trong nhà máy hiện đại.",
     "highlights": [
@@ -654,9 +663,10 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-07-cong-ngh-ky-thu-t-di-u-khi-n-t-d-ng-hoa",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6510305",
     "faculty": "Khoa 3: Điện - điện tử và vi mạch bán dẫn",
-    "name": "Công nghệ kỹ thuật Điều khiển & Tự động hóa",
+    "name": "Công nghệ kỹ thuật điều khiển và tự động hóa",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Đào tạo chuyên gia điều khiển hệ thống; làm chủ kỹ thuật thiết kế mạch, lập trình PLC, đấu nối tủ điện và vận hành dây chuyền sản xuất tự động trong công nghiệp.",
     "highlights": [
@@ -695,9 +705,10 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-08-cong-ngh-ky-thu-t-di-n-di-n-t",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6510303",
     "faculty": "Khoa 3: Điện - điện tử và vi mạch bán dẫn",
-    "name": "Công nghệ kỹ thuật Điện, điện tử",
+    "name": "Công nghệ kỹ thuật điện, điện tử",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Đào tạo Kỹ sư thực hành chuyên sâu về thiết kế và sửa chữa bo mạch điện tử, bảo trì thiết bị điện tử công nghiệp và thi công mạng lưới phân phối điện.",
     "highlights": [
@@ -736,9 +747,10 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-09-c-t-got-kim-loai-co-khi-cnc",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6520121",
-    "faculty": "Khoa 3: Điện - điện tử và vi mạch bán dẫn",
-    "name": "Cắt gọt kim loại (Cơ khí CNC)",
+    "faculty": "Khoa 2: Công nghệ ô tô",
+    "name": "Cắt gọt kim loại",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Đào tạo thợ kỹ thuật bậc cao và cán bộ phân xưởng làm chủ kỹ thuật gia công cơ khí chính xác: gia công tiện, phay vạn năng và lập trình gia công trên các máy CNC hiện đại.",
     "highlights": [
@@ -777,8 +789,9 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-10-ch-tao-thi-t-bi-co-khi",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6520104",
-    "faculty": "Khoa 3: Điện - điện tử và vi mạch bán dẫn",
+    "faculty": "Khoa 2: Công nghệ ô tô",
     "name": "Chế tạo thiết bị cơ khí",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Đào tạo cán bộ kỹ thuật thi công và chế tạo các kết cấu kim loại công nghiệp: khai triển phôi tấm, gia công kết cấu thép nhà tiền chế, bồn bể áp lực, silo chứa và hệ thống băng tải.",
@@ -818,6 +831,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-11-quan-tri-kinh-doanh",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6340404",
     "faculty": "Khoa 4: Kinh tế, du lịch và truyền thông",
     "name": "Quản trị kinh doanh",
@@ -859,6 +873,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-12-marketing",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6340116",
     "faculty": "Khoa 4: Kinh tế, du lịch và truyền thông",
     "name": "Marketing",
@@ -900,6 +915,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-13-logistics",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6340113",
     "faculty": "Khoa 4: Kinh tế, du lịch và truyền thông",
     "name": "Logistics",
@@ -941,9 +957,10 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-14-quan-h-cong-chung-pr",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6320108",
     "faculty": "Khoa 4: Kinh tế, du lịch và truyền thông",
-    "name": "Quan hệ công chúng (PR)",
+    "name": "Quan hệ công chúng",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Đào tạo chuyên viên truyền thông đối ngoại; có năng lực xây dựng hình ảnh thương hiệu, tổ chức sự kiện chuyên nghiệp, quản trị mạng xã hội và xử lý quan hệ báo chí.",
     "highlights": [
@@ -982,6 +999,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-15-truy-n-thong-da-phuong-ti-n",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6320106",
     "faculty": "Khoa 4: Kinh tế, du lịch và truyền thông",
     "name": "Truyền thông đa phương tiện",
@@ -1023,6 +1041,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-16-hu-ng-d-n-du-lich",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6810103",
     "faculty": "Khoa 4: Kinh tế, du lịch và truyền thông",
     "name": "Hướng dẫn du lịch",
@@ -1064,6 +1083,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-17-ky-thu-t-ch-bi-n-mon-an",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6810207",
     "faculty": "Khoa 4: Kinh tế, du lịch và truyền thông",
     "name": "Kỹ thuật chế biến món ăn",
@@ -1105,6 +1125,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-18-di-u-du-ng",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6720301",
     "faculty": "Khoa 5: Chăm sóc sức khỏe",
     "name": "Điều dưỡng",
@@ -1148,9 +1169,10 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-19-y-si-da-khoa",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6720101",
     "faculty": "Khoa 5: Chăm sóc sức khỏe",
-    "name": "Y sĩ đa khoa",
+    "name": "Y sỹ đa khoa",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Đào tạo người hành nghề y tế có năng lực thăm khám, chẩn đoán, điều trị các bệnh thông thường và xử trí cấp cứu ban đầu ở tuyến y tế cơ sở; kết hợp y học hiện đại và y học cổ truyền.",
     "highlights": [
@@ -1189,6 +1211,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-20-cham-soc-s-c-dep",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6810404",
     "faculty": "Khoa 5: Chăm sóc sức khỏe",
     "name": "Chăm sóc sắc đẹp",
@@ -1230,9 +1253,10 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-21-cnkt-hoa-hoc-dinh-hu-ng-hoa-sinh-y-hoc",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6510401",
     "faculty": "Khoa 5: Chăm sóc sức khỏe",
-    "name": "CNKT Hóa học (Định hướng Hóa sinh y học)",
+    "name": "Công nghệ kỹ thuật hóa học",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Đào tạo kỹ thuật viên phân tích và kiểm nghiệm; làm chủ các kỹ thuật xét nghiệm hóa sinh, huyết học, vi sinh phục vụ chẩn đoán y khoa, kiểm định dược phẩm, mỹ phẩm và an toàn thực phẩm.",
     "highlights": [
@@ -1271,6 +1295,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-22-ti-ng-anh",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6220206",
     "faculty": "Khoa 6: Ngoại ngữ",
     "name": "Tiếng Anh",
@@ -1312,6 +1337,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-23-ti-ng-trung-qu-c",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6220209",
     "faculty": "Khoa 6: Ngoại ngữ",
     "name": "Tiếng Trung Quốc",
@@ -1353,6 +1379,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-24-ti-ng-han-qu-c",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6220211",
     "faculty": "Khoa 6: Ngoại ngữ",
     "name": "Tiếng Hàn Quốc",
@@ -1394,9 +1421,10 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-25-phien-dich-ti-ng-d-c-kinh-t-thuong-mai",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6220205",
     "faculty": "Khoa 6: Ngoại ngữ",
-    "name": "Phiên dịch Tiếng Đức Kinh tế & Thương mại",
+    "name": "Phiên dịch Tiếng Đức Kinh tế, Thương mại",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Đào tạo chuyên gia tiếng Đức ứng dụng; thành thạo dịch thuật tài liệu kinh tế, giao tiếp thương mại và tác phong làm việc chuẩn mực theo môi trường doanh nghiệp Đức.",
     "highlights": [
@@ -1435,6 +1463,7 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-26-ti-ng-nh-t",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6220212",
     "faculty": "Khoa 7: Ngôn ngữ - văn hóa nhật bản và phát triển quốc tế",
     "name": "Tiếng Nhật",
@@ -1476,8 +1505,9 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-27-nong-nghi-p-cong-ngh-cao",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6620131",
-    "faculty": "Khoa 7: Ngôn ngữ - văn hóa nhật bản và phát triển quốc tế",
+    "faculty": "Khoa 4: Kinh tế, du lịch và truyền thông",
     "name": "Nông nghiệp công nghệ cao",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Đào tạo kỹ thuật viên nông nghiệp thông minh: ứng dụng nuôi cấy mô tế bào, vận hành nhà màng, hệ thống tưới tự động và quản lý chất lượng nông sản an toàn theo chuẩn VietGAP.",
@@ -1517,9 +1547,10 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-28-cnkt-ki-n-truc",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6510101",
-    "faculty": "Khoa 7: Ngôn ngữ - văn hóa nhật bản và phát triển quốc tế",
-    "name": "CNKT Kiến trúc",
+    "faculty": "Khoa 2: Công nghệ ô tô",
+    "name": "Công nghệ kỹ thuật kiến trúc",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Đào tạo kỹ thuật viên kiến trúc kết hợp mỹ thuật không gian với kỹ thuật kết cấu; thành thạo triển khai bản vẽ thiết kế 2D/3D, thiết kế nội – ngoại thất và lập hồ sơ kỹ thuật thi công.",
     "highlights": [
@@ -1558,9 +1589,10 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-29-cnkt-xay-d-ng",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
-    "code": "6510104",
-    "faculty": "Khoa 7: Ngôn ngữ - văn hóa nhật bản và phát triển quốc tế",
-    "name": "CNKT Xây dựng",
+    "trainingGroup": "Cao đẳng",
+    "code": "6510103",
+    "faculty": "Khoa 2: Công nghệ ô tô",
+    "name": "Công nghệ kỹ thuật xây dựng",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Đào tạo Kỹ sư thực hành xây dựng có năng lực tổ chức thi công, giám sát an toàn, đo đạc trắc địa, bóc tách dự toán và chỉ đạo thi công các công trình dân dụng & công nghiệp.",
     "highlights": [
@@ -1599,9 +1631,10 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "id": "ctech-30-cnkt-cong-trinh-xay-d-ng",
     "school": "CTECH",
     "level": "Cao đẳng · 3 năm",
+    "trainingGroup": "Cao đẳng",
     "code": "6510104",
-    "faculty": "Khoa 7: Ngôn ngữ - văn hóa nhật bản và phát triển quốc tế",
-    "name": "CNKT Công trình xây dựng",
+    "faculty": "Khoa 2: Công nghệ ô tô",
+    "name": "Công nghệ kỹ thuật công trình xây dựng",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Chuyên sâu về phân tích kết cấu công trình, lập biện pháp thi công, thí nghiệm vật liệu, đo vẽ trắc địa và thanh quyết toán các dự án nhà cao tầng, hạ tầng kỹ thuật.",
     "highlights": [
@@ -1639,10 +1672,11 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "num": 31,
     "id": "ctech-31-ti-ng-d-c-h-trung-c-p",
     "school": "CTECH",
-    "level": "Trung cấp · 2 năm",
+    "level": "Đào tạo theo yêu cầu · 2 năm",
+    "trainingGroup": "Đào tạo theo yêu cầu",
     "code": "5220210",
-    "faculty": "Khoa 7: Ngôn ngữ - văn hóa nhật bản và phát triển quốc tế",
-    "name": "Tiếng Đức (Đào Tạo Theo Yêu Cầu)",
+    "faculty": "Khoa 6: Ngoại ngữ",
+    "name": "Tiếng Đức",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Chương trình đào tạo tiếng Đức tập trung (2 năm); chú trọng phản xạ giao tiếp, tiếng Đức thương mại cơ bản và định hướng du học nghề tại CHLB Đức.",
     "highlights": [
@@ -1680,10 +1714,11 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "num": 32,
     "id": "ctech-32-di-n-dan-dung-h-so-c-p",
     "school": "CTECH",
-    "level": "Sơ cấp · 3 tháng",
-    "code": "Hệ Sơ cấp",
-    "faculty": "Khoa 7: Ngôn ngữ - văn hóa nhật bản và phát triển quốc tế",
-    "name": "Điện dân dụng (Đào Tạo Theo Yêu Cầu)",
+    "level": "Đào tạo theo yêu cầu · 3 tháng",
+    "trainingGroup": "Đào tạo theo yêu cầu",
+
+    "faculty": "Khoa 3: Điện - điện tử và vi mạch bán dẫn",
+    "name": "Điện dân dụng",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Khóa đào tạo nghề ngắn hạn (3 tháng) giúp học viên nắm vững an toàn điện, kỹ thuật lắp đặt hệ thống điện gia đình và sửa chữa các thiết bị điện dân dụng thông thường.",
     "highlights": [
@@ -1723,10 +1758,11 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "num": 33,
     "id": "ctech-33-nhan-vien-cham-soc-ngu-i-cao-tu-i",
     "school": "CTECH",
-    "level": "Ngắn hạn · 100 giờ",
-    "code": "Hệ Đào tạo thường xuyên",
-    "faculty": "Khoa 7: Ngôn ngữ - văn hóa nhật bản và phát triển quốc tế",
-    "name": "Nhân viên chăm sóc người cao tuổi",
+    "level": "Đào tạo theo yêu cầu · 100 giờ",
+    "trainingGroup": "Đào tạo theo yêu cầu",
+
+    "faculty": "Khoa 5: Chăm sóc sức khỏe",
+    "name": "Chăm sóc sức khỏe người cao tuổi",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Đào tạo kỹ năng hỗ trợ chăm sóc toàn diện cho người cao tuổi về dinh dưỡng, sinh hoạt hằng ngày, tâm lý và các bài tập phục hồi chức năng vận động.",
     "highlights": [
@@ -1764,10 +1800,11 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
     "num": 34,
     "id": "ctech-34-cong-ngh-ky-thu-t-di-u-khi-n-t-d-ng-h-trung-c-p",
     "school": "CTECH",
-    "level": "Trung cấp · 2 năm",
+    "level": "Đào tạo theo yêu cầu · 2 năm",
+    "trainingGroup": "Đào tạo theo yêu cầu",
     "code": "5510305",
-    "faculty": "Khoa 7: Ngôn ngữ - văn hóa nhật bản và phát triển quốc tế",
-    "name": "Công nghệ kỹ thuật Điều khiển tự động (Đào Tạo Theo Yêu Cầu)",
+    "faculty": "Khoa 3: Điện - điện tử và vi mạch bán dẫn",
+    "name": "Công nghệ kỹ thuật điều khiển tự động",
     "url": "https://ctech.edu.vn/chuong-trinh-dao-tao",
     "overview": "Chương trình đào tạo trung cấp 2 năm; trang bị kỹ năng đấu nối mạch điện, bảo dưỡng máy điện, đo lường cảm biến và lập trình điều khiển tự động hóa căn bản.",
     "highlights": [
@@ -1801,6 +1838,28 @@ export const BOOK_MAJORS: BookMajorSpread[] = [
   }
 ];
 
+/** Nguồn chuẩn V2: `client/src/data/ctech_34_nganh_app_data_v2.json` */
+const facultyOrder = (faculty: string) => Number(faculty.match(/^Khoa\s*(\d+)/i)?.[1] ?? 99);
+
+/** Thứ tự trang sách: Khoa 1 → 7, trong mỗi khoa theo ID V2 (`num`). */
+export const CTECH_MAJORS_DATA = BOOK_MAJORS.filter((m) => m.school === 'CTECH').sort(
+  (a, b) => facultyOrder(a.faculty) - facultyOrder(b.faculty) || (a.num ?? 0) - (b.num ?? 0),
+);
+
+export function getCtechTrainingStats(majors: BookMajorSpread[] = CTECH_MAJORS_DATA) {
+  const caoDang = majors.filter((m) => m.trainingGroup === 'Cao đẳng').length;
+  const onDemand = majors.filter((m) => m.trainingGroup === 'Đào tạo theo yêu cầu').length;
+  const faculties = new Set(majors.map((m) => m.faculty.replace(/^Khoa\s*\d+\s*:\s*/i, '').trim()));
+  const codes = majors.map((m) => m.code?.trim()).filter((c): c is string => !!c && /^\d{5,}$/.test(c));
+  const dupCodes = codes.filter((c, i) => codes.indexOf(c) !== i);
+  return {
+    total: majors.length,
+    faculties: faculties.size,
+    caoDang,
+    onDemand,
+    dupCodes: [...new Set(dupCodes)],
+  };
+}
 
 export interface FiveCPetal {
   key: string;

@@ -1,0 +1,882 @@
+[
+  {
+    "id": 1,
+    "name": "Công nghệ thông tin (Ứng dụng phần mềm)",
+    "code": "6480202",
+    "faculty": "Công nghệ thông tin",
+    "tagline": "Lập trình đa nền tảng, làm chủ dữ liệu và số hóa doanh nghiệp.",
+    "skills": [
+      "Lập trình hướng đối tượng với C#, Java",
+      "Thiết kế web và phát triển mã nguồn mở (PHP)",
+      "Quản trị CSDL SQL Server và MySQL",
+      "Chuyên sâu tự chọn: App Mobile & Game HOẶC Quản trị Web Server & E-Commerce"
+    ],
+    "why_choose": [
+      "Chuyên môn hóa rõ nét: Chọn hướng Mobile/Game hoặc Thương mại điện tử",
+      "Thực chiến dự án: Xây dựng ứng dụng hoàn chỉnh từ thiết kế đến kiểm thử",
+      "Chuẩn kỹ năng quốc tế: Tích hợp chuẩn tin học ICDL và an toàn thông tin"
+    ],
+    "careers": [
+      "Lập trình viên Web / Mobile",
+      "Kỹ thuật viên phát triển phần mềm",
+      "Chuyên viên kiểm thử phần mềm (Tester)",
+      "Quản trị hệ thống CSDL và mạng"
+    ],
+    "duration": "3 năm chính quy (2.480 giờ: 732 LT - 1.748 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 2,
+    "name": "Lập trình máy tính",
+    "code": "6480207",
+    "faculty": "Công nghệ thông tin",
+    "tagline": "Quy trình sản xuất phần mềm chuẩn mực từ ý tưởng đến mã lệnh tối ưu.",
+    "skills": [
+      "Cấu trúc dữ liệu, giải thuật và kiến trúc máy tính",
+      "Lập trình C#, Java nâng cao, Web Client/Server",
+      "Quản trị CSDL quan hệ và an toàn bảo mật mạng",
+      "Quy trình kiểm thử và quản lý dự án phần mềm"
+    ],
+    "why_choose": [
+      "Tư duy lập trình chuẩn mực: Đào tạo giải thuật tối ưu và kỷ luật viết code sạch theo chuẩn công nghiệp",
+      "Mũi nhọn App di động & Game: Tiếp cận công nghệ lập trình mobile hiện đại đón đầu thị trường số",
+      "Cọ xát dự án thực tế doanh nghiệp: Trực tiếp tham gia quy trình sản xuất và kiểm thử phần mềm trước khi tốt nghiệp"
+    ],
+    "careers": [
+      "Lập trình viên Backend / Frontend",
+      "Kỹ thuật viên phát triển App di động",
+      "Chuyên viên kiểm thử phần mềm",
+      "Quản trị website nội bộ"
+    ],
+    "duration": "3 năm chính quy (2.435 giờ: 718 LT - 1.717 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 3,
+    "name": "Thiết kế đồ họa",
+    "code": "6210402",
+    "faculty": "Công nghệ thông tin",
+    "tagline": "Kết hợp thẩm mỹ thị giác và công nghệ đồ họa đa phương tiện.",
+    "skills": [
+      "Mỹ thuật cơ sở, bố cục màu sắc, nghệ thuật chữ (Typography)",
+      "Bộ công cụ chuyên nghiệp: Photoshop, Illustrator, InDesign",
+      "Thiết kế nhận diện thương hiệu, bao bì, ấn phẩm sự kiện",
+      "Kỹ xảo video, đồ họa 3D và đồ họa chuyển động (Motion Graphic)"
+    ],
+    "why_choose": [
+      "Học qua 3 đồ án lớn: Ấn phẩm truyền thông, bộ nhận diện và bao bì thương mại",
+      "Đón đầu xu hướng 3D & Video: Không bó hẹp ở 2D, mở rộng diễn họa chuyển động",
+      "Portfolio thực chiến sớm: Sản phẩm đạt chuẩn làm nghề freelance ngay khi học"
+    ],
+    "careers": [
+      "Chuyên viên thiết kế nhận diện thương hiệu",
+      "Họa sĩ minh họa số & thiết kế in ấn",
+      "Thiết kế bao bì sản phẩm",
+      "Biên tập viên kỹ xảo video & motion graphics"
+    ],
+    "duration": "3 năm chính quy (2.804 giờ: 892 LT - 1.912 TH/Đồ án)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 4,
+    "name": "Công nghệ ô tô",
+    "code": "6510216",
+    "faculty": "Công nghệ ô tô",
+    "tagline": "Kỹ thuật bảo dưỡng, chẩn đoán ô tô hiện đại, tiên phong xe điện & AI.",
+    "skills": [
+      "Đọc bản vẽ kỹ thuật, đo kiểm và điện tử ô tô căn bản",
+      "Bảo dưỡng động cơ xăng, diesel CRDi, hộp số tự động và khung gầm",
+      "Chẩn đoán quét lỗi chuyên sâu và mạng giao tiếp CAN bus",
+      "Bảo dưỡng sửa chữa ô tô điện và ứng dụng công nghệ AI trên xe"
+    ],
+    "why_choose": [
+      "Tiên phong công nghệ mới: Tích hợp kỹ thuật sửa chữa xe điện và AI chẩn đoán",
+      "Làm chủ hộp ECU & mạng CAN: Chuyên sâu điều khiển điện tử trên ô tô đời mới",
+      "Tư duy dịch vụ toàn diện: Đào tạo định hướng cố vấn dịch vụ và quản lý xưởng"
+    ],
+    "careers": [
+      "Kỹ thuật viên bảo dưỡng & sửa chữa (xe xăng, xe điện)",
+      "Cố vấn dịch vụ khách hàng ô tô",
+      "Kỹ thuật viên chẩn đoán điện ô tô",
+      "Giám định viên xe, Quản lý xưởng dịch vụ"
+    ],
+    "duration": "3 năm chính quy (2.760 giờ: 821 LT - 1.801 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 5,
+    "name": "Vi mạch bán dẫn",
+    "code": "",
+    "faculty": "Điện – Điện tử và Vi mạch bán dẫn",
+    "tagline": "Thiết kế phần cứng, kiểm thử vi mạch và công nghệ sản xuất phòng sạch.",
+    "skills": [
+      "Mạch điện tử tiên tiến, kỹ thuật xung số và vi điều khiển",
+      "Thiết kế CAD/CAM vi mạch, lập trình chip logic khả trình (FPGA)",
+      "Viết mã RTL, lập trình mô phỏng và kiểm thử Testbench",
+      "Quy trình công nghệ phòng sạch, đóng gói linh kiện bán dẫn và chip SoC"
+    ],
+    "why_choose": [
+      "Đón đầu ngành công nghệ quốc gia: Nguồn nhân lực trọng điểm đón làn sóng FDI",
+      "Làm chủ quy trình thiết kế chip: Trực tiếp viết mã RTL và mô phỏng trên FPGA",
+      "Kỷ luật phòng sạch chuẩn quốc tế: Nắm vững quy trình đóng gói và kiểm định"
+    ],
+    "careers": [
+      "Kỹ thuật viên vận hành dây chuyền sản xuất chip",
+      "Kỹ thuật viên kiểm thử vi mạch bán dẫn",
+      "Kỹ thuật viên lập trình thiết kế bo mạch FPGA/RTL",
+      "Kỹ thuật viên quản lý phòng sạch và đóng gói chip"
+    ],
+    "duration": "3 năm chính quy (2.985 giờ: 902 LT - 1.943 TH/Đồ án)",
+    "training_group": "Đào tạo theo yêu cầu"
+  },
+  {
+    "id": 6,
+    "name": "Công nghệ kỹ thuật cơ điện tử",
+    "code": "6510304",
+    "faculty": "Điện – Điện tử và Vi mạch bán dẫn",
+    "tagline": "Tích hợp cơ khí chính xác, điều khiển thông minh và robot công nghiệp.",
+    "skills": [
+      "Gia công nguội, lắp đặt mạch điện tử và đo lường cảm biến",
+      "Điều khiển điện khí nén - thủy lực và kỹ thuật vi điều khiển",
+      "Lập trình PLC cơ bản đến nâng cao, điều khiển cánh tay robot",
+      "Lập trình gia công máy CNC và vận hành trạm sản xuất linh hoạt MPS"
+    ],
+    "why_choose": [
+      "Làm chủ cốt lõi nhà máy thông minh: Kết hợp cơ khí, điện tử và tự động hóa",
+      "Trực tiếp lập trình Robot & CNC: Thao tác thực tế trên cánh tay robot và máy CNC",
+      "Năng lực cải tiến dây chuyền: Vận hành và khắc phục sự cố hệ thống MPS linh hoạt"
+    ],
+    "careers": [
+      "Kỹ thuật viên lắp ráp, vận hành hệ thống cơ điện tử",
+      "Kỹ thuật viên lập trình robot công nghiệp",
+      "Kỹ thuật viên gia công cơ khí CNC",
+      "Kỹ thuật viên bảo trì dây chuyền sản xuất tự động"
+    ],
+    "duration": "3 năm chính quy (2.550 giờ: 646 LT - 1.744 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 7,
+    "name": "Công nghệ kỹ thuật điều khiển và tự động hóa",
+    "code": "6510305",
+    "faculty": "Điện – Điện tử và Vi mạch bán dẫn",
+    "tagline": "Thiết kế mạch điều khiển, lập trình PLC và vận hành dây chuyền công nghiệp.",
+    "skills": [
+      "Đo lường điện tử, kỹ thuật xung số và vẽ kỹ thuật điện bằng CAD",
+      "Cảm biến công nghiệp, điện khí nén thủy lực và mạng truyền thông",
+      "Lập trình điều khiển bộ lập trình LOGO và hệ thống PLC nâng cao",
+      "Thiết kế sơ đồ, đấu nối tủ điện điều khiển và xử lý sự cố dây chuyền"
+    ],
+    "why_choose": [
+      "Lập trình chuyên sâu các dòng PLC: Làm chủ từ bộ vi điều khiển đến PLC công suất lớn",
+      "Kỹ năng đấu nối tủ điện thực chiến: Đọc bản vẽ, thiết kế và hoàn thiện tủ điện",
+      "Xử lý sự cố công nghiệp linh hoạt: Tối ưu quy trình tự động hóa tại các nhà máy FDI"
+    ],
+    "careers": [
+      "Kỹ thuật viên lập trình điều khiển tự động hóa",
+      "Kỹ thuật viên thiết kế và lắp ráp tủ điện công nghiệp",
+      "Nhân viên bảo trì tự động hóa tại các nhà máy sản xuất",
+      "Chuyên viên kinh doanh thiết bị kỹ thuật"
+    ],
+    "duration": "3 năm chính quy (2.550 giờ: 625 LT - 1.768 TH/Đồ án)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 8,
+    "name": "Công nghệ kỹ thuật điện, điện tử",
+    "code": "6510303",
+    "faculty": "Điện – Điện tử và Vi mạch bán dẫn",
+    "tagline": "Thiết kế, sửa chữa bo mạch công nghiệp và thi công mạng lưới điện.",
+    "skills": [
+      "Đo lường điện tử, an toàn điện và vận hành máy điện",
+      "Thiết kế, lắp ráp mạch điện tử và lập trình vi điều khiển, PLC",
+      "Kỹ thuật chẩn đoán và sửa chữa board mạch điện tử công nghiệp",
+      "Trang bị điện máy sản xuất, lắp đặt biến tần và thi công mạng điện"
+    ],
+    "why_choose": [
+      "Chuyên sâu phục hồi bo mạch công nghiệp: Kỹ năng tay nghề cao, thu nhập vượt trội",
+      "Ứng dụng rộng rãi: Bao quát từ điện dân dụng, công trình đến nhà máy công nghiệp",
+      "Năng lực tự chủ nghề nghiệp: Đủ chuyên môn làm việc tại tập đoàn hoặc tự nhận thầu"
+    ],
+    "careers": [
+      "Kỹ thuật viên bảo trì hệ thống điện nhà máy",
+      "Kỹ thuật viên chẩn đoán và sửa chữa bo mạch điện tử",
+      "Nhân viên vận hành trạm phân phối điện",
+      "Chủ thầu thi công hoặc cơ sở dịch vụ kỹ thuật"
+    ],
+    "duration": "3 năm chính quy (2.515 giờ: 762 LT - 1.646 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 9,
+    "name": "Cắt gọt kim loại",
+    "code": "6520121",
+    "faculty": "Công nghệ ô tô",
+    "tagline": "Gia công cơ khí chính xác, làm chủ trung tâm tiện và phay CNC.",
+    "skills": [
+      "Đọc bản vẽ cơ khí, dung sai lắp ghép và nguyên lý dụng cụ cắt",
+      "Gia công nguội, hàn tấm, tiện - phay - mài vạn năng và gia công tia lửa điện EDM",
+      "Thiết kế đồ gá cơ khí và lập quy trình công nghệ bằng CAD/CAM",
+      "Lập trình mã G-code, mô phỏng và vận hành máy tiện CNC, phay CNC"
+    ],
+    "why_choose": [
+      "Làm chủ trung tâm gia công CNC: Trực tiếp lập trình và đứng máy tiện, phay hiện đại",
+      "Tay nghề chính xác toàn diện: Kết hợp kỹ thuật vạn năng với công nghệ CAD/CAM",
+      "Cơ hội xuất ngoại và FDI: Nhu cầu thợ kỹ thuật CNC tại Nhật, Hàn và châu Âu luôn cao"
+    ],
+    "careers": [
+      "Kỹ thuật viên lập trình và vận hành máy CNC",
+      "Thợ tiện - phay cơ khí chính xác bậc cao",
+      "Cán bộ lập quy trình công nghệ gia công CAD/CAM",
+      "Tổ trưởng sản xuất tại các nhà máy cơ khí chế tạo"
+    ],
+    "duration": "3 năm chính quy (2.955 giờ: 861 LT - 2.094 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 10,
+    "name": "Chế tạo thiết bị cơ khí",
+    "code": "6520104",
+    "faculty": "Công nghệ ô tô",
+    "tagline": "Thi công kết cấu kim loại lớn, hàn công nghệ cao và chế tạo thiết bị.",
+    "skills": [
+      "Vẽ kỹ thuật cơ khí, AutoCAD và quản lý tổ chức sản xuất xưởng",
+      "Khai triển phôi kim loại tấm, cắt oxy-khí cháy và hồ quang Plasma",
+      "Hàn áp lực và kết cấu công nghệ cao: Hàn hồ quang que SMAW, MIG/MAG, TIG",
+      "Tính toán thiết kế kết cấu thép, bồn bể áp lực, silo và hệ thống băng tải"
+    ],
+    "why_choose": [
+      "Thành thạo kỹ thuật hàn áp lực cao: Đạt tiêu chuẩn hàn TIG, MIG/MAG công nghiệp",
+      "Chế tạo thiết bị khổ lớn: Tính toán và thi công hoàn chỉnh silo, bồn bể và kết cấu thép",
+      "Tư duy điều hành thi công: Nắm vững khai triển phôi tấm và tổ chức tiến độ phân xưởng"
+    ],
+    "careers": [
+      "Cán bộ kỹ thuật chế tạo kết cấu thép",
+      "Thợ hàn công nghệ cao (TIG, MIG/MAG, áp lực)",
+      "Kỹ thuật viên khai triển phôi kim loại tấm",
+      "Tổ trưởng sản xuất nhà máy cơ khí, kết cấu, nhiệt điện"
+    ],
+    "duration": "3 năm chính quy (2.975 giờ: 777 LT - 2.198 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 11,
+    "name": "Quản trị kinh doanh",
+    "code": "6340404",
+    "faculty": "Kinh tế, Du lịch và Truyền thông",
+    "tagline": "Tổ chức bán hàng, kiểm soát tài chính và quản trị vận hành thực chiến.",
+    "skills": [
+      "Kinh tế học, pháp luật kinh doanh, nguyên lý kế toán và tài chính",
+      "Quản trị tác nghiệp, quản trị nhân sự và quản trị bán hàng",
+      "Nghiệp vụ xuất nhập khẩu và giao tiếp đàm phán thương mại",
+      "Kỹ thuật soạn thảo văn bản quản lý và lập dự án kinh doanh"
+    ],
+    "why_choose": [
+      "Học qua dự án kinh doanh thực tế: Lập kế hoạch, tính điểm hòa vốn và chạy thử",
+      "Kỹ năng đàm phán sắc bén: Rèn luyện khả năng thuyết phục đối tác và chốt hợp đồng",
+      "Bệ phóng tự khởi nghiệp: Nắm chắc nền tảng pháp lý, nhân sự và quản trị dòng tiền"
+    ],
+    "careers": [
+      "Chuyên viên phòng kinh doanh / phát triển thị trường",
+      "Quản lý cửa hàng, chuỗi bán lẻ",
+      "Thư ký ban giám đốc, Chuyên viên nhân sự",
+      "Khởi sự kinh doanh, điều hành doanh nghiệp riêng"
+    ],
+    "duration": "3 năm chính quy (2.025 giờ: 712 LT - 1.313 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 12,
+    "name": "Marketing",
+    "code": "6340116",
+    "faculty": "Kinh tế, Du lịch và Truyền thông",
+    "tagline": "Nghiên cứu thị trường, tiếp thị số (Digital) và truyền thông thương hiệu.",
+    "skills": [
+      "Nghiên cứu hành vi khách hàng, quản trị kênh phân phối và sản phẩm",
+      "Xây dựng chiến dịch truyền thông marketing tích hợp (IMC)",
+      "Thực thi E-Marketing, tối ưu quảng cáo đa nền tảng và sàn E-Commerce",
+      "Phân tích dữ liệu tiếp thị và chăm sóc khách hàng chuyên nghiệp"
+    ],
+    "why_choose": [
+      "Trọng tâm Digital Marketing: Thành thạo công cụ quảng cáo số và bán hàng đa kênh",
+      "Chiến dịch thực tế: Trực tiếp lập kế hoạch tiếp thị, sáng tạo nội dung và đo lường ROI",
+      "Độ linh hoạt nghề nghiệp cao: Dễ dàng thích nghi với mọi ngành bán lẻ, công nghệ, dịch vụ"
+    ],
+    "careers": [
+      "Chuyên viên Digital Marketing",
+      "Chuyên viên sáng tạo nội dung (Content Creator)",
+      "Chuyên viên quản lý nhãn hàng (Brand Executive)",
+      "Chuyên viên nghiên cứu thị trường, sàn E-Commerce"
+    ],
+    "duration": "3 năm chính quy (1.995 giờ: 614 LT - 1.381 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 13,
+    "name": "Logistics",
+    "code": "6340113",
+    "faculty": "Kinh tế, Du lịch và Truyền thông",
+    "tagline": "Xử lý chứng từ xuất nhập khẩu, thủ tục hải quan và điều phối kho vận.",
+    "skills": [
+      "Tổng quan chuỗi cung ứng, kinh tế quốc tế và thanh toán quốc tế",
+      "Nghiệp vụ xuất nhập khẩu, giao nhận vận tải đa phương thức",
+      "Quy trình thủ tục hải quan và khai báo phần mềm hải quan điện tử",
+      "Nghiệp vụ quản lý kho bãi, thu mua và hệ thống thông tin logistics"
+    ],
+    "why_choose": [
+      "Thao tác trên chứng từ thực tế: Làm quen hợp đồng ngoại thương, B/L, AWB và tờ khai",
+      "Ngoại ngữ logistics chuyên sâu: Đào tạo thư tín tiếng Anh chuẩn trong giao dịch quốc tế",
+      "Tối ưu hóa kho vận: Nắm vững kỹ thuật bố trí kho bãi thông minh và quản trị luân chuyển"
+    ],
+    "careers": [
+      "Nhân viên chứng từ xuất nhập khẩu (Docs)",
+      "Nhân viên hiện trường hải quan (Ops)",
+      "Nhân viên điều phối vận tải & kho bãi",
+      "Chuyên viên thu mua (Procurement), Sales Logistics"
+    ],
+    "duration": "3 năm chính quy (2.010 giờ: 616 LT - 1.320 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 14,
+    "name": "Quan hệ công chúng",
+    "code": "6320108",
+    "faculty": "Kinh tế, Du lịch và Truyền thông",
+    "tagline": "Xây dựng hình ảnh thương hiệu, tổ chức sự kiện và làm chủ sân khấu.",
+    "skills": [
+      "Văn hóa truyền thông, quản trị thương hiệu và đạo đức báo chí",
+      "Kỹ năng dẫn chương trình (MC) và thuyết trình trước đám đông",
+      "Nhiếp ảnh, quay video, dàn trang ấn phẩm Photoshop & InDesign",
+      "Lập kế hoạch tổ chức sự kiện (Event), Digital PR và quản trị mạng xã hội"
+    ],
+    "why_choose": [
+      "Tích hợp đào tạo MC & Phong thái: Làm chủ giọng nói, ngôn ngữ cơ thể trước công chúng",
+      "Chạy sự kiện thực tế: Trực tiếp điều phối nhân sự, âm thanh, ánh sáng và kịch bản chương trình",
+      "Xây dựng mối quan hệ truyền thông: Nắm kỹ thuật thông cáo báo chí và phòng ngừa khủng hoảng"
+    ],
+    "careers": [
+      "Chuyên viên Quan hệ công chúng (PR Executive)",
+      "Chuyên viên tổ chức sự kiện (Event Coordinator)",
+      "Người dẫn chương trình (MC), Phát ngôn viên",
+      "Chuyên viên truyền thông nội bộ, Quản trị mạng xã hội"
+    ],
+    "duration": "3 năm chính quy (2.500 giờ: 741 LT - 1.667 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 15,
+    "name": "Truyền thông đa phương tiện",
+    "code": "6320106",
+    "faculty": "Kinh tế, Du lịch và Truyền thông",
+    "tagline": "Sản xuất video, kỹ xảo điện ảnh và sáng tạo nội dung số bắt nhịp xu hướng.",
+    "skills": [
+      "Mỹ thuật cơ bản, Photoshop, minh họa Illustrator và dàn trang InDesign",
+      "Viết kịch bản, quay phim, dựng hậu kỳ và kỹ xảo hình ảnh (VFX)",
+      "Thiết kế giao diện người dùng (UI/UX) cho sản phẩm số",
+      "Mô hình hóa và thiết kế không gian 3D với Autodesk Maya, ZBrush"
+    ],
+    "why_choose": [
+      "Quy trình sản xuất phim khép kín: Tự tay hoàn thiện từ tiền kỳ, bấm máy đến hậu kỳ VFX",
+      "Tiếp cận công nghệ 3D chuẩn ngành: Thực hành với các công cụ tạo hình Maya, ZBrush",
+      "Bắt nhịp kỷ nguyên video ngắn: Đào tạo định hướng sản xuất TVC, viral clip triệu view"
+    ],
+    "careers": [
+      "Biên tập viên dựng phim (Video Editor)",
+      "Chuyên viên kỹ xảo hình ảnh (VFX Artist)",
+      "Chuyên viên sáng tạo nội dung số (Content Creator)",
+      "Nhà thiết kế UI/UX, Đạo diễn hình ảnh/quay phim"
+    ],
+    "duration": "3 năm chính quy (2.330 giờ: 697 LT - 1.550 TH/Đồ án)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 16,
+    "name": "Hướng dẫn du lịch",
+    "code": "6810103",
+    "faculty": "Kinh tế, Du lịch và Truyền thông",
+    "tagline": "Thuyết minh tuyến điểm, điều hành tour và tinh tế trong văn hóa dịch vụ.",
+    "skills": [
+      "Văn hóa Việt Nam, lịch sử văn minh thế giới và tâm lý du khách",
+      "Tuyến điểm du lịch Việt Nam, hệ thống di tích và văn hóa ẩm thực",
+      "Nghiệp vụ hướng dẫn, kỹ năng thuyết minh trên xe và tại điểm tham quan",
+      "Nghiệp vụ lữ hành, thiết kế chương trình tour, lễ tân và tiếng Anh chuyên ngành"
+    ],
+    "why_choose": [
+      "Học thực địa qua các chuyến đi tour: Rèn luyện bản lĩnh dẫn đoàn trực tiếp trên tuyến",
+      "Đủ điều kiện cấp thẻ Hướng dẫn viên chính quy: Văn bằng Cao đẳng là căn cứ cấp thẻ quốc tế/nội địa",
+      "Năng lực điều hành lữ hành đa năng: Vừa giỏi thuyết minh vừa thành thạo thiết kế, bán tour"
+    ],
+    "careers": [
+      "Hướng dẫn viên du lịch nội địa và quốc tế",
+      "Chuyên viên điều hành tour (Tour Operator)",
+      "Chuyên viên kinh doanh lữ hành (Tour Sales)",
+      "Trưởng đoàn du lịch nước ngoài (Tour Leader), Quản lý điểm đến"
+    ],
+    "duration": "3 năm chính quy (2.040 giờ: 722 LT - 1.245 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 17,
+    "name": "Kỹ thuật chế biến món ăn",
+    "code": "6810207",
+    "faculty": "Kinh tế, Du lịch và Truyền thông",
+    "tagline": "Làm chủ ẩm thực Á - Âu, kỹ thuật bánh tiệc và tư duy quản trị bếp sao.",
+    "skills": [
+      "Văn hóa ẩm thực, sinh lý dinh dưỡng và an toàn vệ sinh thực phẩm",
+      "Kỹ thuật chế biến món ăn Việt Nam, món Á, món Âu, món chay và tiệc",
+      "Kỹ thuật làm bánh Á - Âu, kỹ năng cắt tỉa hoa củ và pha chế cơ bản",
+      "Xây dựng thực đơn, hạch toán định mức chi phí nguyên liệu (Food Cost) và quản trị bếp"
+    ],
+    "why_choose": [
+      "Thành thạo đa dạng nền ẩm thực: Nắm vững kỹ thuật của tất cả các trạm bếp Á - Âu - Bánh",
+      "Tư duy Bếp trưởng quản trị chi phí: Đào tạo cách hạch toán Food Cost tối ưu lợi nhuận",
+      "Rèn luyện trong bếp công nghiệp: Chuẩn hóa tác phong làm việc dưới áp lực cao của nhà hàng sao"
+    ],
+    "careers": [
+      "Đầu bếp chính (Bếp Việt, Á, Âu, Bếp Bánh)",
+      "Bếp trưởng điều hành nhà hàng, khách sạn",
+      "Quản lý bộ phận ẩm thực (F&B Supervisor)",
+      "Chuyên viên tư vấn tiệc, Khởi sự kinh doanh ăn uống"
+    ],
+    "duration": "3 năm chính quy (2.085 giờ: 745 LT - 1.252 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 18,
+    "name": "Điều dưỡng",
+    "code": "6720301",
+    "faculty": "Chăm sóc sức khỏe",
+    "tagline": "Y đức chuẩn mực, làm chủ kỹ thuật chăm sóc toàn diện và phục hồi sức khỏe.",
+    "skills": [
+      "Giải phẫu - sinh lý, dược lý, vi sinh và dinh dưỡng tiết chế",
+      "Điều dưỡng cơ sở, kiểm soát nhiễm khuẩn và kỹ thuật tiêm truyền, sơ cứu",
+      "Chăm sóc người bệnh Nội, Ngoại, Sản, Nhi, Truyền nhiễm, Lão khoa",
+      "Phục hồi chức năng, Y học cổ truyền và quy trình quản lý hồ sơ bệnh án"
+    ],
+    "why_choose": [
+      "Thực tập lâm sàng liên tục tại bệnh viện tuyến đầu: Thao tác thực tế bên giường bệnh",
+      "Cơ hội việc làm toàn cầu: Đáp ứng yêu cầu chuyển đổi nghề nghiệp sang Đức, Nhật Bản",
+      "Y đức và kỹ năng thấu cảm: Đào tạo tâm lý chăm sóc chu đáo, chuyên nghiệp"
+    ],
+    "careers": [
+      "Điều dưỡng viên bệnh viện công lập và tư nhân",
+      "Điều dưỡng viên phòng khám đa khoa, trung tâm y tế",
+      "Chuyên viên chăm sóc tại viện dưỡng lão, trung tâm phục hồi",
+      "Cán bộ y tế học đường, doanh nghiệp"
+    ],
+    "duration": "3 năm chính quy (2.538 giờ: 929 LT - 1.523 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 19,
+    "name": "Y sỹ đa khoa",
+    "code": "6720101",
+    "faculty": "Chăm sóc sức khỏe",
+    "tagline": "Thăm khám, chẩn đoán, xử trí cấp cứu và kết hợp Đông - Tây Y cơ sở.",
+    "skills": [
+      "Giải phẫu sinh lý, bệnh học cơ sở, dược lý và chẩn đoán hình ảnh",
+      "Thăm khám, phát hiện và điều trị các bệnh Nội, Ngoại, Sản, Nhi thông thường",
+      "Xử trí sơ cấp cứu ban đầu, chăm sóc sức khỏe cộng đồng và y học gia đình",
+      "Ứng dụng y học cổ truyền: Châm cứu, xoa bóp bấm huyệt và phục hồi chức năng"
+    ],
+    "why_choose": [
+      "Kết hợp hài hòa Đông - Tây Y: Vừa chẩn đoán y học hiện đại vừa điều trị vật lý trị liệu",
+      "Thực hành lâm sàng sâu rộng: Trực tiếp khám bệnh và lập bệnh án tại cơ sở y tế",
+      "Trụ cột y tế tuyến cơ sở: Nhu cầu nhân lực y sĩ luôn thường trực tại các trạm y tế, phòng khám"
+    ],
+    "careers": [
+      "Y sĩ thăm khám tại Trạm y tế xã, phường, thị trấn",
+      "Y sĩ điều trị tại Trung tâm y tế huyện, phòng khám đa khoa",
+      "Cán bộ y tế tại các cơ quan, trường học, xí nghiệp",
+      "Mở cơ sở chăm sóc, xoa bóp bấm huyệt phục hồi sức khỏe"
+    ],
+    "duration": "3 năm chính quy (2.760 giờ: 835 LT - 1.846 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 20,
+    "name": "Chăm sóc sắc đẹp",
+    "code": "6810404",
+    "faculty": "Chăm sóc sức khỏe",
+    "tagline": "Trị liệu da công nghệ cao, nghệ thuật làm đẹp và kỹ năng làm chủ Spa.",
+    "skills": [
+      "Khoa học cơ thể người, vệ sinh vô trùng và hóa mỹ phẩm chuyên sâu",
+      "Massage bấm huyệt y học cổ truyền và kỹ thuật chăm sóc da mặt, toàn thân",
+      "Nghệ thuật trang điểm (Makeup), thiết kế móng (Nail), kỹ thuật nối mi",
+      "Kỹ thuật phun xăm thẩm mỹ và setup, quản trị vận hành cơ sở Spa"
+    ],
+    "why_choose": [
+      "Đào tạo trọn gói toàn ngành thẩm mỹ: Nắm vững từ da, massage, trang điểm đến phun xăm",
+      "Ứng dụng máy móc công nghệ cao: Trực tiếp thao tác trên thiết bị soi da và trị liệu hiện đại",
+      "Tư duy làm chủ viện thẩm mỹ: Được hướng dẫn quản lý tài chính, dịch vụ để tự mở Spa"
+    ],
+    "careers": [
+      "Kỹ thuật viên chăm sóc & trị liệu da chuyên sâu",
+      "Chuyên viên trang điểm (Makeup Artist), Nối mi, Nail",
+      "Kỹ thuật viên phun xăm thẩm mỹ",
+      "Quản lý viện thẩm mỹ/Spa, Tự làm chủ cơ sở làm đẹp"
+    ],
+    "duration": "3 năm chính quy (2.470 giờ: 586 LT - 1.798 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 21,
+    "name": "Công nghệ kỹ thuật hóa học",
+    "code": "6510401",
+    "faculty": "Chăm sóc sức khỏe",
+    "tagline": "Kỹ thuật phân tích xét nghiệm y sinh, kiểm nghiệm chất lượng và ứng dụng AI.",
+    "skills": [
+      "Giải phẫu sinh lý, hóa hữu cơ, hóa phân tích và sinh lý bệnh miễn dịch",
+      "Kỹ thuật xét nghiệm Hóa sinh lâm sàng, Huyết học, Vi sinh và Ký sinh trùng",
+      "Quy trình kiểm soát nhiễm khuẩn và đảm bảo chất lượng phòng xét nghiệm",
+      "Ứng dụng nhập môn khoa học dữ liệu và trí tuệ nhân tạo trong phân tích kết quả"
+    ],
+    "why_choose": [
+      "6 đợt thực tập chuyên sâu tại bệnh viện: Trực tiếp vận hành dàn máy xét nghiệm tự động",
+      "Tích hợp ứng dụng AI y sinh: Tiếp cận phương pháp phân tích số liệu xét nghiệm hiện đại",
+      "Cơ hội việc làm đa lĩnh vực: Linh hoạt làm việc tại bệnh viện, nhà máy dược phẩm, mỹ phẩm"
+    ],
+    "careers": [
+      "Kỹ thuật viên phòng xét nghiệm bệnh viện, phòng khám",
+      "Kiểm nghiệm viên chất lượng (QC/QA) nhà máy dược, mỹ phẩm",
+      "Kỹ thuật viên phân tích an toàn thực phẩm, môi trường",
+      "Chuyên viên quản lý thiết bị và hóa chất xét nghiệm"
+    ],
+    "duration": "3 năm chính quy (2.586 giờ: 872 LT - 1.614 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 22,
+    "name": "Tiếng Anh",
+    "code": "6220206",
+    "faculty": "Ngoại ngữ",
+    "tagline": "Tiếng Anh thương mại thực chiến, biên dịch chuẩn xác và nghiệp vụ văn phòng.",
+    "skills": [
+      "Hoàn thiện 4 kỹ năng Nghe - Nói - Đọc - Viết học thuật và giao tiếp",
+      "Tiếng Anh thương mại, đàm phán hợp đồng, tiếng Anh du lịch - khách sạn",
+      "Kỹ thuật biên dịch tài liệu kinh tế, xã hội và giao thoa văn hóa",
+      "Nghiệp vụ hành chính văn phòng, soạn thảo thư tín thương mại quốc tế"
+    ],
+    "why_choose": [
+      "Tiếng Anh kinh doanh thực chiến: Đào tạo cách viết email, báo cáo và thương thuyết",
+      "Tích hợp kỹ năng quản trị văn phòng: Rèn luyện phong thái công sở trong công ty đa quốc gia",
+      "Biên dịch tài liệu chuẩn mực: Nắm vững thuật ngữ kinh tế, đối ngoại ứng dụng cao"
+    ],
+    "careers": [
+      "Nhân viên hành chính - đối ngoại tại doanh nghiệp quốc tế",
+      "Chuyên viên quan hệ khách hàng, biên dịch tài liệu",
+      "Điều phối viên dự án, trợ lý ngôn ngữ",
+      "Lễ tân khách sạn quốc tế, tư vấn tuyển sinh"
+    ],
+    "duration": "3 năm chính quy (2.355 giờ: 733 LT - 1.506 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 23,
+    "name": "Tiếng Trung Quốc",
+    "code": "6220209",
+    "faculty": "Ngoại ngữ",
+    "tagline": "Giao tiếp thành thạo, dịch thuật thương mại và đón đầu làn sóng FDI.",
+    "skills": [
+      "4 kỹ năng Nghe - Nói - Đọc - Viết chữ Hán từ sơ cấp đến cao cấp",
+      "Tiếng Trung thương mại, soạn thảo hợp đồng và chứng từ kinh doanh",
+      "Kỹ năng biên phiên dịch cơ bản và lễ tân đối ngoại công sở",
+      "Văn hóa giao tiếp và quy tắc ứng xử thương mại Trung Quốc, Đài Loan"
+    ],
+    "why_choose": [
+      "Chuẩn đầu ra Bậc 4/6 (tương đương HSK 4/5): Tự tin giao dịch và làm việc với đối tác bản xứ",
+      "Đón đầu làn sóng FDI khổng lồ: Cơ hội việc làm rộng mở tại các khu công nghiệp FDI",
+      "Chuyên sâu nghiệp vụ văn phòng: Thành thạo soạn thảo hợp đồng ngoại thương và dịch thuật"
+    ],
+    "careers": [
+      "Trợ lý giám đốc, nhân viên thu mua tại công ty Trung Quốc, Đài Loan",
+      "Chuyên viên nhân sự, quản lý đơn hàng sản xuất (Merchandiser)",
+      "Phiên dịch viên kinh tế, chuyên viên xuất nhập khẩu",
+      "Hướng dẫn viên du lịch đón khách nói tiếng Trung"
+    ],
+    "duration": "3 năm chính quy theo chuẩn khung đào tạo quốc gia",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 24,
+    "name": "Tiếng Hàn Quốc",
+    "code": "6220211",
+    "faculty": "Ngoại ngữ",
+    "tagline": "Chuẩn năng lực TOPIK 4, quản trị văn phòng và am hiểu văn hóa Hàn Quốc.",
+    "skills": [
+      "Thành thạo 5 cấp độ Nghe, Nói, Đọc, Viết tiếng Hàn từ căn bản đến chuyên sâu",
+      "Tiếng Hàn thương mại, soạn thảo văn bản hành chính và thư tín kinh doanh",
+      "Kỹ thuật biên phiên dịch cơ bản và nâng cao",
+      "Nghiệp vụ quản trị văn phòng và quy tắc văn hóa ứng xử doanh nghiệp Hàn"
+    ],
+    "why_choose": [
+      "Đầu ra tương đương TOPIK 4: Đủ điều kiện làm việc trực tiếp tại các tập đoàn hàng đầu",
+      "Cơ chế công nhận miễn môn linh hoạt: Công nhận kết quả và miễn trừ học phần tương đương cho học viên đạt chứng chỉ TOPIK",
+      "Tác phong làm việc chuẩn mực: Rèn luyện kỷ luật, lễ nghi công sở chuẩn Hàn Quốc"
+    ],
+    "careers": [
+      "Trợ lý tiếng Hàn, nhân viên nhân sự, thu mua tập đoàn Hàn Quốc",
+      "Chuyên viên quản lý đơn hàng, điều phối viên sản xuất",
+      "Phiên dịch viên hội nghị, văn bản kinh tế",
+      "Giáo viên tiếng Hàn tại các trung tâm ngoại ngữ"
+    ],
+    "duration": "3 năm chính quy (2.510 giờ: 755 LT - 1.755 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 25,
+    "name": "Phiên dịch Tiếng Đức Kinh tế, Thương mại",
+    "code": "6220205",
+    "faculty": "Ngoại ngữ",
+    "tagline": "Năng lực chuẩn B2 Châu Âu, dịch thuật kinh tế và bệ phóng làm việc tại Đức.",
+    "skills": [
+      "Ngữ âm thực hành, ngữ pháp chuyên sâu và hoàn thiện 4 kỹ năng ngôn ngữ",
+      "Tiếng Đức kinh tế, thương mại và giao tiếp xử lý công việc nơi công sở",
+      "Kỹ thuật phiên dịch đuổi, dịch hội thảo và biên dịch văn bản kinh tế",
+      "Văn hóa doanh nghiệp Đức và tác phong làm việc chuẩn mực châu Âu"
+    ],
+    "why_choose": [
+      "Chuẩn năng lực B2 Châu Âu (Bậc 4/6): Nền tảng vững vàng làm việc tại tập đoàn đa quốc gia",
+      "Bệ phóng du học nghề và định cư Đức: Chương trình tương thích cao với chuẩn nghề nghiệp Đức",
+      "Kỹ năng phiên dịch thương mại chuyên sâu: Đào tạo phản xạ dịch đuổi và chuyển ngữ hợp đồng"
+    ],
+    "careers": [
+      "Phiên dịch viên kinh tế, thương mại",
+      "Trợ lý ban giám đốc tại doanh nghiệp Đức, châu Âu",
+      "Chuyên viên điều phối dự án liên kết giáo dục, thương mại Đức - Việt",
+      "Tư vấn viên du học, định cư nghề tại CHLB Đức"
+    ],
+    "duration": "3 năm chính quy (2.657 giờ: 800 LT - 1.857 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 26,
+    "name": "Tiếng Nhật",
+    "code": "6220212",
+    "faculty": "Ngôn ngữ – Văn hóa Nhật Bản và Phát triển quốc tế",
+    "tagline": "Chuẩn quốc tế JLPT N3, văn hóa Omotenashi và cơ hội thực tập hưởng lương tại Nhật.",
+    "skills": [
+      "4 cấp độ ngữ pháp, đọc hiểu, nghe nói và viết văn bản tiếng Nhật",
+      "Tiếng Nhật du lịch, tiếng Nhật soạn thảo văn bản và giao tiếp doanh nghiệp",
+      "Luyện đề chuyên sâu theo chuẩn cấu trúc kỳ thi quốc tế JLPT",
+      "Văn hóa ứng xử Omotenashi và kỷ luật làm việc chuẩn Nhật Bản"
+    ],
+    "why_choose": [
+      "Chuẩn đầu ra tương đương JLPT N3: Tự tin phỏng vấn trực tiếp và làm việc với người bản xứ",
+      "Cơ hội thực tập hưởng lương tại Nhật Bản (Internship): Trực tiếp trải nghiệm môi trường doanh nghiệp Nhật và chuyển đổi visa làm việc",
+      "Văn hóa ứng xử Omotenashi: Rèn luyện phong thái cúi chào, tác phong công sở chuẩn Nhật Bản"
+    ],
+    "careers": [
+      "Trợ lý tiếng Nhật, nhân viên hành chính - nhân sự công ty Nhật Bản",
+      "Biên phiên dịch viên tiếng Nhật",
+      "Kỹ sư cầu nối cơ sở, chăm sóc khách hàng Nhật Bản",
+      "Làm việc tại Nhật Bản theo diện thực tập sinh/kỹ sư"
+    ],
+    "duration": "3 năm chính quy (2.720 giờ: 742 LT - 1.833 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 27,
+    "name": "Nông nghiệp công nghệ cao",
+    "code": "6620131",
+    "faculty": "Kinh tế, Du lịch và Truyền thông",
+    "tagline": "Nhân giống nuôi cấy mô, tự động hóa nhà màng và canh tác chuẩn VietGAP.",
+    "skills": [
+      "Sinh lý cây trồng, dinh dưỡng giá thể và quản lý dịch hại sinh học",
+      "Kỹ thuật nhân giống vô tính bằng phương pháp nuôi cấy mô tế bào",
+      "Vận hành hệ thống tưới tự động, nhà màng thông minh và trồng rau thủy canh",
+      "Quản lý chất lượng nông sản VietGAP, sơ chế chế biến và bảo quản sau thu hoạch"
+    ],
+    "why_choose": [
+      "Làm chủ nuôi cấy mô & thủy canh: Tự nhân giống sạch bệnh trong lab và vận hành giàn hồi lưu",
+      "Ứng dụng cảm biến nhà màng thông minh: Tự động hóa điều chỉnh nhiệt độ, độ ẩm và dinh dưỡng",
+      "Tiêu chuẩn nông sản quốc tế: Đào tạo quy trình sản xuất sạch, an toàn đáp ứng xuất khẩu"
+    ],
+    "careers": [
+      "Kỹ thuật viên phòng thí nghiệm nuôi cấy mô thực vật",
+      "Quản lý kỹ thuật trang trại nhà màng nông nghiệp công nghệ cao",
+      "Cán bộ chuyển giao kỹ thuật nông nghiệp hữu cơ",
+      "Chuyên viên kiểm soát chất lượng nông sản VietGAP"
+    ],
+    "duration": "3 năm chính quy (2.205 giờ: 669 LT - 1.420 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 28,
+    "name": "Công nghệ kỹ thuật kiến trúc",
+    "code": "6510101",
+    "faculty": "Công nghệ ô tô",
+    "tagline": "Triển khai bản vẽ kiến trúc 2D/3D, thiết kế nội thất và lập dự toán thi công.",
+    "skills": [
+      "Vẽ kỹ thuật xây dựng, phối cảnh kiến trúc và cấu tạo kiến trúc công trình",
+      "Phần mềm chuyên ngành: Triển khai AutoCAD, mô hình hóa Revit và SketchUp",
+      "Thực hiện chuỗi 4 đồ án thiết kế nhà ở, biệt thự và công trình công cộng",
+      "Kỹ thuật thi công, trắc địa, trang trí nội ngoại thất và lập dự toán xây dựng"
+    ],
+    "why_choose": [
+      "Rèn luyện qua 4 đồ án thực tế: Thiết kế hoàn chỉnh từ nhà dân dụng đến công trình công cộng",
+      "Thành thạo công cụ số Revit/SketchUp: Xuất hồ sơ kỹ thuật thi công và phối cảnh 3D sắc nét",
+      "Tư duy thực tế giữa thẩm mỹ và kết cấu: Bản vẽ bảo đảm tính khả thi thi công và tối ưu chi phí"
+    ],
+    "careers": [
+      "Họa viên kiến trúc, triển khai bản vẽ kỹ thuật 2D/3D",
+      "Chuyên viên thiết kế và diễn họa 3D nội - ngoại thất",
+      "Giám sát thi công hoàn thiện kiến trúc, nội thất",
+      "Cán bộ quản lý hồ sơ bản vẽ tại các công ty tư vấn thiết kế"
+    ],
+    "duration": "3 năm chính quy (2.145 giờ: 654 LT - 1.426 TH/Đồ án)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 29,
+    "name": "Công nghệ kỹ thuật xây dựng",
+    "code": "6510103",
+    "faculty": "Công nghệ ô tô",
+    "tagline": "Tổ chức thi công hiện trường, giám sát kỹ thuật và bóc tách dự toán công trình.",
+    "skills": [
+      "Vẽ kỹ thuật, cơ học kết cấu, kết cấu bê tông cốt thép và vật liệu xây dựng",
+      "Kỹ thuật thi công từ móng, ván khuôn, cốt thép, đổ bê tông đến xây trát ốp lát",
+      "Đo đạc trắc địa hiện trường và hoàn thiện lắp đặt mạng điện nước công trình",
+      "Bóc tách khối lượng vật tư và lập dự toán chi phí xây dựng"
+    ],
+    "why_choose": [
+      "Nắm trọn kỹ thuật thi công toàn diện: Tự tay làm chủ quy trình từ phần thô đến hoàn thiện",
+      "Kỹ năng đo đạc và bóc tách dự toán: Sử dụng thành thạo máy trắc địa và phần mềm dự toán",
+      "Năng lực chỉ huy an toàn công trường: Đào tạo cách lập biện pháp thi công và kiểm tra chất lượng"
+    ],
+    "careers": [
+      "Cán bộ kỹ thuật thi công hiện trường",
+      "Cán bộ giám sát kỹ thuật chất lượng công trình",
+      "Chuyên viên bóc tách khối lượng và lập dự toán xây dựng",
+      "Đội trưởng thi công, Cán bộ an toàn lao động"
+    ],
+    "duration": "3 năm chính quy (2.300 giờ: 703 LT - 1.485 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 30,
+    "name": "Công nghệ kỹ thuật công trình xây dựng",
+    "code": "6510104",
+    "faculty": "Công nghệ ô tô",
+    "tagline": "Phân tích kết cấu phần mềm SAP2000, trắc đạc và lập hồ sơ thanh quyết toán (QS).",
+    "skills": [
+      "Cơ kỹ thuật, cơ học đất nền móng và kết cấu bê tông cốt thép",
+      "Phân tích ứng lực và mô phỏng kết cấu công trình bằng phần mềm SAP2000",
+      "Trắc địa công trình cao tầng, biện pháp tổ chức thi công tiên tiến",
+      "Lập hồ sơ dự toán, quản lý hao phí và thanh quyết toán công trình xây dựng"
+    ],
+    "why_choose": [
+      "Phân tích kết cấu bằng SAP2000: Nắm vững nguyên lý chịu lực để đề xuất phương án tối ưu",
+      "Kỹ năng chuyên sâu về bóc tách và QS: Thành thạo lập hồ sơ nghiệm thu và thanh quyết toán",
+      "Cọ xát công trình quy mô lớn: Thực tập tại các dự án nhà cao tầng và hạ tầng công nghiệp"
+    ],
+    "careers": [
+      "Kỹ sư thực hành quản lý dự án công trình",
+      "Kỹ sư QS (bóc tách khối lượng và thanh quyết toán)",
+      "Cán bộ trắc đạc kỹ thuật công trình",
+      "Kỹ thuật viên hiện trường các dự án nhà xưởng, hạ tầng"
+    ],
+    "duration": "3 năm chính quy (1.875 giờ: 566 LT - 1.235 TH/TT)",
+    "training_group": "Cao đẳng"
+  },
+  {
+    "id": 31,
+    "name": "Tiếng Đức",
+    "code": "5220210",
+    "faculty": "Ngoại ngữ",
+    "tagline": "Đào tạo tinh gọn 2 năm, phản xạ giao tiếp đời sống và định hướng làm việc tại Đức.",
+    "skills": [
+      "Ngữ âm căn bản, ngữ pháp cốt lõi và rèn luyện 4 kỹ năng Nghe - Nói - Đọc - Viết",
+      "Tiếng Đức giao tiếp đời sống và tình huống làm việc nơi công sở",
+      "Tiếng Đức thương mại cơ bản và văn hóa giao tiếp nước Đức",
+      "Thực tập nhận thức tại doanh nghiệp"
+    ],
+    "why_choose": [
+      "Chương trình định hướng nghề trọng tâm: Tập trung nghe nói phản xạ và văn hóa công sở",
+      "Bệ phóng du học nghề tại Đức: Kiến thức ngôn ngữ và văn hóa thiết kế tương thích cao với yêu cầu đối tác",
+      "Lộ trình liên thông linh hoạt: Thuận lợi học tiếp lên Cao đẳng hoặc Đại học khi có nhu cầu"
+    ],
+    "careers": [
+      "Nhân viên văn phòng, trợ lý biết tiếng Đức",
+      "Nhân viên hỗ trợ khách hàng, dịch thuật cơ bản",
+      "Chuyển tiếp du học nghề tại CHLB Đức"
+    ],
+    "duration": "2 năm chính quy (1.400 giờ: 358 LT - 1.042 TH/TT)",
+    "training_group": "Đào tạo theo yêu cầu"
+  },
+  {
+    "id": 32,
+    "name": "Điện dân dụng",
+    "code": "",
+    "faculty": "Điện – Điện tử và Vi mạch bán dẫn",
+    "tagline": "Khóa nghề cấp tốc 3 tháng: Lắp đặt mạng điện sinh hoạt và sửa chữa thiết bị gia dụng.",
+    "skills": [
+      "Quy tắc an toàn điện và sử dụng dụng cụ đo kiểm điện áp, dòng điện",
+      "Kỹ thuật đi dây, lắp đặt bảng điện, thiết bị đóng cắt và mạng điện gia đình",
+      "Chẩn đoán và sửa chữa các hư hỏng thường gặp ở thiết bị điện dân dụng",
+      "Bảo dưỡng định kỳ động cơ điện xoay chiều 1 pha và bình nóng lạnh"
+    ],
+    "why_choose": [
+      "Đào tạo thẳng vào tay nghề thực tế: Cầm tay chỉ việc 100% trên thiết bị, xử lý chuẩn xác mạng điện và đồ gia dụng",
+      "Kỹ năng an toàn điện vững vàng: Làm chủ quy trình đóng cắt hạ thế và xử lý sự cố thiết bị sinh hoạt",
+      "Tự tin hành nghề độc lập: Được cấp chứng chỉ sơ cấp chính quy, thuận lợi mở cửa hàng dịch vụ riêng"
+    ],
+    "careers": [
+      "Thợ kỹ thuật lắp đặt & sửa chữa điện sinh hoạt gia đình",
+      "Nhân viên bảo trì điện tại các tòa nhà, khách sạn, xí nghiệp",
+      "Tự mở cơ sở dịch vụ sửa chữa thiết bị điện dân dụng"
+    ],
+    "duration": "3 tháng (12 tuần, 400 giờ: 109 LT - 269 TH - 22 Ôn/Thi)",
+    "training_group": "Đào tạo theo yêu cầu"
+  },
+  {
+    "id": 33,
+    "name": "Chăm sóc sức khỏe người cao tuổi",
+    "code": "",
+    "faculty": "Chăm sóc sức khỏe",
+    "tagline": "Kỹ thuật hỗ trợ sinh hoạt, dinh dưỡng bệnh lý và xoa bóp bấm huyệt phục hồi.",
+    "skills": [
+      "Giải phẫu sinh lý cơ bản và tâm lý học người cao tuổi",
+      "Kỹ năng hỗ trợ di chuyển, vệ sinh cá nhân và phòng ngừa loét tì đè",
+      "Chăm sóc người bệnh mãn tính: Huyết áp, tai biến, sa sút trí tuệ, xương khớp",
+      "Chế độ dinh dưỡng dưỡng sinh, kỹ thuật xoa bóp bấm huyệt và sơ cứu khẩn cấp"
+    ],
+    "why_choose": [
+      "Đón đầu xu thế xã hội: Nhu cầu nhân lực chăm sóc người già tăng vọt tại Việt Nam và quốc tế",
+      "Kết hợp dưỡng sinh Đông Y: Nâng cao sức khỏe người già thông qua bấm huyệt, phục hồi vận động",
+      "Thực tập lâm sàng tại viện dưỡng lão: Rèn luyện kỹ năng thực tế, thấu cảm và tận tụy"
+    ],
+    "careers": [
+      "Nhân viên chăm sóc tại các viện dưỡng lão, trung tâm bảo trợ xã hội",
+      "Nhân viên hỗ trợ chăm sóc tại khoa lão khoa các bệnh viện",
+      "Chăm sóc y tế riêng cho người cao tuổi tại gia đình"
+    ],
+    "duration": "100 giờ (15 LT - 34 TH - 48 TT lâm sàng - 3 Thi)",
+    "training_group": "Đào tạo theo yêu cầu"
+  },
+  {
+    "id": 34,
+    "name": "Công nghệ kỹ thuật điều khiển tự động",
+    "code": "5510305",
+    "faculty": "Điện – Điện tử và Vi mạch bán dẫn",
+    "tagline": "Đấu nối tủ điện công nghiệp, bảo dưỡng thiết bị điện và lập trình PLC căn bản.",
+    "skills": [
+      "An toàn điện, kỹ thuật đo lường cảm biến và linh kiện điện tử",
+      "Vận hành máy điện, khí cụ điện và mạch biến đổi công suất",
+      "Lắp đặt tủ điện công nghiệp và mạch điều khiển động cơ điện",
+      "Lập trình logic căn bản và lập trình điều khiển hệ thống PLC"
+    ],
+    "why_choose": [
+      "Kỹ năng nghề tự động hóa cốt lõi: Làm chủ đấu nối tủ điện và lập trình PLC, đáp ứng ngay nhu cầu nhà máy",
+      "Bảo dưỡng và chẩn đoán thiết bị: Thành thạo đo lường cảm biến và vận hành máy điện công nghiệp",
+      "Cơ hội liên thông rộng mở: Dễ dàng học liên thông lên Kỹ sư thực hành Cao đẳng tại trường"
+    ],
+    "careers": [
+      "Kỹ thuật viên bảo trì máy móc dây chuyền sản xuất",
+      "Thợ lắp ráp và đấu nối tủ điện điều khiển",
+      "Nhân viên vận hành thiết bị tại các nhà máy công nghiệp"
+    ],
+    "duration": "2 năm chính quy (1.365 giờ: 498 LT - 793 TH - 74 Thi)",
+    "training_group": "Đào tạo theo yêu cầu"
+  }
+]

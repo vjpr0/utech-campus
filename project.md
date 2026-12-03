@@ -1,6 +1,6 @@
 # CTECH / UTECH Campus — Salekit Flipbook (Hồ sơ bàn giao dự án)
 
-> **Cập nhật lần cuối:** 2026-12-03 (sáng, Windows — Đồng bộ Frontend Phase 1 với Backend)  
+> **Cập nhật lần cuối:** 2026-12-03 (Windows: Frontend Phase 1 + Backend sync; Mac: Flipbook V2, mobile/tablet, Portal)  
 > **Thư mục mã nguồn (Mac):** `/Users/mr.steve/Documents/GitHub/utech-campus`  
 > **Thư mục mã nguồn (Windows):** `c:\Users\Quick\Desktop\it\utech-campus`  
 > **GitHub Repository:** `https://github.com/vjpr0/utech-campus.git` (Private · nhánh `main`)  
@@ -18,8 +18,12 @@
   - Trang 16: Trang Greeting mới chèn sau sơ đồ 7 Khoa
   - Trang 17–50: **34 trang Chuyên ngành CTECH** (`.vid-page-single`, mỗi trang hiển thị `.vid-intro-split` với ảnh `major.imageLeft` trong `.vid-intro-photo`)
   - Trang 51–64: Sự kiện, poster brochure (52–60), tổng kết & bìa sau
-- `client/src/data/flipbookData.ts`: `BOOK_MAJORS`, `DOMESTIC_PARTNER_GROUPS`, `INTL_PARTNER_GROUPS`, …
-- `client/src/styles/salekit.css`: Toàn bộ CSS layout của Flipbook (gồm poster `.fb3d-fullposter-page`, StPageFlip `.fb3d-stf-*`).
+- `client/src/data/flipbookData.ts`: `BOOK_MAJORS`, `CTECH_MAJORS_DATA` (34 ngành V2, sắp xếp theo Khoa 1→7 rồi `num`), `getCtechTrainingStats()`, `CtechTrainingGroup`, `DOMESTIC_PARTNER_GROUPS`, `INTL_PARTNER_GROUPS`, …
+- `client/src/data/ctech_34_nganh_app_data_v2.json`: Nguồn V2 (đối chiếu khi cập nhật).
+- `client/src/data/backups/`: Bản sao lưu trước khi đồng bộ V2 (ví dụ `flipbookData.pre-v2-2026-12-03.ts`).
+- `client/scripts/apply-ctech-v2.mjs` / `verify-ctech-v2.mjs`: Áp & kiểm tra đồng bộ 34 ngành theo V2.
+- `client/src/styles/salekit.css`: Toàn bộ CSS layout của Flipbook (gồm poster `.fb3d-fullposter-page`, StPageFlip `.fb3d-stf-*`, chế độ compact/scaled-spread).
+- `client/src/styles/portal-home.css`: Giao diện trang chổ Portal (`PortalDashboard.tsx`, 64 trang cẩm nang).
 - `client/src/components/FlipbookEnhancements.tsx`: Mind map 7 Khoa & các thành phần tương tác.
 - `client/public/brochure/`: Ảnh tĩnh (`ctech_official/`, `ctech_majors/`, `events/`, `partners/`, `pdf_library/`, poster `ctech_*.jpg`, `ctech_logo_web.png`).
 
@@ -155,6 +159,40 @@
    - `npm run build` (`tsc -b && vite build`) tại `client/` pass `0` lỗi (`1.64s`).
    - Kiểm tra live qua Nginx (`http://localhost:8080`): `/api/majors` trả `34` ngành / `7` `group_name` động, tìm `?search=o%20to` trả `2` ngành khớp không dấu; `/api/news` trả `3` bài / `3` chuyên mục động; `/salekit/flipbook` HTTP `200` phục vụ chunk mới nhất.
 
+### Phiên 2026-12-03 (Mac / Cursor — Dữ liệu V2, Mobile/Tablet, UI ngành & Trang chủ)
+
+1. **Đồng bộ 34 chuyên ngành CTECH (V2, giữ `id`/`num`, không đổi slug):**
+   - Backup `client/src/data/backups/flipbookData.pre-v2-2026-12-03.ts`.
+   - Cập nhật `flipbookData.ts`: tên, mã ngành, khoa, `trainingGroup` (`Cao đẳng` | `Đào tạo theo yêu cầu`); **không** bịa mã trống (ngành 5, 32, 33).
+   - `CTECH_MAJORS_DATA` sắp xếp theo thứ tự Khoa 1→7, trong khoa theo `num` (ngành ĐTYC không bị đẩy hết xuống cuối sách).
+   - Kiểm tra: `cd client && npx tsx scripts/verify-ctech-v2.mjs` → 34 ngành, 7 khoa, 29 CĐ + 5 ĐTYC, không trùng mã.
+
+2. **Mục lục & copy trong sách (`SalekitFlipbook.tsx`):**
+   - Trang 15: *Sơ đồ 7 Khoa – 34 Chuyên Ngành*; trang 17: *34 Chuyên Ngành chi tiết*; trang 63: *CTECH Cam kết và Nhập học*.
+   - Drawer Mục lục: bỏ thống kê 29/5, bỏ lọc CĐ/ĐTYC; tiêu đề *CHUYÊN NGÀNH CHI TIẾT*; chỉ lọc theo Khoa.
+
+3. **Trang chuyên ngành (`.mj-page`):**
+   - Ngành **Đào tạo theo yêu cầu** (trừ Vi mạch `num` 5): KPI *Theo yêu cầu* + `30% Lý thuyết` / `70% Thực hành`; tiêu đề dạng **`{Tên ngành} (Đào tạo theo yêu cầu)`** trên cùng dòng tên ngành (không badge riêng cạnh khoa).
+   - Vi mạch: giữ **3 năm**, không hậu tố ĐTYC trên tiêu đề.
+   - Nút **Mã ngành** / **7 Khoa** / **Chi tiết** cùng một hàng, font/padding co theo bề ngang trang (`cqi`).
+
+4. **Điện thoại & máy tính bảng dọc (`COMPACT_QUERY`, 640×784 cố định + `transform: scale`):**
+   - Một trang/lần; vuốt trái/phải, chạm mép 30% để lật; bỏ kéo góc native (tọa độ sai khi scale).
+   - Lật lùi: animation góc dưới-trái trong khung nhìn thấy (thay flip mặc định StPageFlip chạy ngoài màn hình).
+   - Gợi ý vuốt; ẩn Phóng to / Trình chiếu trên compact.
+
+5. **Màn hình nhỏ ngang (iPad ngang, laptop ~1366×768) — `is-scaled-spread`:**
+   - Khi mỗi trang < **640px** bề rộng: sách **2 trang** 1280×784 thu nhỏ đều (tránh vỡ layout ngành); override `getMousePos` cho đúng tọa độ khi CSS scale.
+   - Máy lớn (≥640px/trang) giữ `size: stretch` như cũ.
+
+6. **Âm thanh lật trang (`flipSound.ts`):** Giảm volume (~50%), highpass/lowpass, envelope attack/release, playback rate nhẹ — tiếng giấy nhẹ hơn.
+
+7. **Trang chủ Portal (`PortalDashboard.tsx` + `portal-home.css`):** Hero tối + chip, strip thống kê, thẻ module; **64 trang** cẩm nang.
+
+8. **Khác:** `page-flip.d.ts` thêm `startPage`; `FlipbookEnhancements.tsx` sơ đồ 7 khoa theo thứ tự Khoa 1→7; CSS sách khớp chiều cao khi bề ngang là hạn chế (`--book-w` / `100dvh - 132px`).
+
+**Kiểm chứng:** `npm run build` trong `client/` pass; thử giả lập 390×844, 1180×820, 1366×768, 1536×864.
+
 ---
 
 ## 3. 🤝 Bàn giao, Hướng dẫn Chạy & Mong muốn gửi tới Đồng đội / Agent Frontend
@@ -182,11 +220,12 @@
    - *(✅ Đã xong ở Phase 1)* Tách route bằng `React.lazy` + `Suspense` trong `client/src/App.tsx` (main bundle còn **`278.01 kB`** / gzip `89.19 kB`, `SalekitFlipbook` tách riêng `305.62 kB`).
    - *(Tiếp theo — Phase 2)* Hoàn thiện **Admin Auth Login UI + tải Excel qua `Blob` + Widget `/api/admin/metrics`** trên [AdminDashboard.tsx](client/src/pages/AdminDashboard.tsx) để bật `ADMIN_AUTH_ENFORCED=true`; thêm UI **Semantic Search** (`/api/majors/semantic-search`); bổ sung **Sliding-Window Image Preloader** (`±3 trang`) trong `SalekitFlipbook.tsx`; và xây dựng **chương trình Mock Data + Sustained Load Test** (bắn request & ghi dữ liệu đồng thời duy trì theo thời gian, đo RPS/p95/p99/Cache/DB Pool).
 
-### ✅ Đã hoàn thành ở các phiên 2026-12-01 & 2026-12-02 (Không còn tồn đọng)
+### ✅ Đã hoàn thành ở các phiên 2026-12-01, 2026-12-02 & 2026-12-03 (Không còn tồn đọng chính)
 - Toàn bộ 9/34 ảnh AI chuyên ngành đã được thay bằng ảnh chụp thật 100% của CTECH (`?v=real2`).
 - Bố cục 34 trang chuyên ngành (Phương án A), Trang 14 auto-slide, Trang 51 gallery 4 ảnh/sự kiện, bộ ảnh Canva Trang 52–60 xóa thanh số trang cũ (`?v=7`), âm thanh lật giấy thật và chế độ Trình chiếu Slide Mode đã hoàn thiện & kiểm chứng qua Playwright.
 - Backend đã hoàn tất nâng cấp lên `PostgreSQL 17 (pgvector + pg_trgm) + Redis 7 + L1 LRU + Nginx Load Balancer` và pass Stress Test toàn diện.
 - **Flipbook UI phiên Mac:** Mục lục (trang 05 + drawer), sơ đồ 7 khoa (trang 15), KPI ngành, lịch sử/sứ mệnh, học bổng trang 62, poster 53–58 (xóa chữ + overlay); backup poster gốc tại `client/poster_originals/`.
+- **Phiên 2026-12-03:** Dữ liệu 34 ngành V2, mobile/tablet + scaled-spread, tiêu đề ngành ĐTYC, âm thanh nhẹ, trang chủ Portal, script verify V2.
 
 ### ⚠️ Có thể làm thêm (không bắt buộc)
 - Kiểm tra trực quan đủ 64 trang / 34 ngành trên trình duyệt (Playwright).

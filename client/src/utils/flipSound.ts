@@ -11,11 +11,16 @@ const SOUND_URLS: Record<SoundKey, string> = {
   flip3: '/sounds/page-flip-3.wav?v=3',
 };
 
+// Source files are normalized near full scale, so playback volumes stay low for a soft, light paper feel
 const FLIP_VARIANTS: Array<{ key: SoundKey; baseVolume: number }> = [
-  { key: 'flip1', baseVolume: 0.72 },
-  { key: 'flip2', baseVolume: 0.68 },
-  { key: 'flip3', baseVolume: 0.88 },
+  { key: 'flip1', baseVolume: 0.34 },
+  { key: 'flip2', baseVolume: 0.3 },
+  { key: 'flip3', baseVolume: 0.5 },
 ];
+
+const FLIP_PLAYBACK_RATE = 1.06;
+const ATTACK_SEC = 0.018;
+const RELEASE_SEC = 0.12;
 
 let audioCtx: AudioContext | null = null;
 const bufferCache = new Map<SoundKey, AudioBuffer>();
@@ -79,7 +84,12 @@ function playFallbackElement(key: SoundKey, volume: number): void {
   }
 }
 
-async function playKey(key: SoundKey, volume: number, pitchJitter = 0.025): Promise<void> {
+async function playKey(
+  key: SoundKey,
+  volume: number,
+  pitchJitter = 0.025,
+  baseRate = 1,
+): Promise<void> {
   const ctx = getAudioContext();
   if (!ctx) {
     playFallbackElement(key, volume);
@@ -98,29 +108,44 @@ async function playKey(key: SoundKey, volume: number, pitchJitter = 0.025): Prom
     }
     const source = ctx.createBufferSource();
     source.buffer = buffer;
-    source.playbackRate.value = 1 + (Math.random() * 2 - 1) * pitchJitter;
+    const rate = baseRate + (Math.random() * 2 - 1) * pitchJitter;
+    source.playbackRate.value = rate;
 
-    // Gentle high-shelf warmth so real paper transients sound crisp without harshness
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 13500;
-    filter.Q.value = 0.5;
+    // Trim low thump and harsh top so the paper rustle sounds light rather than heavy
+    const highpass = ctx.createBiquadFilter();
+    highpass.type = 'highpass';
+    highpass.frequency.value = 220;
+    highpass.Q.value = 0.5;
 
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.value = 7800;
+    lowpass.Q.value = 0.5;
+
+    // Soft attack/release envelope removes the sharp "slap" at the start and any click at the end
     const gain = ctx.createGain();
     const volJitter = 1 + (Math.random() * 2 - 1) * 0.05;
-    gain.gain.value = Math.min(1, volume * volJitter);
+    const peak = Math.min(1, volume * volJitter);
+    const now = ctx.currentTime;
+    const duration = buffer.duration / rate;
+    const releaseStart = Math.max(now + ATTACK_SEC, now + duration - RELEASE_SEC);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(peak, now + ATTACK_SEC);
+    gain.gain.setValueAtTime(peak, releaseStart);
+    gain.gain.linearRampToValueAtTime(0.0001, now + duration);
 
-    source.connect(filter);
-    filter.connect(gain);
+    source.connect(highpass);
+    highpass.connect(lowpass);
+    lowpass.connect(gain);
     gain.connect(ctx.destination);
-    source.start(0);
+    source.start(now);
   } catch {
     playFallbackElement(key, volume);
   }
 }
 
 export function playBookOpenSound(): void {
-  void playKey('open', 0.8, 0.015);
+  void playKey('open', 0.42, 0.015);
 }
 
 export function playPageFlipSound(): void {
@@ -136,5 +161,5 @@ export function playPageFlipSound(): void {
   lastVariantIndex = idx;
 
   const chosen = FLIP_VARIANTS[idx];
-  void playKey(chosen.key, chosen.baseVolume, 0.025);
+  void playKey(chosen.key, chosen.baseVolume, 0.03, FLIP_PLAYBACK_RATE);
 }

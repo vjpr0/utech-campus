@@ -20,6 +20,7 @@ declare module 'page-flip/dist/js/page-flip.module.js' {
     swipeDistance?: number;
     clickEventForward?: boolean;
     useMouseEvents?: boolean;
+    startPage?: number;
   }
 
   export class PageFlip {
