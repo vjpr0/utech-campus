@@ -16,12 +16,16 @@ import {
   SEED_REVIEWS,
   SEED_SETTINGS,
 } from './seedCtech.js';
+import { SEED_UTECH_MAJORS, SEED_UTECH_NEWS } from './seedUtech.js';
+import { SEED_THPT_MAJORS, SEED_THPT_NEWS } from './seedThpt.js';
+import { parseSchoolParam, type SchoolCode, type SchoolFilter } from '../schools.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 interface RawMajorSqliteRow {
   id: number;
+  school?: string | null;
   slug: string;
   name: string;
   group_name: string;
@@ -38,6 +42,7 @@ interface RawMajorSqliteRow {
 function mapMajorRow(r: RawMajorSqliteRow): MajorRow {
   return {
     id: r.id,
+    school: parseSchoolParam(r.school, 'ctech'),
     slug: r.slug,
     name: r.name,
     group_name: r.group_name,
@@ -90,6 +95,7 @@ export class SqliteFallbackAdapter implements DbAdapter {
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS majors (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        school TEXT NOT NULL DEFAULT 'ctech',
         slug TEXT UNIQUE NOT NULL,
         name TEXT NOT NULL,
         group_name TEXT NOT NULL,
@@ -105,6 +111,7 @@ export class SqliteFallbackAdapter implements DbAdapter {
 
       CREATE TABLE IF NOT EXISTS news (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        school TEXT NOT NULL DEFAULT 'ctech',
         slug TEXT UNIQUE NOT NULL,
         title TEXT NOT NULL,
         category TEXT NOT NULL,
@@ -135,6 +142,7 @@ export class SqliteFallbackAdapter implements DbAdapter {
 
       CREATE TABLE IF NOT EXISTS registrations (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        school TEXT NOT NULL DEFAULT 'ctech',
         full_name TEXT NOT NULL,
         phone TEXT NOT NULL,
         email TEXT NOT NULL,
@@ -147,6 +155,7 @@ export class SqliteFallbackAdapter implements DbAdapter {
 
       CREATE TABLE IF NOT EXISTS contacts (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        school TEXT NOT NULL DEFAULT 'ctech',
         full_name TEXT NOT NULL,
         email TEXT NOT NULL,
         phone TEXT,
@@ -159,13 +168,24 @@ export class SqliteFallbackAdapter implements DbAdapter {
         key TEXT PRIMARY KEY,
         value TEXT NOT NULL
       );
+    `);
 
+    this.ensureColumn('majors', 'school', "TEXT NOT NULL DEFAULT 'ctech'");
+    this.ensureColumn('news', 'school', "TEXT NOT NULL DEFAULT 'ctech'");
+    this.ensureColumn('registrations', 'school', "TEXT NOT NULL DEFAULT 'ctech'");
+    this.ensureColumn('contacts', 'school', "TEXT NOT NULL DEFAULT 'ctech'");
+
+    this.db.exec(`
       CREATE INDEX IF NOT EXISTS idx_majors_group ON majors(group_name);
+      CREATE INDEX IF NOT EXISTS idx_majors_school_group ON majors(school, group_name);
       CREATE INDEX IF NOT EXISTS idx_news_category_published ON news(category, published_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_news_school_published ON news(school, published_at DESC);
       CREATE INDEX IF NOT EXISTS idx_news_published ON news(published_at DESC);
       CREATE INDEX IF NOT EXISTS idx_reviews_role ON reviews(role_type);
       CREATE INDEX IF NOT EXISTS idx_registrations_status_created ON registrations(status, created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_registrations_school_created ON registrations(school, created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_registrations_created ON registrations(created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_contacts_school_created ON contacts(school, created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_contacts_created ON contacts(created_at DESC);
     `);
 
@@ -174,17 +194,45 @@ export class SqliteFallbackAdapter implements DbAdapter {
     };
     if (countRow.count === 0) {
       this.seedInitialData();
+    } else {
+      this.syncMultiSchoolCatalog();
     }
     console.log('💾 SQLite Fallback Adapter ready (data/utech.db WAL)');
   }
 
-  private seedInitialData(): void {
-    const insertMajor = this.db.prepare(`
-      INSERT INTO majors (slug, name, group_name, faculty_name, degree, duration, tuition, description, image_url, curriculum_json, career_paths_json)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  private ensureColumn(table: string, column: string, colDef: string): void {
+    const cols = this.db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+    if (!cols.some((c) => c.name === column)) {
+      this.db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${colDef}`);
+    }
+  }
+
+  private syncMultiSchoolCatalog(): void {
+    const upsertMajor = this.db.prepare(`
+      INSERT INTO majors (school, slug, name, group_name, faculty_name, degree, duration, tuition, description, image_url, curriculum_json, career_paths_json)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(slug) DO UPDATE SET
+        school = excluded.school,
+        name = excluded.name,
+        group_name = excluded.group_name,
+        faculty_name = excluded.faculty_name,
+        degree = excluded.degree,
+        duration = excluded.duration,
+        tuition = excluded.tuition,
+        description = excluded.description,
+        image_url = excluded.image_url,
+        curriculum_json = excluded.curriculum_json,
+        career_paths_json = excluded.career_paths_json
     `);
-    for (const m of SEED_MAJORS) {
-      insertMajor.run(
+
+    const allMajors = [
+      ...SEED_MAJORS.map((m) => ({ ...m, school: 'ctech' as SchoolCode })),
+      ...SEED_UTECH_MAJORS,
+      ...SEED_THPT_MAJORS,
+    ];
+    for (const m of allMajors) {
+      upsertMajor.run(
+        m.school,
         m.slug,
         m.name,
         m.group_name,
@@ -198,6 +246,33 @@ export class SqliteFallbackAdapter implements DbAdapter {
         JSON.stringify(m.career_paths)
       );
     }
+
+    const upsertNews = this.db.prepare(`
+      INSERT INTO news (school, slug, title, category, published_at, summary, content, image_url)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(slug) DO UPDATE SET school = excluded.school
+    `);
+    const allNews = [
+      ...SEED_NEWS.map((n) => ({ ...n, school: 'ctech' as SchoolCode })),
+      ...SEED_UTECH_NEWS,
+      ...SEED_THPT_NEWS,
+    ];
+    for (const n of allNews) {
+      upsertNews.run(
+        n.school,
+        n.slug,
+        n.title,
+        n.category,
+        n.published_at,
+        n.summary,
+        n.content,
+        n.image_url
+      );
+    }
+  }
+
+  private seedInitialData(): void {
+    this.syncMultiSchoolCatalog();
 
     const lecCount = this.db.prepare('SELECT COUNT(*) as c FROM lecturers').get() as { c: number };
     if (lecCount.c === 0) {
@@ -219,16 +294,6 @@ export class SqliteFallbackAdapter implements DbAdapter {
       }
     }
 
-    const newsCount = this.db.prepare('SELECT COUNT(*) as c FROM news').get() as { c: number };
-    if (newsCount.c === 0) {
-      const insertNews = this.db.prepare(
-        'INSERT INTO news (slug, title, category, published_at, summary, content, image_url) VALUES (?, ?, ?, ?, ?, ?, ?)'
-      );
-      for (const n of SEED_NEWS) {
-        insertNews.run(n.slug, n.title, n.category, n.published_at, n.summary, n.content, n.image_url);
-      }
-    }
-
     const insertSetting = this.db.prepare(
       'INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)'
     );
@@ -237,9 +302,14 @@ export class SqliteFallbackAdapter implements DbAdapter {
     }
   }
 
-  async getMajors(opts: { search?: string; group?: string } = {}): Promise<MajorRow[]> {
+  async getMajors(opts: { search?: string; group?: string; school?: SchoolFilter } = {}): Promise<MajorRow[]> {
     let query = 'SELECT * FROM majors WHERE 1=1';
     const params: string[] = [];
+
+    if (opts.school && opts.school !== 'all') {
+      query += ' AND school = ?';
+      params.push(opts.school);
+    }
 
     if (opts.search && opts.search.trim()) {
       query += ' AND (name LIKE ? OR description LIKE ? OR group_name LIKE ?)';
@@ -268,15 +338,21 @@ export class SqliteFallbackAdapter implements DbAdapter {
     query?: string;
     embedding?: number[];
     limit?: number;
+    school?: SchoolFilter;
   }): Promise<MajorRow[]> {
     const limit = Math.max(1, Math.min(20, opts.limit || 6));
-    const list = await this.getMajors({ search: opts.query });
+    const list = await this.getMajors({ search: opts.query, school: opts.school });
     return list.slice(0, limit);
   }
 
-  async getNews(opts: { search?: string; category?: string } = {}): Promise<NewsRow[]> {
+  async getNews(opts: { search?: string; category?: string; school?: SchoolFilter } = {}): Promise<NewsRow[]> {
     let query = 'SELECT * FROM news WHERE 1=1';
     const params: string[] = [];
+
+    if (opts.school && opts.school !== 'all') {
+      query += ' AND school = ?';
+      params.push(opts.school);
+    }
 
     if (opts.search && opts.search.trim()) {
       query += ' AND (title LIKE ? OR summary LIKE ?)';
@@ -303,9 +379,9 @@ export class SqliteFallbackAdapter implements DbAdapter {
 
     const related = this.db
       .prepare(
-        'SELECT id, slug, title, category, published_at, image_url FROM news WHERE slug != ? ORDER BY published_at DESC LIMIT 3'
+        'SELECT id, school, slug, title, category, published_at, image_url FROM news WHERE slug != ? AND school = ? ORDER BY published_at DESC LIMIT 3'
       )
-      .all(slug) as unknown as Partial<NewsRow>[];
+      .all(slug, row.school) as unknown as Partial<NewsRow>[];
     return { data: row, related };
   }
 
@@ -337,6 +413,7 @@ export class SqliteFallbackAdapter implements DbAdapter {
   }
 
   async createRegistration(input: {
+    school: SchoolCode;
     full_name: string;
     phone: string;
     email: string;
@@ -347,10 +424,11 @@ export class SqliteFallbackAdapter implements DbAdapter {
     const createdAt = new Date().toISOString();
     const res = this.db
       .prepare(
-        `INSERT INTO registrations (full_name, phone, email, major_interest, graduation_year, notes, status, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, 'NEW', ?)`
+        `INSERT INTO registrations (school, full_name, phone, email, major_interest, graduation_year, notes, status, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'NEW', ?)`
       )
       .run(
+        input.school,
         input.full_name,
         input.phone,
         input.email,
@@ -366,23 +444,35 @@ export class SqliteFallbackAdapter implements DbAdapter {
     page?: number;
     limit?: number;
     maxRows?: number;
+    school?: SchoolCode;
   }): Promise<{ rows: Record<string, unknown>[]; total?: number }> {
+    const school = opts?.school;
+    const whereClause = school ? 'WHERE school = ?' : '';
+
     if (opts?.page !== undefined || opts?.limit !== undefined) {
       const limitNum = opts.limit ?? 20;
       const pageNum = opts.page ?? 1;
       const offset = (pageNum - 1) * limitNum;
-      const totalRow = this.db
-        .prepare('SELECT COUNT(*) as total FROM registrations')
-        .get() as { total: number };
-      const rows = this.db
-        .prepare('SELECT * FROM registrations ORDER BY id DESC LIMIT ? OFFSET ?')
-        .all(limitNum, offset) as unknown as Record<string, unknown>[];
+      const totalRow = (school
+        ? this.db.prepare(`SELECT COUNT(*) as total FROM registrations ${whereClause}`).get(school)
+        : this.db.prepare('SELECT COUNT(*) as total FROM registrations').get()) as { total: number };
+      const rows = (school
+        ? this.db
+            .prepare('SELECT * FROM registrations WHERE school = ? ORDER BY id DESC LIMIT ? OFFSET ?')
+            .all(school, limitNum, offset)
+        : this.db
+            .prepare('SELECT * FROM registrations ORDER BY id DESC LIMIT ? OFFSET ?')
+            .all(limitNum, offset)) as unknown as Record<string, unknown>[];
       return { rows, total: totalRow.total };
     }
     const cap = Math.max(1, Math.min(5000, opts?.maxRows ?? 500));
-    const rows = this.db
-      .prepare('SELECT * FROM registrations ORDER BY id DESC LIMIT ?')
-      .all(cap) as unknown as Record<string, unknown>[];
+    const rows = (school
+      ? this.db
+          .prepare('SELECT * FROM registrations WHERE school = ? ORDER BY id DESC LIMIT ?')
+          .all(school, cap)
+      : this.db
+          .prepare('SELECT * FROM registrations ORDER BY id DESC LIMIT ?')
+          .all(cap)) as unknown as Record<string, unknown>[];
     return { rows };
   }
 
@@ -391,6 +481,7 @@ export class SqliteFallbackAdapter implements DbAdapter {
   }
 
   async createContact(input: {
+    school: SchoolCode;
     full_name: string;
     email: string;
     phone: string;
@@ -400,10 +491,18 @@ export class SqliteFallbackAdapter implements DbAdapter {
     const createdAt = new Date().toISOString();
     const res = this.db
       .prepare(
-        `INSERT INTO contacts (full_name, email, phone, subject, message, created_at)
-         VALUES (?, ?, ?, ?, ?, ?)`
+        `INSERT INTO contacts (school, full_name, email, phone, subject, message, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`
       )
-      .run(input.full_name, input.email, input.phone, input.subject, input.message, createdAt);
+      .run(
+        input.school,
+        input.full_name,
+        input.email,
+        input.phone,
+        input.subject,
+        input.message,
+        createdAt
+      );
     return { id: Number(res.lastInsertRowid) };
   }
 
@@ -411,23 +510,35 @@ export class SqliteFallbackAdapter implements DbAdapter {
     page?: number;
     limit?: number;
     maxRows?: number;
+    school?: SchoolCode;
   }): Promise<{ rows: Record<string, unknown>[]; total?: number }> {
+    const school = opts?.school;
+    const whereClause = school ? 'WHERE school = ?' : '';
+
     if (opts?.page !== undefined || opts?.limit !== undefined) {
       const limitNum = opts.limit ?? 20;
       const pageNum = opts.page ?? 1;
       const offset = (pageNum - 1) * limitNum;
-      const totalRow = this.db
-        .prepare('SELECT COUNT(*) as total FROM contacts')
-        .get() as { total: number };
-      const rows = this.db
-        .prepare('SELECT * FROM contacts ORDER BY id DESC LIMIT ? OFFSET ?')
-        .all(limitNum, offset) as unknown as Record<string, unknown>[];
+      const totalRow = (school
+        ? this.db.prepare(`SELECT COUNT(*) as total FROM contacts ${whereClause}`).get(school)
+        : this.db.prepare('SELECT COUNT(*) as total FROM contacts').get()) as { total: number };
+      const rows = (school
+        ? this.db
+            .prepare('SELECT * FROM contacts WHERE school = ? ORDER BY id DESC LIMIT ? OFFSET ?')
+            .all(school, limitNum, offset)
+        : this.db
+            .prepare('SELECT * FROM contacts ORDER BY id DESC LIMIT ? OFFSET ?')
+            .all(limitNum, offset)) as unknown as Record<string, unknown>[];
       return { rows, total: totalRow.total };
     }
     const cap = Math.max(1, Math.min(5000, opts?.maxRows ?? 500));
-    const rows = this.db
-      .prepare('SELECT * FROM contacts ORDER BY id DESC LIMIT ?')
-      .all(cap) as unknown as Record<string, unknown>[];
+    const rows = (school
+      ? this.db
+          .prepare('SELECT * FROM contacts WHERE school = ? ORDER BY id DESC LIMIT ?')
+          .all(school, cap)
+      : this.db
+          .prepare('SELECT * FROM contacts ORDER BY id DESC LIMIT ?')
+          .all(cap)) as unknown as Record<string, unknown>[];
     return { rows };
   }
 

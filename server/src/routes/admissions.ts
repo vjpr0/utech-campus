@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import { dbAdapter } from '../db.js';
+import { SCHOOL_META, parseOptionalSchoolFilter, parseSchoolParam } from '../schools.js';
 import { apiCache } from '../utils/cache.js';
 import { buildRegistrationsExcelBuffer } from '../utils/excelWorker.js';
 import { requireAdminAuth } from '../middleware/auth.js';
@@ -21,9 +22,10 @@ const exportRateLimit = createRateLimiter({
   message: 'Đang xuất tệp Excel quá nhanh. Vui lòng đợi 1 phút trước khi xuất lại.',
 });
 
-// POST new student registration
+// POST new student registration (supports school: 'ctech' | 'utech' | 'thpt', defaults to 'ctech')
 admissionsRouter.post('/register', formSubmitRateLimit, async (req: Request, res: Response) => {
-  const { full_name, phone, email, major_interest, graduation_year, notes } = req.body as {
+  const { school, full_name, phone, email, major_interest, graduation_year, notes } = req.body as {
+    school?: string;
     full_name?: string;
     phone?: string;
     email?: string;
@@ -31,6 +33,7 @@ admissionsRouter.post('/register', formSubmitRateLimit, async (req: Request, res
     graduation_year?: string;
     notes?: string;
   };
+  const parsedSchool = parseSchoolParam(school, 'ctech');
 
   if (!full_name || !phone || !email || !major_interest) {
     res.status(400).json({
@@ -59,6 +62,7 @@ admissionsRouter.post('/register', formSubmitRateLimit, async (req: Request, res
 
   try {
     const result = await dbAdapter.createRegistration({
+      school: parsedSchool,
       full_name: String(full_name).trim().slice(0, 120),
       phone: String(phone).trim().slice(0, 20),
       email: String(email).trim().slice(0, 120),
@@ -72,8 +76,8 @@ admissionsRouter.post('/register', formSubmitRateLimit, async (req: Request, res
 
     res.json({
       success: true,
-      message: 'Đăng ký tư vấn tuyển sinh thành công! Ban tư vấn CTECH sẽ liên hệ sớm nhất.',
-      data: { id: result.id },
+      message: `Đăng ký tư vấn tuyển sinh thành công! Ban tư vấn ${SCHOOL_META[parsedSchool].shortName} sẽ liên hệ sớm nhất.`,
+      data: { id: result.id, school: parsedSchool },
     });
   } catch (error) {
     res.status(500).json({ success: false, message: (error as Error).message });
@@ -85,9 +89,11 @@ admissionsRouter.get(
   '/registrations/export',
   requireAdminAuth,
   exportRateLimit,
-  async (_req: Request, res: Response) => {
+  async (req: Request, res: Response) => {
+    const schoolFilter = parseOptionalSchoolFilter(req.query.school);
+    const filePrefix = schoolFilter ? SCHOOL_META[schoolFilter].excelFilePrefix : 'HAIPHONG_GROUP';
     try {
-      const { rows } = await dbAdapter.getRegistrations({ maxRows: 5000 });
+      const { rows } = await dbAdapter.getRegistrations({ maxRows: 5000, school: schoolFilter });
       const buffer = await buildRegistrationsExcelBuffer(rows);
 
       res.setHeader(
@@ -96,7 +102,7 @@ admissionsRouter.get(
       );
       res.setHeader(
         'Content-Disposition',
-        'attachment; filename="CTECH_Danh_Sach_Thi_Sinh_2026.xlsx"'
+        `attachment; filename="${filePrefix}_Danh_Sach_Thi_Sinh_2026.xlsx"`
       );
       res.setHeader('Cache-Control', 'private, no-store');
       res.send(buffer);
@@ -107,12 +113,14 @@ admissionsRouter.get(
   }
 );
 
-// GET registrations (Admin, O(1) versioned Redis cache)
+// GET registrations (Admin, O(1) versioned Redis cache, supports optional ?school=ctech|utech|thpt)
 admissionsRouter.get(
   '/registrations',
   requireAdminAuth,
   async (req: Request, res: Response) => {
     const { page, limit } = req.query;
+    const schoolFilter = parseOptionalSchoolFilter(req.query.school);
+    const schoolKey = schoolFilter || 'all';
     res.setHeader('Cache-Control', 'private, no-store');
 
     try {
@@ -121,11 +129,11 @@ admissionsRouter.get(
       if (page || limit) {
         const pageNum = Math.min(1000, Math.max(1, parseInt(String(page), 10) || 1));
         const limitNum = Math.max(1, Math.min(100, parseInt(String(limit), 10) || 20));
-        const cacheKey = `admissions:registrations:v${ver}:p${pageNum}:l${limitNum}`;
+        const cacheKey = `admissions:registrations:v${ver}:s${schoolKey}:p${pageNum}:l${limitNum}`;
 
         const { data } = await apiCache.getOrSet(
           cacheKey,
-          () => dbAdapter.getRegistrations({ page: pageNum, limit: limitNum }),
+          () => dbAdapter.getRegistrations({ page: pageNum, limit: limitNum, school: schoolFilter }),
           { l1TtlSec: 0, l2TtlSec: 15 }
         );
 
@@ -144,8 +152,8 @@ admissionsRouter.get(
       }
 
       const { data } = await apiCache.getOrSet(
-        `admissions:registrations:v${ver}:all`,
-        () => dbAdapter.getRegistrations({ maxRows: 500 }),
+        `admissions:registrations:v${ver}:s${schoolKey}:all`,
+        () => dbAdapter.getRegistrations({ maxRows: 500, school: schoolFilter }),
         { l1TtlSec: 0, l2TtlSec: 15 }
       );
       res.json({ success: true, data: data.rows });
@@ -180,15 +188,17 @@ admissionsRouter.put(
   }
 );
 
-// POST contact inquiry message
+// POST contact inquiry message (supports school: 'ctech' | 'utech' | 'thpt', defaults to 'ctech')
 admissionsRouter.post('/contact', formSubmitRateLimit, async (req: Request, res: Response) => {
-  const { full_name, email, phone, subject, message } = req.body as {
+  const { school, full_name, email, phone, subject, message } = req.body as {
+    school?: string;
     full_name?: string;
     email?: string;
     phone?: string;
     subject?: string;
     message?: string;
   };
+  const parsedSchool = parseSchoolParam(school, 'ctech');
 
   if (!full_name || !email || !subject || !message) {
     res.status(400).json({
@@ -200,6 +210,7 @@ admissionsRouter.post('/contact', formSubmitRateLimit, async (req: Request, res:
 
   try {
     const result = await dbAdapter.createContact({
+      school: parsedSchool,
       full_name: String(full_name).trim().slice(0, 120),
       email: String(email).trim().slice(0, 120),
       phone: phone ? String(phone).trim().slice(0, 20) : '',
@@ -211,17 +222,19 @@ admissionsRouter.post('/contact', formSubmitRateLimit, async (req: Request, res:
 
     res.json({
       success: true,
-      message: 'Cảm ơn bạn đã liên hệ với CTECH. Bộ phận hỗ trợ sẽ phản hồi trong 24 giờ làm việc.',
-      data: { id: result.id },
+      message: `Cảm ơn bạn đã liên hệ với ${SCHOOL_META[parsedSchool].shortName}. Bộ phận hỗ trợ sẽ phản hồi trong 24 giờ làm việc.`,
+      data: { id: result.id, school: parsedSchool },
     });
   } catch (error) {
     res.status(500).json({ success: false, message: (error as Error).message });
   }
 });
 
-// GET contacts (Admin, O(1) versioned Redis cache)
+// GET contacts (Admin, O(1) versioned Redis cache, supports optional ?school=ctech|utech|thpt)
 admissionsRouter.get('/contacts', requireAdminAuth, async (req: Request, res: Response) => {
   const { page, limit } = req.query;
+  const schoolFilter = parseOptionalSchoolFilter(req.query.school);
+  const schoolKey = schoolFilter || 'all';
   res.setHeader('Cache-Control', 'private, no-store');
 
   try {
@@ -230,11 +243,11 @@ admissionsRouter.get('/contacts', requireAdminAuth, async (req: Request, res: Re
     if (page || limit) {
       const pageNum = Math.min(1000, Math.max(1, parseInt(String(page), 10) || 1));
       const limitNum = Math.max(1, Math.min(100, parseInt(String(limit), 10) || 20));
-      const cacheKey = `admissions:contacts:v${ver}:p${pageNum}:l${limitNum}`;
+      const cacheKey = `admissions:contacts:v${ver}:s${schoolKey}:p${pageNum}:l${limitNum}`;
 
       const { data } = await apiCache.getOrSet(
         cacheKey,
-        () => dbAdapter.getContacts({ page: pageNum, limit: limitNum }),
+        () => dbAdapter.getContacts({ page: pageNum, limit: limitNum, school: schoolFilter }),
         { l1TtlSec: 0, l2TtlSec: 15 }
       );
 
@@ -253,8 +266,8 @@ admissionsRouter.get('/contacts', requireAdminAuth, async (req: Request, res: Re
     }
 
     const { data } = await apiCache.getOrSet(
-      `admissions:contacts:v${ver}:all`,
-      () => dbAdapter.getContacts({ maxRows: 500 }),
+      `admissions:contacts:v${ver}:s${schoolKey}:all`,
+      () => dbAdapter.getContacts({ maxRows: 500, school: schoolFilter }),
       { l1TtlSec: 0, l2TtlSec: 15 }
     );
     res.json({ success: true, data: data.rows });

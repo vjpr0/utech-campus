@@ -11,8 +11,26 @@ interface FlipbookIntroProps {
 const INTRO_DURATION_MS = 2800;
 
 export const FlipbookIntro: React.FC<FlipbookIntroProps> = ({ vrReady, onComplete }) => {
+  const [skipIntro] = useState<boolean>(() => {
+    try {
+      return typeof window !== 'undefined' && window.sessionStorage.getItem('flipbook_skip_intro') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [progress, setProgress] = useState<number>(0);
   const [exiting, setExiting] = useState<boolean>(false);
+
+  // Skip duplicate loading overlay when arriving directly from FlipbookSchoolSelector
+  useEffect(() => {
+    if (!skipIntro) return;
+    try {
+      window.sessionStorage.removeItem('flipbook_skip_intro');
+    } catch {
+      // ignore storage errors
+    }
+    onComplete();
+  }, [skipIntro, onComplete]);
 
   // Preload critical images into browser cache during intro
   useEffect(() => {
@@ -36,6 +54,7 @@ export const FlipbookIntro: React.FC<FlipbookIntroProps> = ({ vrReady, onComplet
 
   // Smooth 0 -> 100 progress ring over ~2.8s
   useEffect(() => {
+    if (skipIntro) return;
     const start = performance.now();
     let rafId = 0;
 
@@ -56,7 +75,9 @@ export const FlipbookIntro: React.FC<FlipbookIntroProps> = ({ vrReady, onComplet
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [onComplete]);
+  }, [skipIntro, onComplete]);
+
+  if (skipIntro) return null;
 
   const handleSkip = () => {
     setExiting(true);

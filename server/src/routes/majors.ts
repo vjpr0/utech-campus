@@ -1,13 +1,20 @@
 import { Router, type Request, type Response } from 'express';
 import { dbAdapter } from '../db.js';
 import { SEED_MAJORS } from '../db/seedCtech.js';
+import { SEED_UTECH_MAJORS } from '../db/seedUtech.js';
+import { SEED_THPT_MAJORS } from '../db/seedThpt.js';
+import { parseCatalogSchoolParam } from '../schools.js';
 import { apiCache } from '../utils/cache.js';
 import { sendPreSerializedJson } from '../middleware/httpCache.js';
 import { createRateLimiter } from '../middleware/rateLimit.js';
 
 export const majorsRouter = Router();
 
-const VALID_MAJOR_GROUPS = new Set(SEED_MAJORS.map((m) => m.group_name));
+const VALID_MAJOR_GROUPS = new Set([
+  ...SEED_MAJORS.map((m) => m.group_name),
+  ...SEED_UTECH_MAJORS.map((m) => m.group_name),
+  ...SEED_THPT_MAJORS.map((m) => m.group_name),
+]);
 const SLUG_PATTERN = /^[a-z0-9-]{1,120}$/;
 
 class NotFoundSentinel extends Error {}
@@ -19,8 +26,9 @@ const semanticRateLimit = createRateLimiter({
   message: 'Quá nhiều yêu cầu tìm kiếm ngữ nghĩa. Vui lòng thử lại sau 1 phút.',
 });
 
-// GET all majors (with optional search and group filtering)
+// GET all majors (supports ?school=ctech|utech|thpt|all, defaults to 'ctech')
 majorsRouter.get('/', async (req: Request, res: Response) => {
+  const school = parseCatalogSchoolParam(req.query.school, 'ctech');
   const rawSearch = typeof req.query.search === 'string' ? req.query.search : '';
   const search = rawSearch.trim().toLowerCase().slice(0, 40);
   const group = typeof req.query.group === 'string' ? req.query.group.trim().slice(0, 80) : '';
@@ -33,7 +41,7 @@ majorsRouter.get('/', async (req: Request, res: Response) => {
   }
 
   const isSearchQuery = search.length > 0;
-  const cacheKey = `majors:list:${search}:${group}`;
+  const cacheKey = `majors:list:${school}:${search}:${group}`;
 
   try {
     // Bypass L1 LRU & Nginx edge cache for free-text search queries to prevent cache pollution
@@ -41,7 +49,7 @@ majorsRouter.get('/', async (req: Request, res: Response) => {
       cacheKey,
       async () => ({
         success: true,
-        data: await dbAdapter.getMajors({ search, group }),
+        data: await dbAdapter.getMajors({ search, group, school }),
         fromCache: false,
       }),
       isSearchQuery ? { l1TtlSec: 0, l2TtlSec: 30 } : { l1TtlSec: 15, l2TtlSec: 300 }
@@ -61,11 +69,13 @@ majorsRouter.get('/', async (req: Request, res: Response) => {
 
 // POST semantic / pg_trgm hybrid search (ready for pgvector RAG)
 majorsRouter.post('/semantic-search', semanticRateLimit, async (req: Request, res: Response) => {
-  const { query, embedding, limit } = req.body as {
+  const { query, embedding, limit, school } = req.body as {
     query?: string;
     embedding?: unknown;
     limit?: number;
+    school?: string;
   };
+  const parsedSchool = parseCatalogSchoolParam(school, 'ctech');
 
   let validatedEmbedding: number[] | undefined;
   if (embedding !== undefined) {
@@ -100,6 +110,7 @@ majorsRouter.post('/semantic-search', semanticRateLimit, async (req: Request, re
       query: safeQuery,
       embedding: validatedEmbedding,
       limit: safeLimit,
+      school: parsedSchool,
     });
     res.json({ success: true, data, mode: dbAdapter.mode });
   } catch (error) {

@@ -20,6 +20,7 @@ import {
   ZoomIn,
   ZoomOut,
   Clock,
+  LockOpen,
   BriefcaseBusiness,
   Check,
   ChefHat,
@@ -1910,6 +1911,7 @@ export const SalekitFlipbook: React.FC = () => {
               const isOnDemand =
                 major.trainingGroup === 'Đào tạo theo yêu cầu' && !ON_DEMAND_SHOW_FULL_DURATION.has(major.num ?? 0);
               const durationVal = isOnDemand ? 'Theo yêu cầu' : major.durationShort || '3 năm';
+              const isThreeYearDuration = durationVal.trim().toLowerCase() === '3 năm';
               const theoryKpi = isOnDemand
                 ? { value: '30%', label: 'Lý thuyết' }
                 : major.totalHours
@@ -2016,33 +2018,67 @@ export const SalekitFlipbook: React.FC = () => {
 
                   <div className="mj-body">
                     <div className="mj-kpi-bar">
-                      <div className="mj-kpi-item">
-                        <div className="mj-kpi-ico">
-                          <Clock size={16} strokeWidth={1.9} />
-                        </div>
-                        <div className="mj-kpi-txt">
-                          <strong className={isOnDemand ? 'is-text' : undefined}>{durationVal}</strong>
-                          <span>Thời gian đào tạo</span>
-                        </div>
-                      </div>
-                      <div className="mj-kpi-item">
-                        <div className="mj-kpi-ico">
-                          <BookOpen size={16} strokeWidth={1.9} />
-                        </div>
-                        <div className="mj-kpi-txt">
-                          <strong>{theoryKpi.value}</strong>
-                          <span>{theoryKpi.label}</span>
-                        </div>
-                      </div>
-                      <div className="mj-kpi-item">
-                        <div className="mj-kpi-ico">
-                          <Wrench size={16} strokeWidth={1.9} />
-                        </div>
-                        <div className="mj-kpi-txt">
-                          <strong>{practiceKpi.value}</strong>
-                          <span>{practiceKpi.label}</span>
-                        </div>
-                      </div>
+                      {isThreeYearDuration ? (
+                        <>
+                          <div className="mj-kpi-item">
+                            <div className="mj-kpi-ico">
+                              <BookOpen size={16} strokeWidth={1.9} />
+                            </div>
+                            <div className="mj-kpi-txt">
+                              <strong>{theoryKpi.value}</strong>
+                              <span>{theoryKpi.label}</span>
+                            </div>
+                          </div>
+                          <div className="mj-kpi-item">
+                            <div className="mj-kpi-ico">
+                              <Wrench size={16} strokeWidth={1.9} />
+                            </div>
+                            <div className="mj-kpi-txt">
+                              <strong>{practiceKpi.value}</strong>
+                              <span>{practiceKpi.label}</span>
+                            </div>
+                          </div>
+                          <div className="mj-kpi-item">
+                            <div className="mj-kpi-ico">
+                              <LockOpen size={16} strokeWidth={1.9} />
+                            </div>
+                            <div className="mj-kpi-txt">
+                              <strong>Từ năm 2</strong>
+                              <span>Mở khóa thu nhập</span>
+                            </div>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="mj-kpi-item">
+                            <div className="mj-kpi-ico">
+                              <Clock size={16} strokeWidth={1.9} />
+                            </div>
+                            <div className="mj-kpi-txt">
+                              <strong className={isOnDemand ? 'is-text' : undefined}>{durationVal}</strong>
+                              <span>Thời gian đào tạo</span>
+                            </div>
+                          </div>
+                          <div className="mj-kpi-item">
+                            <div className="mj-kpi-ico">
+                              <BookOpen size={16} strokeWidth={1.9} />
+                            </div>
+                            <div className="mj-kpi-txt">
+                              <strong>{theoryKpi.value}</strong>
+                              <span>{theoryKpi.label}</span>
+                            </div>
+                          </div>
+                          <div className="mj-kpi-item">
+                            <div className="mj-kpi-ico">
+                              <Wrench size={16} strokeWidth={1.9} />
+                            </div>
+                            <div className="mj-kpi-txt">
+                              <strong>{practiceKpi.value}</strong>
+                              <span>{practiceKpi.label}</span>
+                            </div>
+                          </div>
+                        </>
+                      )}
                     </div>
 
                     <div className="mj-sec">

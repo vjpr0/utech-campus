@@ -1,6 +1,6 @@
 # CTECH / UTECH Campus — Salekit Flipbook (Hồ sơ bàn giao dự án)
 
-> **Cập nhật lần cuối:** 2026-12-03 (Windows: Bộ Load Test + Hardening Red-Team + Đồng bộ 34 ngành V2 vào DB; Mac: Flipbook V2, mobile/tablet, Portal)  
+> **Cập nhật lần cuối:** 2026-12-04 (Windows: UTECH Flipbook 24 trang, Multi-School Gateway + Book Riffle 3D, Backend 3 trường CTECH/UTECH/THPT Hà Nội & cập nhật KPI CTECH; Mac: Flipbook V2, mobile/tablet, Portal)  
 > **Thư mục mã nguồn (Mac):** `/Users/mr.steve/Documents/GitHub/utech-campus`  
 > **Thư mục mã nguồn (Windows):** `c:\Users\Quick\Desktop\it\utech-campus`  
 > **GitHub Repository:** `https://github.com/vjpr0/utech-campus.git` (Private · nhánh `main`)  
@@ -214,6 +214,25 @@
 3. **Đồng bộ danh mục 34 ngành V2 vào Backend Database ([seedCtech.ts](server/src/db/seedCtech.ts), [postgres.ts](server/src/db/postgres.ts)):**
    - Đồng bộ toàn bộ tên ngành, nhóm ngành (`group_name` 7 Khoa chuẩn), tên Khoa (`faculty_name`), bậc/thời lượng (`degree`, `duration`), mô tả, kỹ năng và cơ hội nghề nghiệp trong `SEED_MAJORS` khớp 100% với tệp `client/src/data/ctech_34_nganh_app_data_v2.json`.
    - Bổ sung cơ chế `syncMajorsCatalog()` (`ON CONFLICT (slug) DO UPDATE`) trong [postgres.ts](server/src/db/postgres.ts) để tự động đồng bộ lại danh mục 34 ngành trên DB sẵn có khi khởi động mà không ảnh hưởng dữ liệu thí sinh (`registrations`), liên hệ (`contacts`) hay cột `embedding` `pgvector`.
+
+### Phiên 2026-12-04 (Windows — UTECH Flipbook 24 Trang, Multi-School Gateway, Book Riffle 3D, Backend 3 Trường & KPI CTECH)
+
+1. **Xây dựng trọn bộ UTECH Flipbook 24 Trang tách bạch kiến trúc ([UtechFlipbook.tsx](client/src/pages/UtechFlipbook.tsx), [utechFlipbookData.ts](client/src/data/utechFlipbookData.ts), [utech-flipbook.css](client/src/styles/utech-flipbook.css)):**
+   - Cào dữ liệu và ảnh thật từ `https://utech.edu.vn`, đóng gói **27 ảnh chính thức** vào `client/public/brochure/utech/` (logo, campus, phòng Lab, 8 đối tác doanh nghiệp, 6 ngành Đại học chính quy).
+   - Triển khai 24 trang giữ nguyên ngôn ngữ thiết kế Emerald–Gold và tương tác StPageFlip (Bìa, Giới thiệu, Triết lý 4T, Lịch sử – Sứ mệnh, Lộ trình 4 bước, Hệ sinh thái 3 bậc Hải Phong Group, Cơ sở vật chất, Đối tác, Sơ đồ 3 Khoa – 6 Ngành, 6 trang chi tiết ngành, Nghiên cứu khoa học, Tuyển sinh 2027 cho 2K9, Nhập học).
+   - Mọi CSS UTECH được cô lập dưới `.utech-flipbook-scope`, `.fsel-*`, `.ut-*`, `.fb-riffle-*` để không đụng `salekit.css`.
+
+2. **Multi-School Gateway nền trắng-ngọc, Preload 60fps & Book Riffle 3D ([FlipbookEntry.tsx](client/src/pages/FlipbookEntry.tsx), [FlipbookSchoolSelector.tsx](client/src/components/FlipbookSchoolSelector.tsx), [FlipbookRiffleIntro.tsx](client/src/components/FlipbookRiffleIntro.tsx)):**
+   - Màn hình chọn 3 trường (`THPT Hà Nội · CTECH · UTECH`) tại `/salekit/flipbook` với nền trắng-ngọc sáng dịu mắt, FLIP bay logo về tâm và vòng preload 60fps mượt (`requestAnimationFrame` + `dt <= 34ms`, không lặp màn chờ CTECH cũ nhờ `flipbook_skip_intro`).
+   - Thêm hiệu ứng **Book Riffle 3D** (`FlipbookRiffleIntro`, 6 lá trang lật ngược từ cuối về Bìa 01 trong ~0.96s, click/`Esc` để bỏ qua) áp dụng cho cả CTECH và UTECH.
+
+3. **Nâng cấp Backend 1-Backend-3-Trường (`ctech` · `utech` · `thpt`):**
+   - Tạo [schools.ts](server/src/schools.ts), [seedUtech.ts](server/src/db/seedUtech.ts) (6 ngành ĐH + 3 tin UTECH) và **premade sẵn** [seedThpt.ts](server/src/db/seedThpt.ts) (3 tổ hợp GDPT 2018 + 2 tin THPT Hà Nội).
+   - Tự động migrate cột `school` + index trên cả [postgres.ts](server/src/db/postgres.ts) lẫn [sqliteFallback.ts](server/src/db/sqliteFallback.ts); giữ mặc định `school = 'ctech'` để tương thích ngược 100%.
+   - Hỗ trợ `?school=ctech|utech|thpt|all` trên `/api/majors`, `/api/news`, `/api/majors/semantic-search`, `/api/admissions/*`, thêm `GET /api/schools`, và thêm cột `Đơn vị / Trường` + tên file động khi xuất Excel ([excelWorkerTask.ts](server/src/utils/excelWorkerTask.ts)).
+
+4. **Cập nhật thanh KPI 34 trang Chuyên ngành CTECH ([SalekitFlipbook.tsx](client/src/pages/SalekitFlipbook.tsx)):**
+   - Riêng các ngành đang hiển thị `3 năm` (`Thời gian đào tạo`) được đổi sang **`Từ năm 2` / `Mở khóa thu nhập`** với icon ổ khóa mở (`LockOpen`) giữ nguyên ô tròn vàng và đẩy sang vị trí ngoài cùng bên phải (dồn 2 chỉ số giờ đào tạo & giờ thực hành sang trái). Các ngành khác (`Theo yêu cầu`, v.v.) giữ nguyên như cũ.
 
 ---
 

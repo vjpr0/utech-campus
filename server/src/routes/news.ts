@@ -1,18 +1,26 @@
 import { Router, type Request, type Response } from 'express';
 import { dbAdapter } from '../db.js';
 import { SEED_NEWS } from '../db/seedCtech.js';
+import { SEED_UTECH_NEWS } from '../db/seedUtech.js';
+import { SEED_THPT_NEWS } from '../db/seedThpt.js';
+import { parseCatalogSchoolParam } from '../schools.js';
 import { apiCache } from '../utils/cache.js';
 import { sendPreSerializedJson } from '../middleware/httpCache.js';
 
 export const newsRouter = Router();
 
-const VALID_NEWS_CATEGORIES = new Set(SEED_NEWS.map((n) => n.category));
+const VALID_NEWS_CATEGORIES = new Set([
+  ...SEED_NEWS.map((n) => n.category),
+  ...SEED_UTECH_NEWS.map((n) => n.category),
+  ...SEED_THPT_NEWS.map((n) => n.category),
+]);
 const SLUG_PATTERN = /^[a-z0-9-]{1,160}$/;
 
 class NotFoundSentinel extends Error {}
 
-// GET all news
+// GET all news (supports ?school=ctech|utech|thpt|all, defaults to 'ctech')
 newsRouter.get('/', async (req: Request, res: Response) => {
+  const school = parseCatalogSchoolParam(req.query.school, 'ctech');
   const rawSearch = typeof req.query.search === 'string' ? req.query.search : '';
   const search = rawSearch.trim().toLowerCase().slice(0, 40);
   const category = typeof req.query.category === 'string' ? req.query.category.trim().slice(0, 80) : '';
@@ -25,7 +33,7 @@ newsRouter.get('/', async (req: Request, res: Response) => {
   }
 
   const isSearchQuery = search.length > 0;
-  const cacheKey = `news:list:${search}:${category}`;
+  const cacheKey = `news:list:${school}:${search}:${category}`;
 
   try {
     // Bypass L1 LRU & Nginx cache for free-text search queries to prevent cache pollution
@@ -33,7 +41,7 @@ newsRouter.get('/', async (req: Request, res: Response) => {
       cacheKey,
       async () => ({
         success: true,
-        data: await dbAdapter.getNews({ search, category }),
+        data: await dbAdapter.getNews({ search, category, school }),
         fromCache: false,
       }),
       isSearchQuery ? { l1TtlSec: 0, l2TtlSec: 30 } : { l1TtlSec: 15, l2TtlSec: 300 }

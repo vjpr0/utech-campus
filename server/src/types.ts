@@ -1,5 +1,8 @@
+import type { SchoolCode } from './schools.js';
+
 export interface Major {
   id: number;
+  school: SchoolCode;
   slug: string;
   name: string;
   group_name: string;
@@ -15,6 +18,7 @@ export interface Major {
 
 export interface NewsItem {
   id: number;
+  school: SchoolCode;
   slug: string;
   title: string;
   category: string;
@@ -45,6 +49,7 @@ export interface Review {
 
 export interface Registration {
   id?: number;
+  school: SchoolCode;
   full_name: string;
   phone: string;
   email: string;
@@ -57,6 +62,7 @@ export interface Registration {
 
 export interface ContactMessage {
   id?: number;
+  school: SchoolCode;
   full_name: string;
   email: string;
   phone: string;

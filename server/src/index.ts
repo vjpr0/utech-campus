@@ -2,6 +2,7 @@ import os from 'node:os';
 import express from 'express';
 import cors from 'cors';
 import { dbAdapter, initDatabase } from './db.js';
+import { VALID_SCHOOLS } from './schools.js';
 import { apiCache } from './utils/cache.js';
 import { securityHeaders } from './middleware/security.js';
 import { requireAdminAuth, isAdminAuthEnforced, assertProductionAuthConfig } from './middleware/auth.js';
@@ -51,8 +52,9 @@ app.get('/api/health', (_req, res) => {
   const cacheStats = apiCache.getMetrics();
   res.json({
     status: 'ok',
-    system: 'CTECH / UTECH Campus Portal API',
-    version: '2.0.0',
+    system: 'CTECH / UTECH / THPT Ha Noi Campus Portal API',
+    version: '2.1.0',
+    schools: VALID_SCHOOLS,
     dbMode: dbAdapter.mode,
     redisConnected: cacheStats.redisConnected,
     workerHost: os.hostname(),

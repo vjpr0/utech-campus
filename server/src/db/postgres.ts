@@ -13,6 +13,9 @@ import {
   SEED_REVIEWS,
   SEED_SETTINGS,
 } from './seedCtech.js';
+import { SEED_UTECH_MAJORS, SEED_UTECH_NEWS } from './seedUtech.js';
+import { SEED_THPT_MAJORS, SEED_THPT_NEWS } from './seedThpt.js';
+import { parseSchoolParam, type SchoolCode, type SchoolFilter } from '../schools.js';
 
 const { Pool } = pg;
 
@@ -20,6 +23,7 @@ const ADVISORY_INIT_LOCK_ID = 884210;
 
 interface RawMajorDbRow {
   id: number;
+  school?: string | null;
   slug: string;
   name: string;
   group_name: string;
@@ -36,6 +40,7 @@ interface RawMajorDbRow {
 function mapMajorRow(r: RawMajorDbRow): MajorRow {
   return {
     id: r.id,
+    school: parseSchoolParam(r.school, 'ctech'),
     slug: r.slug,
     name: r.name,
     group_name: r.group_name,
@@ -102,6 +107,7 @@ export class PostgresAdapter implements DbAdapter {
       await client.query(`
         CREATE TABLE IF NOT EXISTS majors (
           id SERIAL PRIMARY KEY,
+          school TEXT NOT NULL DEFAULT 'ctech',
           slug TEXT UNIQUE NOT NULL,
           name TEXT NOT NULL,
           group_name TEXT NOT NULL,
@@ -120,6 +126,7 @@ export class PostgresAdapter implements DbAdapter {
 
         CREATE TABLE IF NOT EXISTS news (
           id SERIAL PRIMARY KEY,
+          school TEXT NOT NULL DEFAULT 'ctech',
           slug TEXT UNIQUE NOT NULL,
           title TEXT NOT NULL,
           category TEXT NOT NULL,
@@ -153,6 +160,7 @@ export class PostgresAdapter implements DbAdapter {
 
         CREATE TABLE IF NOT EXISTS registrations (
           id SERIAL PRIMARY KEY,
+          school TEXT NOT NULL DEFAULT 'ctech',
           full_name TEXT NOT NULL,
           phone TEXT NOT NULL,
           email TEXT NOT NULL,
@@ -165,6 +173,7 @@ export class PostgresAdapter implements DbAdapter {
 
         CREATE TABLE IF NOT EXISTS contacts (
           id SERIAL PRIMARY KEY,
+          school TEXT NOT NULL DEFAULT 'ctech',
           full_name TEXT NOT NULL,
           email TEXT NOT NULL,
           phone TEXT,
@@ -189,17 +198,25 @@ export class PostgresAdapter implements DbAdapter {
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
 
+        ALTER TABLE majors ADD COLUMN IF NOT EXISTS school TEXT NOT NULL DEFAULT 'ctech';
         ALTER TABLE majors ADD COLUMN IF NOT EXISTS search_text TEXT;
+        ALTER TABLE news ADD COLUMN IF NOT EXISTS school TEXT NOT NULL DEFAULT 'ctech';
         ALTER TABLE news ADD COLUMN IF NOT EXISTS search_text TEXT;
+        ALTER TABLE registrations ADD COLUMN IF NOT EXISTS school TEXT NOT NULL DEFAULT 'ctech';
+        ALTER TABLE contacts ADD COLUMN IF NOT EXISTS school TEXT NOT NULL DEFAULT 'ctech';
 
         CREATE INDEX IF NOT EXISTS idx_majors_group ON majors(group_name);
+        CREATE INDEX IF NOT EXISTS idx_majors_school_group ON majors(school, group_name);
         CREATE INDEX IF NOT EXISTS idx_majors_search_tsv ON majors USING GIN (search_tsv);
         CREATE INDEX IF NOT EXISTS idx_news_category_published ON news(category, published_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_news_school_published ON news(school, published_at DESC);
         CREATE INDEX IF NOT EXISTS idx_news_published ON news(published_at DESC);
         CREATE INDEX IF NOT EXISTS idx_news_search_tsv ON news USING GIN (search_tsv);
         CREATE INDEX IF NOT EXISTS idx_reviews_role ON reviews(role_type);
         CREATE INDEX IF NOT EXISTS idx_registrations_status_created ON registrations(status, created_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_registrations_school_created ON registrations(school, created_at DESC);
         CREATE INDEX IF NOT EXISTS idx_registrations_created ON registrations(created_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_contacts_school_created ON contacts(school, created_at DESC);
         CREATE INDEX IF NOT EXISTS idx_contacts_created ON contacts(created_at DESC);
       `);
 
@@ -234,6 +251,7 @@ export class PostgresAdapter implements DbAdapter {
         await this.seedData(client);
       } else {
         await this.syncMajorsCatalog(client);
+        await this.syncMultiSchoolNews(client);
         // Backfill search_text on existing rows for pg_trgm index coverage
         const unaccentExprNews = this.unaccentEnabled
           ? "lower(unaccent(coalesce(title,'') || ' ' || coalesce(summary,'')))"
@@ -255,31 +273,41 @@ export class PostgresAdapter implements DbAdapter {
 
   private async syncMajorsCatalog(client: pg.PoolClient): Promise<void> {
     const textExprM = this.unaccentEnabled
-      ? "lower(unaccent(coalesce($2,'') || ' ' || coalesce($3,'') || ' ' || coalesce($8,'')))"
-      : "lower(coalesce($2,'') || ' ' || coalesce($3,'') || ' ' || coalesce($8,''))";
+      ? "lower(unaccent(coalesce($3,'') || ' ' || coalesce($4,'') || ' ' || coalesce($9,'')))"
+      : "lower(coalesce($3,'') || ' ' || coalesce($4,'') || ' ' || coalesce($9,''))";
+
+    const allMajors = [
+      ...SEED_MAJORS.map((m) => ({ ...m, school: 'ctech' as SchoolCode })),
+      ...SEED_UTECH_MAJORS,
+      ...SEED_THPT_MAJORS,
+    ];
 
     await client.query('BEGIN');
     try {
-      for (const m of SEED_MAJORS) {
+      for (const m of allMajors) {
         await client.query(
           `INSERT INTO majors
-            (slug, name, group_name, faculty_name, degree, duration, tuition, description, image_url, curriculum_json, career_paths_json, search_text, search_tsv)
+            (school, slug, name, group_name, faculty_name, degree, duration, tuition, description, image_url, curriculum_json, career_paths_json, search_text, search_tsv)
            VALUES
-            ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
+            ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,
              ${textExprM},
              to_tsvector('simple', ${textExprM}))
            ON CONFLICT (slug) DO UPDATE SET
+             school = EXCLUDED.school,
              name = EXCLUDED.name,
              group_name = EXCLUDED.group_name,
              faculty_name = EXCLUDED.faculty_name,
              degree = EXCLUDED.degree,
              duration = EXCLUDED.duration,
+             tuition = EXCLUDED.tuition,
              description = EXCLUDED.description,
+             image_url = EXCLUDED.image_url,
              curriculum_json = EXCLUDED.curriculum_json,
              career_paths_json = EXCLUDED.career_paths_json,
              search_text = EXCLUDED.search_text,
              search_tsv = EXCLUDED.search_tsv`,
           [
+            m.school,
             m.slug,
             m.name,
             m.group_name,
@@ -301,43 +329,48 @@ export class PostgresAdapter implements DbAdapter {
     }
   }
 
+  private async syncMultiSchoolNews(client: pg.PoolClient): Promise<void> {
+    const textExprN = this.unaccentEnabled
+      ? "lower(unaccent(coalesce($3,'') || ' ' || coalesce($6,'')))"
+      : "lower(coalesce($3,'') || ' ' || coalesce($6,''))";
+
+    const allNews = [
+      ...SEED_NEWS.map((n) => ({ ...n, school: 'ctech' as SchoolCode })),
+      ...SEED_UTECH_NEWS,
+      ...SEED_THPT_NEWS,
+    ];
+
+    await client.query('BEGIN');
+    try {
+      for (const n of allNews) {
+        await client.query(
+          `INSERT INTO news (school, slug, title, category, published_at, summary, content, image_url, search_text, search_tsv)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8,
+             ${textExprN},
+             to_tsvector('simple', ${textExprN}))
+           ON CONFLICT (slug) DO UPDATE SET
+             school = EXCLUDED.school`,
+          [n.school, n.slug, n.title, n.category, n.published_at, n.summary, n.content, n.image_url]
+        );
+      }
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    }
+  }
+
   private async seedRemainingTables(_client: pg.PoolClient): Promise<void> {
     // Reserved for future incremental seed tables without wiping existing rows
   }
 
   private async seedData(client: pg.PoolClient): Promise<void> {
-    console.log('🌱 Seeding 34 CTECH majors & portal data into PostgreSQL...');
+    console.log('🌱 Seeding CTECH / UTECH / THPT Hà Nội multi-school data into PostgreSQL...');
+    await this.syncMajorsCatalog(client);
+    await this.syncMultiSchoolNews(client);
+
     await client.query('BEGIN');
     try {
-      const textExprM = this.unaccentEnabled
-        ? "lower(unaccent(coalesce($2,'') || ' ' || coalesce($3,'') || ' ' || coalesce($8,'')))"
-        : "lower(coalesce($2,'') || ' ' || coalesce($3,'') || ' ' || coalesce($8,''))";
-
-      for (const m of SEED_MAJORS) {
-        await client.query(
-          `INSERT INTO majors
-            (slug, name, group_name, faculty_name, degree, duration, tuition, description, image_url, curriculum_json, career_paths_json, search_text, search_tsv)
-           VALUES
-            ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
-             ${textExprM},
-             to_tsvector('simple', ${textExprM}))
-           ON CONFLICT (slug) DO NOTHING`,
-          [
-            m.slug,
-            m.name,
-            m.group_name,
-            m.faculty_name,
-            m.degree,
-            m.duration,
-            m.tuition,
-            m.description,
-            m.image_url,
-            JSON.stringify(m.curriculum),
-            JSON.stringify(m.career_paths),
-          ]
-        );
-      }
-
       const lecCount = await client.query<{ count: string }>(
         'SELECT COUNT(*)::text as count FROM lecturers'
       );
@@ -362,26 +395,6 @@ export class PostgresAdapter implements DbAdapter {
         }
       }
 
-      const newsCount = await client.query<{ count: string }>(
-        'SELECT COUNT(*)::text as count FROM news'
-      );
-      if (Number(newsCount.rows[0]?.count || 0) === 0) {
-        const textExprN = this.unaccentEnabled
-          ? "lower(unaccent(coalesce($2,'') || ' ' || coalesce($5,'')))"
-          : "lower(coalesce($2,'') || ' ' || coalesce($5,''))";
-
-        for (const n of SEED_NEWS) {
-          await client.query(
-            `INSERT INTO news (slug, title, category, published_at, summary, content, image_url, search_text, search_tsv)
-             VALUES ($1, $2, $3, $4, $5, $6, $7,
-               ${textExprN},
-               to_tsvector('simple', ${textExprN}))
-             ON CONFLICT (slug) DO NOTHING`,
-            [n.slug, n.title, n.category, n.published_at, n.summary, n.content, n.image_url]
-          );
-        }
-      }
-
       for (const [key, value] of Object.entries(SEED_SETTINGS)) {
         await client.query(
           'INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING',
@@ -390,16 +403,21 @@ export class PostgresAdapter implements DbAdapter {
       }
 
       await client.query('COMMIT');
-      console.log('✅ PostgreSQL initial seed complete (34 CTECH majors).');
+      console.log('✅ PostgreSQL initial multi-school seed complete (CTECH + UTECH + THPT Hà Nội).');
     } catch (err) {
       await client.query('ROLLBACK');
       throw err;
     }
   }
 
-  async getMajors(opts: { search?: string; group?: string } = {}): Promise<MajorRow[]> {
+  async getMajors(opts: { search?: string; group?: string; school?: SchoolFilter } = {}): Promise<MajorRow[]> {
     const conditions: string[] = [];
     const params: unknown[] = [];
+
+    if (opts.school && opts.school !== 'all') {
+      params.push(opts.school);
+      conditions.push(`school = $${params.length}`);
+    }
 
     if (opts.search && opts.search.trim()) {
       params.push(`%${opts.search.trim()}%`);
@@ -418,7 +436,7 @@ export class PostgresAdapter implements DbAdapter {
 
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
     const res = await this.pool.query<RawMajorDbRow>(
-      `SELECT id, slug, name, group_name, faculty_name, degree, duration, tuition, description, image_url, curriculum_json, career_paths_json
+      `SELECT id, school, slug, name, group_name, faculty_name, degree, duration, tuition, description, image_url, curriculum_json, career_paths_json
        FROM majors ${where} ORDER BY id ASC`,
       params
     );
@@ -427,7 +445,7 @@ export class PostgresAdapter implements DbAdapter {
 
   async getMajorBySlug(slug: string): Promise<MajorRow | null> {
     const res = await this.pool.query<RawMajorDbRow>(
-      `SELECT id, slug, name, group_name, faculty_name, degree, duration, tuition, description, image_url, curriculum_json, career_paths_json
+      `SELECT id, school, slug, name, group_name, faculty_name, degree, duration, tuition, description, image_url, curriculum_json, career_paths_json
        FROM majors WHERE slug = $1 LIMIT 1`,
       [slug]
     );
@@ -438,18 +456,26 @@ export class PostgresAdapter implements DbAdapter {
     query?: string;
     embedding?: number[];
     limit?: number;
+    school?: SchoolFilter;
   }): Promise<MajorRow[]> {
     const limit = Math.max(1, Math.min(20, opts.limit || 6));
+    const hasSchoolFilter = Boolean(opts.school && opts.school !== 'all');
 
     if (this.vectorEnabled && Array.isArray(opts.embedding) && opts.embedding.length === 768) {
       const vecStr = `[${opts.embedding.map((n) => Number(n)).join(',')}]`;
+      const params: unknown[] = [vecStr, limit];
+      let schoolCond = '';
+      if (hasSchoolFilter) {
+        params.push(opts.school);
+        schoolCond = `AND school = $${params.length}`;
+      }
       const res = await this.pool.query<RawMajorDbRow>(
-        `SELECT id, slug, name, group_name, faculty_name, degree, duration, tuition, description, image_url, curriculum_json, career_paths_json
+        `SELECT id, school, slug, name, group_name, faculty_name, degree, duration, tuition, description, image_url, curriculum_json, career_paths_json
          FROM majors
-         WHERE embedding IS NOT NULL
+         WHERE embedding IS NOT NULL ${schoolCond}
          ORDER BY embedding <=> $1::vector ASC
          LIMIT $2`,
-        [vecStr, limit]
+        params
       );
       if (res.rows.length > 0) {
         return res.rows.map(mapMajorRow);
@@ -461,29 +487,46 @@ export class PostgresAdapter implements DbAdapter {
       const term = `%${q}%`;
       const normExpr = this.unaccentEnabled ? 'unaccent($1)' : '$1';
       const normLikeExpr = this.unaccentEnabled ? 'unaccent($2)' : '$2';
+      const params: unknown[] = [q, term, limit];
+      let schoolCond = '';
+      if (hasSchoolFilter) {
+        params.push(opts.school);
+        schoolCond = `AND school = $${params.length}`;
+      }
 
       const res = await this.pool.query<RawMajorDbRow>(
-        `SELECT id, slug, name, group_name, faculty_name, degree, duration, tuition, description, image_url, curriculum_json, career_paths_json
+        `SELECT id, school, slug, name, group_name, faculty_name, degree, duration, tuition, description, image_url, curriculum_json, career_paths_json
          FROM majors
-         WHERE (search_tsv @@ plainto_tsquery('simple', ${normExpr}) OR search_text ILIKE ${normLikeExpr})
+         WHERE (search_tsv @@ plainto_tsquery('simple', ${normExpr}) OR search_text ILIKE ${normLikeExpr}) ${schoolCond}
          ORDER BY ts_rank(search_tsv, plainto_tsquery('simple', ${normExpr})) DESC, id ASC
          LIMIT $3`,
-        [q, term, limit]
+        params
       );
       return res.rows.map(mapMajorRow);
     }
 
+    const params: unknown[] = [limit];
+    let schoolWhere = '';
+    if (hasSchoolFilter) {
+      params.push(opts.school);
+      schoolWhere = `WHERE school = $${params.length}`;
+    }
     const res = await this.pool.query<RawMajorDbRow>(
-      `SELECT id, slug, name, group_name, faculty_name, degree, duration, tuition, description, image_url, curriculum_json, career_paths_json
-       FROM majors ORDER BY id ASC LIMIT $1`,
-      [limit]
+      `SELECT id, school, slug, name, group_name, faculty_name, degree, duration, tuition, description, image_url, curriculum_json, career_paths_json
+       FROM majors ${schoolWhere} ORDER BY id ASC LIMIT $1`,
+      params
     );
     return res.rows.map(mapMajorRow);
   }
 
-  async getNews(opts: { search?: string; category?: string } = {}): Promise<NewsRow[]> {
+  async getNews(opts: { search?: string; category?: string; school?: SchoolFilter } = {}): Promise<NewsRow[]> {
     const conditions: string[] = [];
     const params: unknown[] = [];
+
+    if (opts.school && opts.school !== 'all') {
+      params.push(opts.school);
+      conditions.push(`school = $${params.length}`);
+    }
 
     if (opts.search && opts.search.trim()) {
       params.push(`%${opts.search.trim()}%`);
@@ -502,7 +545,7 @@ export class PostgresAdapter implements DbAdapter {
 
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
     const res = await this.pool.query<NewsRow>(
-      `SELECT id, slug, title, category, published_at, summary, content, image_url
+      `SELECT id, school, slug, title, category, published_at, summary, content, image_url
        FROM news ${where} ORDER BY published_at DESC, id DESC`,
       params
     );
@@ -513,15 +556,15 @@ export class PostgresAdapter implements DbAdapter {
     slug: string
   ): Promise<{ data: NewsRow; related: Partial<NewsRow>[] } | null> {
     const res = await this.pool.query<NewsRow>(
-      'SELECT id, slug, title, category, published_at, summary, content, image_url FROM news WHERE slug = $1 LIMIT 1',
+      'SELECT id, school, slug, title, category, published_at, summary, content, image_url FROM news WHERE slug = $1 LIMIT 1',
       [slug]
     );
     const row = res.rows[0];
     if (!row) return null;
 
     const relRes = await this.pool.query<Partial<NewsRow>>(
-      'SELECT id, slug, title, category, published_at, image_url FROM news WHERE slug != $1 ORDER BY published_at DESC LIMIT 3',
-      [slug]
+      'SELECT id, school, slug, title, category, published_at, image_url FROM news WHERE slug != $1 AND school = $2 ORDER BY published_at DESC LIMIT 3',
+      [slug, row.school]
     );
     return { data: row, related: relRes.rows };
   }
@@ -559,6 +602,7 @@ export class PostgresAdapter implements DbAdapter {
   }
 
   async createRegistration(input: {
+    school: SchoolCode;
     full_name: string;
     phone: string;
     email: string;
@@ -567,10 +611,11 @@ export class PostgresAdapter implements DbAdapter {
     notes: string;
   }): Promise<{ id: number }> {
     const res = await this.pool.query<{ id: number }>(
-      `INSERT INTO registrations (full_name, phone, email, major_interest, graduation_year, notes, status)
-       VALUES ($1, $2, $3, $4, $5, $6, 'NEW')
+      `INSERT INTO registrations (school, full_name, phone, email, major_interest, graduation_year, notes, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'NEW')
        RETURNING id`,
       [
+        input.school,
         input.full_name,
         input.phone,
         input.email,
@@ -586,18 +631,28 @@ export class PostgresAdapter implements DbAdapter {
     page?: number;
     limit?: number;
     maxRows?: number;
+    school?: SchoolCode;
   }): Promise<{ rows: Record<string, unknown>[]; total?: number }> {
+    const school = opts?.school;
+    const whereClause = school ? 'WHERE school = $1' : '';
+
     if (opts?.page !== undefined || opts?.limit !== undefined) {
       const limitNum = opts.limit ?? 20;
       const pageNum = opts.page ?? 1;
       const offset = (pageNum - 1) * limitNum;
 
+      const countParams: unknown[] = school ? [school] : [];
+      const rowsParams: unknown[] = school ? [school, limitNum, offset] : [limitNum, offset];
+      const rowsSql = school
+        ? 'SELECT * FROM registrations WHERE school = $1 ORDER BY id DESC LIMIT $2 OFFSET $3'
+        : 'SELECT * FROM registrations ORDER BY id DESC LIMIT $1 OFFSET $2';
+
       const [countRes, rowsRes] = await Promise.all([
-        this.pool.query<{ total: string }>('SELECT COUNT(*)::text as total FROM registrations'),
-        this.pool.query<Record<string, unknown>>(
-          'SELECT * FROM registrations ORDER BY id DESC LIMIT $1 OFFSET $2',
-          [limitNum, offset]
+        this.pool.query<{ total: string }>(
+          `SELECT COUNT(*)::text as total FROM registrations ${whereClause}`,
+          countParams
         ),
+        this.pool.query<Record<string, unknown>>(rowsSql, rowsParams),
       ]);
       return {
         rows: rowsRes.rows,
@@ -606,10 +661,11 @@ export class PostgresAdapter implements DbAdapter {
     }
 
     const cap = Math.max(1, Math.min(5000, opts?.maxRows ?? 500));
-    const res = await this.pool.query<Record<string, unknown>>(
-      'SELECT * FROM registrations ORDER BY id DESC LIMIT $1',
-      [cap]
-    );
+    const params: unknown[] = school ? [school, cap] : [cap];
+    const sql = school
+      ? 'SELECT * FROM registrations WHERE school = $1 ORDER BY id DESC LIMIT $2'
+      : 'SELECT * FROM registrations ORDER BY id DESC LIMIT $1';
+    const res = await this.pool.query<Record<string, unknown>>(sql, params);
     return { rows: res.rows };
   }
 
@@ -618,6 +674,7 @@ export class PostgresAdapter implements DbAdapter {
   }
 
   async createContact(input: {
+    school: SchoolCode;
     full_name: string;
     email: string;
     phone: string;
@@ -625,10 +682,10 @@ export class PostgresAdapter implements DbAdapter {
     message: string;
   }): Promise<{ id: number }> {
     const res = await this.pool.query<{ id: number }>(
-      `INSERT INTO contacts (full_name, email, phone, subject, message)
-       VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO contacts (school, full_name, email, phone, subject, message)
+       VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING id`,
-      [input.full_name, input.email, input.phone, input.subject, input.message]
+      [input.school, input.full_name, input.email, input.phone, input.subject, input.message]
     );
     return { id: res.rows[0].id };
   }
@@ -637,18 +694,28 @@ export class PostgresAdapter implements DbAdapter {
     page?: number;
     limit?: number;
     maxRows?: number;
+    school?: SchoolCode;
   }): Promise<{ rows: Record<string, unknown>[]; total?: number }> {
+    const school = opts?.school;
+    const whereClause = school ? 'WHERE school = $1' : '';
+
     if (opts?.page !== undefined || opts?.limit !== undefined) {
       const limitNum = opts.limit ?? 20;
       const pageNum = opts.page ?? 1;
       const offset = (pageNum - 1) * limitNum;
 
+      const countParams: unknown[] = school ? [school] : [];
+      const rowsParams: unknown[] = school ? [school, limitNum, offset] : [limitNum, offset];
+      const rowsSql = school
+        ? 'SELECT * FROM contacts WHERE school = $1 ORDER BY id DESC LIMIT $2 OFFSET $3'
+        : 'SELECT * FROM contacts ORDER BY id DESC LIMIT $1 OFFSET $2';
+
       const [countRes, rowsRes] = await Promise.all([
-        this.pool.query<{ total: string }>('SELECT COUNT(*)::text as total FROM contacts'),
-        this.pool.query<Record<string, unknown>>(
-          'SELECT * FROM contacts ORDER BY id DESC LIMIT $1 OFFSET $2',
-          [limitNum, offset]
+        this.pool.query<{ total: string }>(
+          `SELECT COUNT(*)::text as total FROM contacts ${whereClause}`,
+          countParams
         ),
+        this.pool.query<Record<string, unknown>>(rowsSql, rowsParams),
       ]);
       return {
         rows: rowsRes.rows,
@@ -657,10 +724,11 @@ export class PostgresAdapter implements DbAdapter {
     }
 
     const cap = Math.max(1, Math.min(5000, opts?.maxRows ?? 500));
-    const res = await this.pool.query<Record<string, unknown>>(
-      'SELECT * FROM contacts ORDER BY id DESC LIMIT $1',
-      [cap]
-    );
+    const params: unknown[] = school ? [school, cap] : [cap];
+    const sql = school
+      ? 'SELECT * FROM contacts WHERE school = $1 ORDER BY id DESC LIMIT $2'
+      : 'SELECT * FROM contacts ORDER BY id DESC LIMIT $1';
+    const res = await this.pool.query<Record<string, unknown>>(sql, params);
     return { rows: res.rows };
   }
 

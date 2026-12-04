@@ -1,9 +1,19 @@
 import { Router, type Request, type Response } from 'express';
 import { dbAdapter } from '../db.js';
+import { SCHOOL_META, VALID_SCHOOLS } from '../schools.js';
 import { apiCache } from '../utils/cache.js';
 import { sendPreSerializedJson } from '../middleware/httpCache.js';
 
 export const generalRouter = Router();
+
+// GET supported schools metadata (CTECH · UTECH · THPT Hà Nội)
+generalRouter.get('/schools', (_req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+  res.json({
+    success: true,
+    data: VALID_SCHOOLS.map((code) => SCHOOL_META[code]),
+  });
+});
 
 // GET lecturers
 generalRouter.get('/lecturers', async (req: Request, res: Response) => {
