@@ -1,10 +1,13 @@
 import pg from 'pg';
-import type {
-  DbAdapter,
-  LecturerRow,
-  MajorRow,
-  NewsRow,
-  ReviewRow,
+import {
+  buildAnalyticsDayBuckets,
+  type DbAdapter,
+  type FlipbookAnalyticsSummary,
+  type FlipbookEventInput,
+  type LecturerRow,
+  type MajorRow,
+  type NewsRow,
+  type ReviewRow,
 } from './adapter.js';
 import {
   SEED_LECTURERS,
@@ -198,6 +201,19 @@ export class PostgresAdapter implements DbAdapter {
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
 
+        CREATE TABLE IF NOT EXISTS flipbook_events (
+          id SERIAL PRIMARY KEY,
+          school TEXT NOT NULL DEFAULT 'ctech',
+          session_id TEXT NOT NULL,
+          event_type TEXT NOT NULL,
+          page_num INTEGER NOT NULL DEFAULT 1,
+          target_label TEXT NOT NULL DEFAULT '',
+          duration_ms INTEGER NOT NULL DEFAULT 0,
+          device_type TEXT NOT NULL DEFAULT 'desktop',
+          ref_code TEXT NOT NULL DEFAULT '',
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+
         ALTER TABLE majors ADD COLUMN IF NOT EXISTS school TEXT NOT NULL DEFAULT 'ctech';
         ALTER TABLE majors ADD COLUMN IF NOT EXISTS search_text TEXT;
         ALTER TABLE news ADD COLUMN IF NOT EXISTS school TEXT NOT NULL DEFAULT 'ctech';
@@ -215,9 +231,12 @@ export class PostgresAdapter implements DbAdapter {
         CREATE INDEX IF NOT EXISTS idx_reviews_role ON reviews(role_type);
         CREATE INDEX IF NOT EXISTS idx_registrations_status_created ON registrations(status, created_at DESC);
         CREATE INDEX IF NOT EXISTS idx_registrations_school_created ON registrations(school, created_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_registrations_dedup ON registrations(school, phone, created_at DESC);
         CREATE INDEX IF NOT EXISTS idx_registrations_created ON registrations(created_at DESC);
         CREATE INDEX IF NOT EXISTS idx_contacts_school_created ON contacts(school, created_at DESC);
         CREATE INDEX IF NOT EXISTS idx_contacts_created ON contacts(created_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_fb_events_school_created ON flipbook_events(school, created_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_fb_events_created ON flipbook_events(created_at DESC);
       `);
 
       if (this.trgmEnabled) {
@@ -627,6 +646,27 @@ export class PostgresAdapter implements DbAdapter {
     return { id: res.rows[0].id };
   }
 
+  async findRecentRegistration(input: {
+    school: SchoolCode;
+    phone: string;
+    major_interest: string;
+    withinMinutes: number;
+  }): Promise<{ id: number } | null> {
+    const safeMinutes = Math.max(1, Math.min(1440, Math.floor(input.withinMinutes)));
+    const res = await this.pool.query<{ id: number }>(
+      `SELECT id
+       FROM registrations
+       WHERE school = $1
+         AND phone = $2
+         AND major_interest = $3
+         AND created_at >= NOW() - ($4::int * INTERVAL '1 minute')
+       ORDER BY id DESC
+       LIMIT 1`,
+      [input.school, input.phone, input.major_interest, safeMinutes]
+    );
+    return res.rows[0] ? { id: res.rows[0].id } : null;
+  }
+
   async getRegistrations(opts?: {
     page?: number;
     limit?: number;
@@ -730,6 +770,152 @@ export class PostgresAdapter implements DbAdapter {
       : 'SELECT * FROM contacts ORDER BY id DESC LIMIT $1';
     const res = await this.pool.query<Record<string, unknown>>(sql, params);
     return { rows: res.rows };
+  }
+
+  async recordFlipbookEvent(input: FlipbookEventInput): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO flipbook_events (school, session_id, event_type, page_num, target_label, duration_ms, device_type, ref_code)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [
+        input.school,
+        input.session_id,
+        input.event_type,
+        input.page_num,
+        input.target_label,
+        input.duration_ms,
+        input.device_type,
+        input.ref_code,
+      ]
+    );
+  }
+
+  async getFlipbookAnalyticsSummary(opts: {
+    school: SchoolFilter;
+    days: number;
+  }): Promise<FlipbookAnalyticsSummary> {
+    const safeDays = Math.max(1, Math.min(30, opts.days || 7));
+    const hasSchool = opts.school !== 'all';
+    const baseWhere = hasSchool
+      ? 'WHERE created_at >= NOW() - make_interval(days => $1) AND school = $2'
+      : 'WHERE created_at >= NOW() - make_interval(days => $1)';
+    const baseParams: unknown[] = hasSchool ? [safeDays, opts.school] : [safeDays];
+
+    const [aggRes, bySchoolRes, dailyRes, topPagesRes, topRefsRes] = await Promise.all([
+      this.pool.query<{
+        total_opens: number;
+        unique_sessions: number;
+        total_page_views: number;
+        total_cta_clicks: number;
+        total_slide_modes: number;
+        avg_ms: number;
+        mobile_sessions: number;
+        desktop_sessions: number;
+      }>(
+        `SELECT
+           COUNT(*) FILTER (WHERE event_type = 'book_open')::int AS total_opens,
+           COUNT(DISTINCT session_id)::int AS unique_sessions,
+           COUNT(*) FILTER (WHERE event_type = 'page_view')::int AS total_page_views,
+           COUNT(*) FILTER (WHERE event_type = 'cta_click')::int AS total_cta_clicks,
+           COUNT(*) FILTER (WHERE event_type = 'slide_mode')::int AS total_slide_modes,
+           COALESCE(AVG(duration_ms) FILTER (WHERE event_type = 'page_view' AND duration_ms > 0), 0)::float8 AS avg_ms,
+           COUNT(DISTINCT session_id) FILTER (WHERE device_type = 'mobile')::int AS mobile_sessions,
+           COUNT(DISTINCT session_id) FILTER (WHERE device_type = 'desktop')::int AS desktop_sessions
+         FROM flipbook_events
+         ${baseWhere}`,
+        baseParams
+      ),
+      this.pool.query<{ school: string; opens: number }>(
+        `SELECT school, COUNT(*) FILTER (WHERE event_type = 'book_open')::int AS opens
+         FROM flipbook_events
+         WHERE created_at >= NOW() - make_interval(days => $1)
+         GROUP BY school`,
+        [safeDays]
+      ),
+      this.pool.query<{ day_key: string; opens: number; views: number }>(
+        `SELECT
+           to_char(created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS day_key,
+           COUNT(*) FILTER (WHERE event_type = 'book_open')::int AS opens,
+           COUNT(*) FILTER (WHERE event_type = 'page_view')::int AS views
+         FROM flipbook_events
+         ${baseWhere}
+         GROUP BY day_key`,
+        baseParams
+      ),
+      this.pool.query<{
+        school: string;
+        page_num: number;
+        label: string;
+        views: number;
+        avg_sec: number;
+      }>(
+        `SELECT
+           school,
+           page_num,
+           COALESCE(NULLIF(MAX(target_label), ''), 'Trang ' || page_num::text) AS label,
+           COUNT(*)::int AS views,
+           ROUND(COALESCE(AVG(NULLIF(duration_ms, 0)), 0) / 1000.0)::int AS avg_sec
+         FROM flipbook_events
+         ${baseWhere} AND event_type = 'page_view'
+         GROUP BY school, page_num
+         ORDER BY views DESC, avg_sec DESC
+         LIMIT 8`,
+        baseParams
+      ),
+      this.pool.query<{ ref_code: string; opens: number }>(
+        `SELECT ref_code, COUNT(*)::int AS opens
+         FROM flipbook_events
+         ${baseWhere} AND event_type = 'book_open' AND ref_code <> ''
+         GROUP BY ref_code
+         ORDER BY opens DESC
+         LIMIT 5`,
+        baseParams
+      ),
+    ]);
+
+    const agg = aggRes.rows[0];
+    const bySchool: Record<SchoolCode, number> = { ctech: 0, utech: 0, thpt: 0 };
+    for (const row of bySchoolRes.rows) {
+      const code = parseSchoolParam(row.school, 'ctech');
+      bySchool[code] = Number(row.opens || 0);
+    }
+
+    const buckets = buildAnalyticsDayBuckets(safeDays);
+    const bucketMap = new Map(buckets.map((b) => [b.date, b]));
+    for (const row of dailyRes.rows) {
+      const bucket = bucketMap.get(row.day_key);
+      if (bucket) {
+        bucket.opens = Number(row.opens || 0);
+        bucket.views = Number(row.views || 0);
+      }
+    }
+
+    return {
+      days: safeDays,
+      school: opts.school,
+      totalOpens: Number(agg?.total_opens || 0),
+      uniqueSessions: Number(agg?.unique_sessions || 0),
+      totalPageViews: Number(agg?.total_page_views || 0),
+      totalCtaClicks: Number(agg?.total_cta_clicks || 0),
+      totalSlideModes: Number(agg?.total_slide_modes || 0),
+      avgDurationSec: Math.round(Number(agg?.avg_ms || 0) / 1000),
+      devices: {
+        mobile: Number(agg?.mobile_sessions || 0),
+        desktop: Number(agg?.desktop_sessions || 0),
+      },
+      bySchool,
+      dailyOpens: buckets,
+      topPages: topPagesRes.rows.map((r) => ({
+        school: parseSchoolParam(r.school, 'ctech'),
+        pageNum: Number(r.page_num || 1),
+        label: r.label,
+        views: Number(r.views || 0),
+        avgDurationSec: Number(r.avg_sec || 0),
+      })),
+      topRefs: topRefsRes.rows.map((r) => ({
+        refCode: r.ref_code,
+        opens: Number(r.opens || 0),
+      })),
+    };
   }
 
   getPoolStats(): Record<string, number | string> {

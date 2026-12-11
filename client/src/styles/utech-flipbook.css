@@ -716,203 +716,136 @@
   line-height: 1.5;
 }
 
-/* 5. 3D Book-Riffle Intro Overlay (.fb-riffle-*) — runs after Preload finishes */
-.fb-riffle-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(244, 249, 246, 0.92);
-  backdrop-filter: blur(8px);
-  cursor: pointer;
-  transition: opacity 0.26s ease;
+/* Quick Registration Modal inside UTECH Flipbook */
+.ut-reg-card {
+  max-width: 560px;
 }
 
-.fb-riffle-overlay.is-exiting {
+.ut-reg-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  margin-bottom: 12px;
+}
+
+.ut-reg-alert.is-success {
+  background: #e8f7ee;
+  border: 1px solid #75d19a;
+  color: #07593c;
+}
+
+.ut-reg-alert.is-success p {
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  color: #15533a;
+}
+
+.ut-reg-alert.is-error {
+  background: #fdeeed;
+  border: 1px solid #f59b95;
+  color: #b42318;
+  align-items: center;
+}
+
+.ut-reg-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
   opacity: 0;
   pointer-events: none;
 }
 
-.fb-riffle-stage {
-  perspective: 1800px;
-  width: clamp(250px, 32vw, 370px);
-  aspect-ratio: 3 / 4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.fb-riffle-book {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  animation: fbRiffleEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-  filter: drop-shadow(0 28px 46px rgba(5, 51, 37, 0.24));
-}
-
-@keyframes fbRiffleEnter {
-  from {
-    opacity: 0;
-    transform: scale(0.92) translateY(14px) rotateY(-8deg);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0) rotateY(0deg);
-  }
-}
-
-.fb-riffle-spine {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: -7px;
-  width: 12px;
-  border-radius: 6px 0 0 6px;
-  background: linear-gradient(90deg, #04281d, #0a6b48 65%, #06402d);
-  z-index: 0;
-}
-
-.fb-riffle-base-page,
-.fb-riffle-leaf {
-  position: absolute;
-  inset: 0;
-  border-radius: 4px 16px 16px 4px;
-  transform-origin: left center;
-  backface-visibility: hidden;
-  will-change: transform, opacity;
-}
-
-.fb-riffle-base-page {
-  background: linear-gradient(155deg, #063d2d 0%, #0a6344 58%, #04281d 100%);
-  border: 1.5px solid rgba(249, 198, 64, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-}
-
-.fb-riffle-leaf {
-  background: linear-gradient(135deg, #ffffff 0%, #f4faf6 100%);
-  border: 1px solid #d5e6dc;
-  box-shadow: inset 12px 0 20px rgba(7, 63, 48, 0.06), 0 8px 22px rgba(7, 63, 48, 0.14);
-  transform: rotateY(-176deg);
-  opacity: 0;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  animation: fbRiffleLeaf var(--leaf-dur, 420ms) cubic-bezier(0.22, 1, 0.36, 1)
-    var(--leaf-delay, 0ms) forwards;
-}
-
-.fb-riffle-leaf.is-cover {
-  background: linear-gradient(155deg, #063d2d 0%, #0a6344 58%, #04281d 100%);
-  border: 1.5px solid rgba(249, 198, 64, 0.68);
-  box-shadow: inset 12px 0 22px rgba(0, 0, 0, 0.24), 0 16px 36px rgba(5, 51, 37, 0.28);
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-}
-
-@keyframes fbRiffleLeaf {
-  0% {
-    transform: rotateY(-176deg);
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  100% {
-    transform: rotateY(0deg);
-    opacity: 1;
-  }
-}
-
-.fb-riffle-cover-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 14px;
-}
-
-.fb-riffle-kicker {
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  color: #f9c640;
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(249, 198, 64, 0.42);
-  background: rgba(249, 198, 64, 0.1);
-}
-
-.fb-riffle-logo-wrap {
-  width: 96px;
-  height: 96px;
-  border-radius: 22px;
-  background: #ffffff;
-  padding: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28), 0 0 0 2px rgba(249, 198, 64, 0.6);
-}
-
-.fb-riffle-logo-wrap img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-}
-
-.fb-riffle-title {
-  font-size: 1.3rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #ffffff;
-}
-
-.fb-riffle-mock-page {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  height: 100%;
-}
-
-.fb-riffle-mock-bar {
-  height: 18px;
-  width: 62%;
-  border-radius: 6px;
-  background: linear-gradient(90deg, #08734d, #269168);
-  opacity: 0.25;
-}
-
-.fb-riffle-mock-cols {
+.ut-reg-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
 }
 
-.fb-riffle-mock-block {
-  border-radius: 10px;
-  background: linear-gradient(160deg, #e5f2eb, #d4e8dd);
+.ut-reg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.fb-riffle-mock-lines {
-  border-radius: 10px;
-  background: repeating-linear-gradient(
-    to bottom,
-    #dcebe3 0px,
-    #dcebe3 10px,
-    transparent 10px,
-    transparent 20px
-  );
+.ut-reg-field.is-full {
+  grid-column: 1 / -1;
 }
 
-.fb-riffle-mock-lines.short {
-  height: 64px;
-  border-radius: 8px;
+.ut-reg-field label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0b3a29;
+}
+
+.ut-reg-field input,
+.ut-reg-field select,
+.ut-reg-field textarea {
+  width: 100%;
+  border: 1px solid #c9ded2;
+  background: #f9fcfa;
+  color: #0b291e;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ut-reg-field input:focus,
+.ut-reg-field select:focus,
+.ut-reg-field textarea:focus {
+  border-color: #08734d;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(8, 115, 77, 0.14);
+}
+
+.ut-reg-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e2ece6;
+}
+
+.ut-reg-cancel {
+  border: 1px solid #d1e2d8;
+  background: #f4faf6;
+  color: #164432;
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ut-reg-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #065a3c;
+  background: linear-gradient(135deg, #08734d, #055237);
+  color: #ffffff;
+  padding: 8px 18px;
+  border-radius: 9px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ut-reg-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .ut-reg-grid {
+    grid-template-columns: 1fr;
+  }
 }

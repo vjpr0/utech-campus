@@ -3,16 +3,27 @@ import { dbAdapter } from '../db.js';
 import { SCHOOL_META, parseOptionalSchoolFilter, parseSchoolParam } from '../schools.js';
 import { apiCache } from '../utils/cache.js';
 import { buildRegistrationsExcelBuffer } from '../utils/excelWorker.js';
+import { sendInternalError } from '../utils/safeError.js';
 import { requireAdminAuth } from '../middleware/auth.js';
-import { createRateLimiter } from '../middleware/rateLimit.js';
+import { checkRateLimitBucket, createRateLimiter } from '../middleware/rateLimit.js';
 
 export const admissionsRouter = Router();
 
-const formSubmitRateLimit = createRateLimiter({
-  keyPrefix: 'admissions-submit',
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Friendly IP limits so 50-100+ students sharing one school WiFi IP are never falsely blocked
+const registerIpRateLimit = createRateLimiter({
+  keyPrefix: 'admissions-register-ip',
   windowSeconds: 10 * 60,
-  maxRequests: 8,
-  message: 'Bạn gửi biểu mẫu quá nhiều lần. Vui lòng thử lại sau ít phút.',
+  maxRequests: 80,
+  message: 'Hệ thống đang tiếp nhận nhiều hồ sơ từ mạng này. Vui lòng thử lại sau ít phút.',
+});
+
+const contactIpRateLimit = createRateLimiter({
+  keyPrefix: 'admissions-contact-ip',
+  windowSeconds: 10 * 60,
+  maxRequests: 30,
+  message: 'Bạn gửi liên hệ quá nhiều lần. Vui lòng thử lại sau ít phút.',
 });
 
 const exportRateLimit = createRateLimiter({
@@ -22,29 +33,78 @@ const exportRateLimit = createRateLimiter({
   message: 'Đang xuất tệp Excel quá nhanh. Vui lòng đợi 1 phút trước khi xuất lại.',
 });
 
+/**
+ * Normalize Vietnamese phone numbers (+84 / 84 prefix -> 0xxxxxxxxx, digits only).
+ * Returns null if invalid.
+ */
+function normalizeVnPhone(raw: string): string | null {
+  let digits = raw.trim().replace(/[\s.\-()]/g, '');
+  if (digits.startsWith('+84')) {
+    digits = `0${digits.slice(3)}`;
+  } else if (digits.startsWith('84') && (digits.length === 11 || digits.length === 12)) {
+    digits = `0${digits.slice(2)}`;
+  }
+  digits = digits.replace(/\D/g, '');
+  if (!/^0[2-9]\d{8,9}$/.test(digits)) {
+    return null;
+  }
+  return digits;
+}
+
+function sanitizeRefCode(raw?: unknown): string {
+  if (typeof raw !== 'string') return '';
+  return raw.trim().replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 40);
+}
+
+function appendRefToNotes(notes: string, refCode: string): string {
+  if (!refCode) return notes.slice(0, 500);
+  const tag = `[REF:${refCode}]`;
+  if (!notes) return tag;
+  if (notes.includes(tag)) return notes.slice(0, 500);
+  const maxNoteLen = Math.max(0, 500 - tag.length - 1);
+  return `${notes.slice(0, maxNoteLen)} ${tag}`.trim();
+}
+
 // POST new student registration (supports school: 'ctech' | 'utech' | 'thpt', defaults to 'ctech')
-admissionsRouter.post('/register', formSubmitRateLimit, async (req: Request, res: Response) => {
-  const { school, full_name, phone, email, major_interest, graduation_year, notes } = req.body as {
-    school?: string;
-    full_name?: string;
-    phone?: string;
-    email?: string;
-    major_interest?: string;
-    graduation_year?: string;
-    notes?: string;
-  };
+admissionsRouter.post('/register', registerIpRateLimit, async (req: Request, res: Response) => {
+  const { school, full_name, phone, email, major_interest, graduation_year, notes, ref_code, website } =
+    req.body as {
+      school?: string;
+      full_name?: string;
+      phone?: string;
+      email?: string;
+      major_interest?: string;
+      graduation_year?: string;
+      notes?: string;
+      ref_code?: string;
+      website?: string;
+    };
   const parsedSchool = parseSchoolParam(school, 'ctech');
 
-  if (!full_name || !phone || !email || !major_interest) {
-    res.status(400).json({
-      success: false,
-      message: 'Vui lòng điền đầy đủ họ tên, số điện thoại, email và ngành học quan tâm!',
+  // Invisible honeypot trap for automated form bots: return silent 200 without DB writes
+  if (typeof website === 'string' && website.trim().length > 0) {
+    res.json({
+      success: true,
+      message: `Đăng ký tư vấn tuyển sinh thành công! Ban tư vấn ${SCHOOL_META[parsedSchool].shortName} sẽ liên hệ sớm nhất.`,
+      data: { id: 0, school: parsedSchool },
     });
     return;
   }
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email.trim())) {
+  const cleanName = typeof full_name === 'string' ? full_name.trim().slice(0, 120) : '';
+  const cleanMajor = typeof major_interest === 'string' ? major_interest.trim().slice(0, 120) : '';
+  const cleanEmail = typeof email === 'string' ? email.trim().slice(0, 120) : '';
+  const rawPhone = typeof phone === 'string' ? phone : '';
+
+  if (!cleanName || !rawPhone.trim() || !cleanMajor) {
+    res.status(400).json({
+      success: false,
+      message: 'Vui lòng điền đầy đủ họ tên, số điện thoại và ngành học quan tâm!',
+    });
+    return;
+  }
+
+  if (cleanEmail.length > 0 && !EMAIL_REGEX.test(cleanEmail)) {
     res.status(400).json({
       success: false,
       message: 'Địa chỉ Email không đúng định dạng!',
@@ -52,23 +112,60 @@ admissionsRouter.post('/register', formSubmitRateLimit, async (req: Request, res
     return;
   }
 
-  if (phone.trim().replace(/\D/g, '').length < 9) {
+  const normalizedPhone = normalizeVnPhone(rawPhone);
+  if (!normalizedPhone) {
     res.status(400).json({
       success: false,
-      message: 'Số điện thoại không hợp lệ (cần ít nhất 9 chữ số)!',
+      message: 'Số điện thoại Việt Nam không hợp lệ (ví dụ: 0912345678)!',
     });
     return;
   }
 
+  // Per-phone burst guard (protects backend while keeping shared school WiFi wide open)
+  const phoneLimit = await checkRateLimitBucket({
+    key: `rl:admissions-phone:${normalizedPhone}`,
+    windowSeconds: 15 * 60,
+    maxRequests: 4,
+  });
+  if (!phoneLimit.allowed) {
+    res.setHeader('Retry-After', String(phoneLimit.retryAfter));
+    res.status(429).json({
+      success: false,
+      message: `Số điện thoại này vừa gửi quá nhiều lượt. Vui lòng thử lại sau ${Math.ceil(phoneLimit.retryAfter / 60)} phút.`,
+    });
+    return;
+  }
+
+  const cleanRef = sanitizeRefCode(ref_code);
+  const cleanNotes = appendRefToNotes(typeof notes === 'string' ? notes.trim() : '', cleanRef);
+  const cleanGradYear = graduation_year ? String(graduation_year).trim().slice(0, 10) : '2026';
+
   try {
+    // 10-minute dedup for weak mobile connections (double taps / retries)
+    const existing = await dbAdapter.findRecentRegistration({
+      school: parsedSchool,
+      phone: normalizedPhone,
+      major_interest: cleanMajor,
+      withinMinutes: 10,
+    });
+    if (existing) {
+      res.json({
+        success: true,
+        deduplicated: true,
+        message: `Hồ sơ của bạn đã được hệ thống ghi nhận trước đó. Ban tư vấn ${SCHOOL_META[parsedSchool].shortName} sẽ liên hệ sớm nhất!`,
+        data: { id: existing.id, school: parsedSchool },
+      });
+      return;
+    }
+
     const result = await dbAdapter.createRegistration({
       school: parsedSchool,
-      full_name: String(full_name).trim().slice(0, 120),
-      phone: String(phone).trim().slice(0, 20),
-      email: String(email).trim().slice(0, 120),
-      major_interest: String(major_interest).trim().slice(0, 120),
-      graduation_year: graduation_year ? String(graduation_year).trim().slice(0, 10) : '2026',
-      notes: notes ? String(notes).trim().slice(0, 500) : '',
+      full_name: cleanName,
+      phone: normalizedPhone,
+      email: cleanEmail,
+      major_interest: cleanMajor,
+      graduation_year: cleanGradYear,
+      notes: cleanNotes,
     });
 
     // O(1) namespace version bump (zero SCAN)
@@ -80,7 +177,7 @@ admissionsRouter.post('/register', formSubmitRateLimit, async (req: Request, res
       data: { id: result.id, school: parsedSchool },
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    sendInternalError(res, error, 'admissions:register');
   }
 });
 
@@ -107,8 +204,7 @@ admissionsRouter.get(
       res.setHeader('Cache-Control', 'private, no-store');
       res.send(buffer);
     } catch (error) {
-      const status = (error as { statusCode?: number }).statusCode === 503 ? 503 : 500;
-      res.status(status).json({ success: false, message: (error as Error).message });
+      sendInternalError(res, error, 'admissions:export');
     }
   }
 );
@@ -158,7 +254,7 @@ admissionsRouter.get(
       );
       res.json({ success: true, data: data.rows });
     } catch (error) {
-      res.status(500).json({ success: false, message: (error as Error).message });
+      sendInternalError(res, error, 'admissions:registrations');
     }
   }
 );
@@ -183,27 +279,45 @@ admissionsRouter.put(
       await apiCache.bumpVersion('admissions:registrations');
       res.json({ success: true, message: 'Cập nhật trạng thái thành công' });
     } catch (error) {
-      res.status(500).json({ success: false, message: (error as Error).message });
+      sendInternalError(res, error, 'admissions:updateStatus');
     }
   }
 );
 
 // POST contact inquiry message (supports school: 'ctech' | 'utech' | 'thpt', defaults to 'ctech')
-admissionsRouter.post('/contact', formSubmitRateLimit, async (req: Request, res: Response) => {
-  const { school, full_name, email, phone, subject, message } = req.body as {
+admissionsRouter.post('/contact', contactIpRateLimit, async (req: Request, res: Response) => {
+  const { school, full_name, email, phone, subject, message, website } = req.body as {
     school?: string;
     full_name?: string;
     email?: string;
     phone?: string;
     subject?: string;
     message?: string;
+    website?: string;
   };
   const parsedSchool = parseSchoolParam(school, 'ctech');
+
+  if (typeof website === 'string' && website.trim().length > 0) {
+    res.json({
+      success: true,
+      message: `Cảm ơn bạn đã liên hệ với ${SCHOOL_META[parsedSchool].shortName}. Bộ phận hỗ trợ sẽ phản hồi trong 24 giờ làm việc.`,
+      data: { id: 0, school: parsedSchool },
+    });
+    return;
+  }
 
   if (!full_name || !email || !subject || !message) {
     res.status(400).json({
       success: false,
       message: 'Vui lòng cung cấp đầy đủ họ tên, email, tiêu đề và nội dung tin nhắn!',
+    });
+    return;
+  }
+
+  if (!EMAIL_REGEX.test(String(email).trim())) {
+    res.status(400).json({
+      success: false,
+      message: 'Địa chỉ Email không đúng định dạng!',
     });
     return;
   }
@@ -226,7 +340,7 @@ admissionsRouter.post('/contact', formSubmitRateLimit, async (req: Request, res:
       data: { id: result.id, school: parsedSchool },
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    sendInternalError(res, error, 'admissions:contact');
   }
 });
 
@@ -272,6 +386,6 @@ admissionsRouter.get('/contacts', requireAdminAuth, async (req: Request, res: Re
     );
     res.json({ success: true, data: data.rows });
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    sendInternalError(res, error, 'admissions:contacts');
   }
 });

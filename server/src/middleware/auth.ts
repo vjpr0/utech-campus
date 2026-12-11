@@ -65,6 +65,14 @@ export function verifyAdminToken(token: string): { sub: string; role: string } |
   const parts = token.split('.');
   if (parts.length !== 3) return null;
   const [header, payload, sig] = parts;
+  try {
+    const parsedHeader = JSON.parse(Buffer.from(header, 'base64url').toString('utf8')) as {
+      alg?: string;
+    };
+    if (parsedHeader.alg !== 'HS256') return null;
+  } catch {
+    return null;
+  }
   const signingInput = `${header}.${payload}`;
   const expectedSig = crypto
     .createHmac('sha256', getJwtSecret())

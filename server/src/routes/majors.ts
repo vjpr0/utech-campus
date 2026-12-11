@@ -5,6 +5,7 @@ import { SEED_UTECH_MAJORS } from '../db/seedUtech.js';
 import { SEED_THPT_MAJORS } from '../db/seedThpt.js';
 import { parseCatalogSchoolParam } from '../schools.js';
 import { apiCache } from '../utils/cache.js';
+import { sendInternalError } from '../utils/safeError.js';
 import { sendPreSerializedJson } from '../middleware/httpCache.js';
 import { createRateLimiter } from '../middleware/rateLimit.js';
 
@@ -63,7 +64,7 @@ majorsRouter.get('/', async (req: Request, res: Response) => {
       isSearchQuery ? { isPrivateNoCache: true } : { maxAge: 15, swr: 60 }
     );
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    sendInternalError(res, error, 'majors:list');
   }
 });
 
@@ -114,7 +115,7 @@ majorsRouter.post('/semantic-search', semanticRateLimit, async (req: Request, re
     });
     res.json({ success: true, data, mode: dbAdapter.mode });
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    sendInternalError(res, error, 'majors:semanticSearch');
   }
 });
 
@@ -151,6 +152,6 @@ majorsRouter.get('/:slug', async (req: Request, res: Response) => {
       res.status(404).json({ success: false, message: 'Ngành học không tồn tại' });
       return;
     }
-    res.status(500).json({ success: false, message: (error as Error).message });
+    sendInternalError(res, error, 'majors:bySlug');
   }
 });

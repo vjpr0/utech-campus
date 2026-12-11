@@ -1,6 +1,6 @@
 # CTECH / UTECH Campus — Salekit Flipbook (Hồ sơ bàn giao dự án)
 
-> **Cập nhật lần cuối:** 2026-12-04 (Windows: UTECH Flipbook 24 trang, Multi-School Gateway + Book Riffle 3D, Backend 3 trường CTECH/UTECH/THPT Hà Nội & cập nhật KPI CTECH; Mac: Flipbook V2, mobile/tablet, Portal)  
+> **Cập nhật lần cuối:** 2026-12-11 (Windows: Hoàn thành Chuyên đề 1 Admin CRM + JWT, Chuyên đề 2 Flipbook Analytics, Chuyên đề 3 Tối ưu Wifi/Dedup/Quick-Register/CDN Cache, `/audit` & `/deep-security-audit`)  
 > **Thư mục mã nguồn (Mac):** `/Users/mr.steve/Documents/GitHub/utech-campus`  
 > **Thư mục mã nguồn (Windows):** `c:\Users\Quick\Desktop\it\utech-campus`  
 > **GitHub Repository:** `https://github.com/vjpr0/utech-campus.git` (Private · nhánh `main`)  
@@ -234,6 +234,28 @@
 4. **Cập nhật thanh KPI 34 trang Chuyên ngành CTECH ([SalekitFlipbook.tsx](client/src/pages/SalekitFlipbook.tsx)):**
    - Riêng các ngành đang hiển thị `3 năm` (`Thời gian đào tạo`) được đổi sang **`Từ năm 2` / `Mở khóa thu nhập`** với icon ổ khóa mở (`LockOpen`) giữ nguyên ô tròn vàng và đẩy sang vị trí ngoài cùng bên phải (dồn 2 chỉ số giờ đào tạo & giờ thực hành sang trái). Các ngành khác (`Theo yêu cầu`, v.v.) giữ nguyên như cũ.
 
+### Phiên 2026-12-11 (Windows — Chuyên đề 1 Admin CRM + JWT, Chuyên đề 2 Flipbook Analytics, Chuyên đề 3 Tối ưu Kết nối/UX & Audit/Security Audit)
+
+> **Kim chỉ nam ưu tiên:** **1. Hiệu năng & Kết nối → 2. Trải nghiệm người dùng → 3. Bảo mật nhẹ nhàng (không làm khó thí sinh)**. Tuyệt đối giữ nguyên 100% ảnh gốc `client/public/brochure/` (không nén ảnh) và cô lập layout CTECH.
+
+1. **Chuyên đề 1 — Trang `/admin` 3 trường & Bật chặt JWT (`ADMIN_AUTH_ENFORCED=true`):**
+   - Nâng cấp [AdminDashboard.tsx](client/src/pages/AdminDashboard.tsx), [admin-dashboard.css](client/src/styles/admin-dashboard.css), [apiClient.ts](client/src/utils/apiClient.ts): màn hình Đăng nhập JWT Admin (`POST /api/auth/login`), bộ lọc 3 trường (`CTECH · UTECH · THPT Hà Nội`), 4 thẻ KPI, biểu đồ xu hướng 7 ngày & Top 5 ngành, bảng hồ sơ có tìm kiếm/cập nhật trạng thái/nút Gọi-Zalo-Copy, hộp thư liên hệ, tab System Metrics (`/api/admin/metrics`), và tải Excel qua `Blob` + `Authorization: Bearer`.
+   - Cập nhật [.env.example](.env.example) mặc định `ADMIN_AUTH_ENFORCED=true`.
+
+2. **Chuyên đề 2 — Flipbook Analytics 3 trường ([analytics.ts](server/src/routes/analytics.ts), [flipbookAnalytics.ts](client/src/utils/flipbookAnalytics.ts)):**
+   - Tạo bảng `flipbook_events` trên cả PostgreSQL & SQLite fallback (`POST /api/analytics/flipbook` qua `navigator.sendBeacon` không chặn luồng đọc, lọc thời gian đọc `>= 800ms`, theo dõi `?ref=` / `?utm_source=`).
+   - Bổ sung `GET /api/analytics/summary` (JWT protected + Redis cache 20s) và tab **Analytics Flipbook** (7/30 ngày, lượt mở, phiên, thời gian đọc TB, Mobile vs Desktop, CTA & Slide Mode, Top 8 trang, Top `?ref=` tư vấn viên) trong `AdminDashboard.tsx`.
+   - Gỡ bỏ hoàn toàn hiệu ứng Book Riffle intro (`FlipbookRiffleIntro.tsx` đã xóa) theo chốt thiết kế mới nhất.
+
+3. **Chuyên đề 3 — Tối ưu Hiệu năng Wifi Chung, Chốt Lead Nhanh & Cache CDN Cloudflare Edge:**
+   - **Backend ([admissions.ts](server/src/routes/admissions.ts), [rateLimit.ts](server/src/middleware/rateLimit.ts), [adapter.ts](server/src/db/adapter.ts), [postgres.ts](server/src/db/postgres.ts), [sqliteFallback.ts](server/src/db/sqliteFallback.ts)):** Nới IP Rate Limit cho Wifi chung ngày hội tuyển sinh (`80 req / 10p / IP` cho đăng ký), bổ sung giới hạn nhẹ theo SĐT (`4 req / 15p`), chuẩn hóa SĐT VN (`+84`/`84` → `0...`), Email tùy chọn, chống nộp trùng trong 10 phút (`findRecentRegistration`), gắn `[REF:...]` vào hồ sơ và honeypot ẩn `website`.
+   - **Nginx ([deploy/nginx/nginx.conf](deploy/nginx/nginx.conf)):** Tắt `server_tokens off;`, đưa `/api/schools` vào micro-cache, set `s-maxage=31536000` cho `/brochure/` & `/sounds/` để Cloudflare Edge gánh 100% ảnh gốc không nén, set `no-cache` cho `/index.html`, và bổ sung đủ HTTP Security Headers.
+   - **Frontend UX ([UtechFlipbook.tsx](client/src/pages/UtechFlipbook.tsx), [utech-flipbook.css](client/src/styles/utech-flipbook.css), [Register.tsx](client/src/pages/Register.tsx)):** Thêm Modal đăng ký tư vấn nhanh ngay trong Flipbook UTECH (Trang 24 + Modal Chi tiết ngành) và nâng cấp `/dang-ky` chọn đủ 3 trường (`CTECH · UTECH · THPT Hà Nội`) + tự bắt mã `?ref=`.
+
+4. **Kiểm toán `/audit` & `/deep-security-audit` ([SECURITY_AUDIT.md](SECURITY_AUDIT.md)):**
+   - Vá 2 CVE dependency (`body-parser <1.20.9` ở `server/` và `react-router-dom <7.18.5` ở `client/` → client đạt `0` CVE), kiểm tra `alg === 'HS256'` trên JWT ([auth.ts](server/src/middleware/auth.ts)), tập trung ẩn lỗi 500 trong Production ([safeError.ts](server/src/utils/safeError.ts)), whitelist `?type=` trên `/api/reviews` ([general.ts](server/src/routes/general.ts)), bỏ `any` trong `apiClient.ts`.
+   - Kiểm chứng E2E pass 6/6 trên `http://localhost:8080` và dọn sạch bản ghi test trong PostgreSQL.
+
 ---
 
 ## 3. 🤝 Bàn giao, Hướng dẫn Chạy & Mong muốn gửi tới Đồng đội / Agent Frontend
@@ -245,11 +267,8 @@
   - Copy `.env.example` thành `.env` rồi chạy: `docker compose up -d --build` → truy cập qua cổng **`http://localhost:8080`** (không đụng cổng `80`, Postgres/Redis chạy nội bộ mạng Docker không đụng cổng `5432`/`6379`).
 
 ### B. Đầu mối API mới Backend đã làm sẵn — Nhờ Frontend ghép dần
-1. **Bảo mật trang `/admin` ([AdminDashboard.tsx](client/src/pages/AdminDashboard.tsx)):**
-   - Hiện tại Backend đang tạm để `ADMIN_AUTH_ENFORCED=false` để `/admin` không bị lỗi `401`.
-   - Nhờ Frontend bổ sung **màn hình Đăng nhập Admin** gọi `POST /api/auth/login` (body `{ password }`), lưu `data.token` và gửi kèm header `Authorization: Bearer <token>` cho mọi request vào `/api/admissions/registrations`, `/export`, `/status`, `/contacts`, và `/api/admin/metrics`.
-   - Với nút **"Xuất file Excel (.xlsx)"**: khi bật `ADMIN_AUTH_ENFORCED=true`, thẻ `<a href="/api/admissions/registrations/export">` thuần sẽ không mang được header `Authorization` → cần đổi sang `fetch(..., { headers: { Authorization: 'Bearer ' + token } })` rồi tải `Blob` về máy.
-   - Khi Frontend làm xong phần login này, báo lại để đổi `ADMIN_AUTH_ENFORCED=true` trong `.env`.
+1. **Bảo mật trang `/admin` ([AdminDashboard.tsx](client/src/pages/AdminDashboard.tsx)):** *(✅ Đã hoàn thành & bật `ADMIN_AUTH_ENFORCED=true`)*
+   - Đã triển khai màn hình Đăng nhập Admin (`POST /api/auth/login`), lưu token vào `sessionStorage`, gửi `Authorization: Bearer <token>`, tải Excel qua `Blob`, hiển thị `/api/admin/metrics`, và tab `Analytics Flipbook` (`/api/analytics/summary`).
 2. **Hiển thị Giám sát Cache & Load Balancer trong `/admin`:**
    - Có sẵn `GET /api/admin/metrics` trả về `workerHost`, `cache.hitRate`, `cache.l1Hits`, `cache.l2Hits`, `cache.coalescedCount`, `cache.lruEntries`, `database` pool stats — có thể gắn một thanh trạng thái hệ thống nhỏ ở `/admin`.
 3. **Tìm kiếm Ngành Thông minh / Tư vấn AI:**

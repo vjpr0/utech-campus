@@ -5,6 +5,7 @@ import { SEED_UTECH_NEWS } from '../db/seedUtech.js';
 import { SEED_THPT_NEWS } from '../db/seedThpt.js';
 import { parseCatalogSchoolParam } from '../schools.js';
 import { apiCache } from '../utils/cache.js';
+import { sendInternalError } from '../utils/safeError.js';
 import { sendPreSerializedJson } from '../middleware/httpCache.js';
 
 export const newsRouter = Router();
@@ -55,7 +56,7 @@ newsRouter.get('/', async (req: Request, res: Response) => {
       isSearchQuery ? { isPrivateNoCache: true } : { maxAge: 15, swr: 60 }
     );
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    sendInternalError(res, error, 'news:list');
   }
 });
 
@@ -92,6 +93,6 @@ newsRouter.get('/:slug', async (req: Request, res: Response) => {
       res.status(404).json({ success: false, message: 'Bài viết không tồn tại' });
       return;
     }
-    res.status(500).json({ success: false, message: (error as Error).message });
+    sendInternalError(res, error, 'news:bySlug');
   }
 });

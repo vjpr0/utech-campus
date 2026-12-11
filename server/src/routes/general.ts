@@ -2,6 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { dbAdapter } from '../db.js';
 import { SCHOOL_META, VALID_SCHOOLS } from '../schools.js';
 import { apiCache } from '../utils/cache.js';
+import { sendInternalError } from '../utils/safeError.js';
 import { sendPreSerializedJson } from '../middleware/httpCache.js';
 
 export const generalRouter = Router();
@@ -29,13 +30,19 @@ generalRouter.get('/lecturers', async (req: Request, res: Response) => {
     res.setHeader('X-Cache-Tier', cacheTier);
     sendPreSerializedJson(req, res, payload, { maxAge: 30, swr: 120 });
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    sendInternalError(res, error, 'general:lecturers');
   }
 });
 
 // GET reviews (with optional role_type filter: student / parent)
 generalRouter.get('/reviews', async (req: Request, res: Response) => {
-  const type = typeof req.query.type === 'string' ? req.query.type.trim() : '';
+  const type = typeof req.query.type === 'string' ? req.query.type.trim().toLowerCase() : '';
+  if (type.length > 0 && type !== 'student' && type !== 'parent') {
+    res.setHeader('Cache-Control', 'private, no-cache');
+    res.setHeader('X-Cache-Tier', 'BYPASS-INVALID');
+    res.json({ success: true, data: [] });
+    return;
+  }
   const cacheKey = `general:reviews:${type || 'all'}`;
 
   try {
@@ -48,7 +55,7 @@ generalRouter.get('/reviews', async (req: Request, res: Response) => {
     res.setHeader('X-Cache-Tier', cacheTier);
     sendPreSerializedJson(req, res, payload, { maxAge: 30, swr: 120 });
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    sendInternalError(res, error, 'general:reviews');
   }
 });
 
@@ -66,6 +73,6 @@ generalRouter.get('/settings', async (req: Request, res: Response) => {
     res.setHeader('X-Cache-Tier', cacheTier);
     sendPreSerializedJson(req, res, payload, { maxAge: 30, swr: 120 });
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    sendInternalError(res, error, 'general:settings');
   }
 });

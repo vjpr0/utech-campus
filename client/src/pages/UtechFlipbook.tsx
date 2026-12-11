@@ -16,7 +16,6 @@ import {
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
-  Maximize2,
   Minimize2,
   ArrowLeft,
   BookOpen,
@@ -51,12 +50,21 @@ import {
   Copy,
   ArrowRight,
   Sparkles,
+  Send,
+  CheckCircle2,
+  AlertCircle,
 } from 'lucide-react';
 import {
   preloadFlipSounds,
   playBookOpenSound,
   playPageFlipSound,
 } from '../utils/flipSound';
+import {
+  getFlipbookRefCode,
+  trackFlipbookEvent,
+  useFlipbookAnalytics,
+} from '../utils/flipbookAnalytics';
+import { apiFetch } from '../utils/apiClient';
 import { useAppMode } from '../context/ModeContext';
 import { SafeImage } from '../components/SafeImage';
 import {
@@ -208,6 +216,34 @@ const UtechFacultyMap: React.FC<{ onFlipTo: (pageIdx: number) => void }> = ({ on
   );
 };
 
+function resolveUtechPageLabel(pageIdx: number): string {
+  if (pageIdx >= 13 && pageIdx <= 18) {
+    const major = UTECH_MAJORS[pageIdx - 13];
+    if (major) return `Ngành: ${major.name}`;
+  }
+  const fixed: Record<number, string> = {
+    0: 'Bìa UTECH',
+    1: 'Tổng quan UTECH',
+    2: 'Triết lý Đại học Ứng dụng',
+    3: 'Mục lục UTECH',
+    4: 'Lịch sử 2008 → Nay',
+    5: 'Sứ mệnh & Tầm nhìn',
+    6: 'Giá trị cốt lõi 4T',
+    7: 'Lộ trình 4 bước',
+    8: 'Hệ sinh thái 3 bậc Hải Phong',
+    9: 'Cơ sở vật chất & Lab',
+    10: 'Đối tác Doanh nghiệp (1)',
+    11: 'Đối tác Doanh nghiệp (2)',
+    12: 'Sơ đồ 3 Khoa – 6 Ngành',
+    19: 'Nghiên cứu khoa học',
+    20: 'Tuyển sinh 2027 · Quy định mới',
+    21: 'Tuyển sinh 2027 · Chiến lược 2K9',
+    22: 'Hành trình 4 bước Nhập học',
+    23: 'Bìa sau & Kết nối UTECH',
+  };
+  return fixed[pageIdx] || `Trang ${pageIdx + 1}`;
+}
+
 export const UtechFlipbook: React.FC = () => {
   const { isFullscreen } = useAppMode();
   const sourceRef = useRef<HTMLDivElement | null>(null);
@@ -234,6 +270,17 @@ export const UtechFlipbook: React.FC = () => {
   const [showTocDrawer, setShowTocDrawer] = useState<boolean>(false);
   const [tocFacultyFilter, setTocFacultyFilter] = useState<string>('all');
   const [modalMajor, setModalMajor] = useState<UtechMajor | null>(null);
+  const [regModalOpen, setRegModalOpen] = useState<boolean>(false);
+  const [regFullName, setRegFullName] = useState<string>('');
+  const [regPhone, setRegPhone] = useState<string>('');
+  const [regEmail, setRegEmail] = useState<string>('');
+  const [regMajor, setRegMajor] = useState<string>(UTECH_MAJORS[0]?.name || 'Công nghệ thông tin');
+  const [regGradYear, setRegGradYear] = useState<string>('2026');
+  const [regNotes, setRegNotes] = useState<string>('');
+  const [regWebsite, setRegWebsite] = useState<string>('');
+  const [regSubmitting, setRegSubmitting] = useState<boolean>(false);
+  const [regSuccess, setRegSuccess] = useState<string>('');
+  const [regError, setRegError] = useState<string>('');
   const [zoomed, setZoomed] = useState<boolean>(false);
   const [copiedMsg, setCopiedMsg] = useState<string>('');
 
@@ -268,6 +315,8 @@ export const UtechFlipbook: React.FC = () => {
     preloadFlipSounds();
     if (soundEnabledRef.current) playBookOpenSound();
   }, []);
+
+  useFlipbookAnalytics('utech', currentPage, resolveUtechPageLabel);
 
   useEffect(() => {
     currentPageRef.current = currentPage;
@@ -612,6 +661,12 @@ export const UtechFlipbook: React.FC = () => {
   }, [triggerFlipPrev]);
 
   const enterPresentation = useCallback(() => {
+    trackFlipbookEvent({
+      school: 'utech',
+      eventType: 'slide_mode',
+      pageNum: currentPageRef.current + 1,
+      targetLabel: resolveUtechPageLabel(currentPageRef.current),
+    });
     setShowTocDrawer(false);
     setZoomed(false);
     setIsPresenting(true);
@@ -720,6 +775,10 @@ export const UtechFlipbook: React.FC = () => {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (regModalOpen && e.key === 'Escape') {
+        setRegModalOpen(false);
+        return;
+      }
       if (modalMajor && e.key === 'Escape') {
         setModalMajor(null);
         return;
@@ -744,7 +803,7 @@ export const UtechFlipbook: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isPresenting, nextSlide, prevSlide, exitPresentation, modalMajor]);
+  }, [isPresenting, nextSlide, prevSlide, exitPresentation, modalMajor, regModalOpen]);
 
   const handleTapZone = useCallback(
     (clientX: number, target: EventTarget | null) => {
@@ -796,6 +855,68 @@ export const UtechFlipbook: React.FC = () => {
   const onStageClick = (e: React.MouseEvent) => {
     if (!isCompact || Date.now() - lastTouchEndRef.current < 700) return;
     handleTapZone(e.clientX, e.target);
+  };
+
+  const openRegModal = useCallback((majorName?: string) => {
+    if (majorName) {
+      setRegMajor(majorName);
+    }
+    setRegSuccess('');
+    setRegError('');
+    setRegModalOpen(true);
+    trackFlipbookEvent({
+      school: 'utech',
+      eventType: 'cta_click',
+      pageNum: currentPageRef.current + 1,
+      targetLabel: majorName ? `Đăng ký nhanh: ${majorName}` : 'Đăng ký tư vấn UTECH',
+    });
+  }, []);
+
+  const handleQuickRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRegSuccess('');
+    setRegError('');
+
+    if (!regFullName.trim() || !regPhone.trim() || !regMajor) {
+      setRegError('Vui lòng nhập họ tên, số điện thoại và ngành quan tâm.');
+      return;
+    }
+
+    setRegSubmitting(true);
+    try {
+      const res = await apiFetch('/api/admissions/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          school: 'utech',
+          full_name: regFullName,
+          phone: regPhone,
+          email: regEmail,
+          major_interest: regMajor,
+          graduation_year: regGradYear,
+          notes: regNotes,
+          ref_code: getFlipbookRefCode(),
+          website: regWebsite,
+        }),
+      });
+      if (res.success) {
+        setRegSuccess(
+          res.message || 'Đăng ký thành công! Ban tư vấn UTECH sẽ liên hệ với bạn sớm nhất.'
+        );
+        setRegFullName('');
+        setRegPhone('');
+        setRegEmail('');
+        setRegNotes('');
+      } else {
+        setRegError(res.message || 'Không thể gửi đăng ký. Vui lòng thử lại.');
+      }
+    } catch (err: unknown) {
+      setRegError(
+        err instanceof Error ? err.message : 'Lỗi kết nối máy chủ. Vui lòng thử lại sau.'
+      );
+    } finally {
+      setRegSubmitting(false);
+    }
   };
 
   const copyConsultText = () => {
@@ -1618,7 +1739,15 @@ export const UtechFlipbook: React.FC = () => {
                           <button
                             type="button"
                             className="mj-action-btn primary"
-                            onClick={() => setModalMajor(major)}
+                            onClick={() => {
+                              trackFlipbookEvent({
+                                school: 'utech',
+                                eventType: 'cta_click',
+                                pageNum: 14 + idx,
+                                targetLabel: `Chi tiết: ${major.name}`,
+                              });
+                              setModalMajor(major);
+                            }}
                             title={`Xem đầy đủ Mục tiêu Kiến thức & Kỹ năng ngành ${major.name}`}
                           >
                             Chi tiết <ExternalLink size={11} />
@@ -1898,15 +2027,14 @@ export const UtechFlipbook: React.FC = () => {
               </div>
 
               <div className="bk-actions" {...stopFlipProps} style={{ marginTop: 18 }}>
-                <a
-                  href="https://utech.edu.vn/dang-ky-tu-van"
-                  target="_blank"
-                  rel="noreferrer"
+                <button
+                  type="button"
                   className="bk-btn-gold"
+                  onClick={() => openRegModal()}
                 >
                   <span>ĐĂNG KÝ TƯ VẤN TRỰC TUYẾN</span>
                   <ArrowRight size={15} />
-                </a>
+                </button>
                 <button type="button" className="bk-btn-ghost" onClick={copyConsultText}>
                   <Copy size={14} /> Sao chép thông tin kết nối
                 </button>
@@ -2070,17 +2198,187 @@ export const UtechFlipbook: React.FC = () => {
               </ul>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 10 }}>
+              <button
+                type="button"
+                className="mj-action-btn primary"
+                style={{ padding: '7px 14px', fontSize: 12.5 }}
+                onClick={() => {
+                  const chosenName = modalMajor.name;
+                  setModalMajor(null);
+                  openRegModal(chosenName);
+                }}
+              >
+                <Send size={13} /> Đăng ký tư vấn ngành này
+              </button>
               <a
                 href={modalMajor.url}
                 target="_blank"
                 rel="noreferrer"
-                className="mj-action-btn primary"
+                className="mj-action-btn"
                 style={{ padding: '7px 14px', fontSize: 12.5 }}
               >
                 Mở trang gốc trên utech.edu.vn <ExternalLink size={13} />
               </a>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Quick UTECH Registration Modal (stays inside flipbook for instant lead capture) */}
+      {regModalOpen && (
+        <div
+          className="ut-modal-backdrop"
+          onClick={() => setRegModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ut-reg-title"
+          {...stopFlipProps}
+        >
+          <div className="ut-modal-card ut-reg-card" onClick={(e) => e.stopPropagation()}>
+            <div className="ut-modal-head">
+              <div>
+                <span className="mj-kicker">TUYỂN SINH ĐẠI HỌC CHÍNH QUY · UTECH</span>
+                <h3 id="ut-reg-title">Đăng ký tư vấn tuyển sinh nhanh</h3>
+              </div>
+              <button
+                type="button"
+                className="ut-modal-close"
+                onClick={() => setRegModalOpen(false)}
+                aria-label="Đóng biểu mẫu đăng ký"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {regSuccess && (
+              <div className="ut-reg-alert is-success" role="status">
+                <CheckCircle2 size={20} />
+                <div>
+                  <strong>{regSuccess}</strong>
+                  <p>Ban tư vấn UTECH sẽ liên hệ trực tiếp qua số điện thoại bạn vừa cung cấp.</p>
+                </div>
+              </div>
+            )}
+
+            {regError && (
+              <div className="ut-reg-alert is-error" role="alert">
+                <AlertCircle size={18} />
+                <span>{regError}</span>
+              </div>
+            )}
+
+            <form className="ut-reg-form" onSubmit={handleQuickRegister}>
+              {/* Invisible honeypot field for basic bot filtering */}
+              <div className="ut-reg-hp" aria-hidden="true">
+                <label htmlFor="ut-reg-website">Website</label>
+                <input
+                  id="ut-reg-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={regWebsite}
+                  onChange={(e) => setRegWebsite(e.target.value)}
+                />
+              </div>
+
+              <div className="ut-reg-grid">
+                <div className="ut-reg-field">
+                  <label htmlFor="ut-reg-fullname">Họ và tên thí sinh *</label>
+                  <input
+                    id="ut-reg-fullname"
+                    type="text"
+                    required
+                    placeholder="Ví dụ: Nguyễn Minh Anh"
+                    value={regFullName}
+                    onChange={(e) => setRegFullName(e.target.value)}
+                  />
+                </div>
+
+                <div className="ut-reg-field">
+                  <label htmlFor="ut-reg-phone">Số điện thoại / Zalo *</label>
+                  <input
+                    id="ut-reg-phone"
+                    type="tel"
+                    required
+                    placeholder="Ví dụ: 0912 345 678"
+                    value={regPhone}
+                    onChange={(e) => setRegPhone(e.target.value)}
+                  />
+                </div>
+
+                <div className="ut-reg-field">
+                  <label htmlFor="ut-reg-email">Email (không bắt buộc)</label>
+                  <input
+                    id="ut-reg-email"
+                    type="email"
+                    placeholder="email@gmail.com"
+                    value={regEmail}
+                    onChange={(e) => setRegEmail(e.target.value)}
+                  />
+                </div>
+
+                <div className="ut-reg-field">
+                  <label htmlFor="ut-reg-grad">Năm tốt nghiệp THPT</label>
+                  <select
+                    id="ut-reg-grad"
+                    value={regGradYear}
+                    onChange={(e) => setRegGradYear(e.target.value)}
+                  >
+                    <option value="2026">2026</option>
+                    <option value="2027">2027 (2K9)</option>
+                    <option value="2025">2025</option>
+                    <option value="Khác">Khác</option>
+                  </select>
+                </div>
+
+                <div className="ut-reg-field is-full">
+                  <label htmlFor="ut-reg-major">Ngành Đại học UTECH quan tâm *</label>
+                  <select
+                    id="ut-reg-major"
+                    value={regMajor}
+                    onChange={(e) => setRegMajor(e.target.value)}
+                    required
+                  >
+                    {UTECH_MAJORS.map((m) => (
+                      <option key={m.id} value={m.name}>
+                        {m.name} ({m.facultyName})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="ut-reg-field is-full">
+                  <label htmlFor="ut-reg-notes">Câu hỏi / Nhu cầu tư vấn</label>
+                  <textarea
+                    id="ut-reg-notes"
+                    rows={2}
+                    placeholder="Học phí, học bổng, phương thức xét tuyển hoặc lịch tham quan Campus..."
+                    value={regNotes}
+                    onChange={(e) => setRegNotes(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="ut-reg-actions">
+                <button
+                  type="button"
+                  className="ut-reg-cancel"
+                  onClick={() => setRegModalOpen(false)}
+                >
+                  Đóng
+                </button>
+                <button
+                  type="submit"
+                  className="ut-reg-submit"
+                  disabled={regSubmitting}
+                >
+                  <Send size={15} />
+                  {regSubmitting ? 'Đang gửi...' : 'Gửi đăng ký tư vấn'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

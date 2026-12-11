@@ -7,11 +7,10 @@
  *   - Slot reserved for THPT: add `const ThptFlipbook = lazy(...)` and handle
  *     `school === 'thpt'` cleanly without altering CTECH or UTECH source files.
  */
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowLeftRight } from 'lucide-react';
 import { FlipbookSchoolSelector } from '../components/FlipbookSchoolSelector';
-import { FlipbookRiffleIntro } from '../components/FlipbookRiffleIntro';
 
 const loadCtechFlipbook = () => import('./SalekitFlipbook').then((m) => ({ default: m.SalekitFlipbook }));
 const loadUtechFlipbook = () => import('./UtechFlipbook').then((m) => ({ default: m.UtechFlipbook }));
@@ -21,7 +20,6 @@ const UtechFlipbook = lazy(loadUtechFlipbook);
 
 export const FlipbookEntry: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [showRiffle, setShowRiffle] = useState(false);
   const school = searchParams.get('school');
 
   const handlePreloadSchool = (id: 'ctech' | 'utech'): Promise<unknown> => {
@@ -30,7 +28,6 @@ export const FlipbookEntry: React.FC = () => {
   };
 
   const handleSwitchBack = () => {
-    setShowRiffle(false);
     setSearchParams({});
   };
 
@@ -40,13 +37,6 @@ export const FlipbookEntry: React.FC = () => {
         <Suspense fallback={<div style={{ minHeight: '100vh', background: '#f4f9f6' }} />}>
           {school === 'ctech' ? <SalekitFlipbook /> : <UtechFlipbook />}
         </Suspense>
-        {showRiffle && (
-          <FlipbookRiffleIntro
-            schoolName={school === 'utech' ? 'UTECH' : 'CTECH'}
-            logo={school === 'utech' ? '/brochure/utech/logo-color.png' : '/brochure/ctech_logo_web.png'}
-            onDone={() => setShowRiffle(false)}
-          />
-        )}
         <button
           type="button"
           className="fb-switch-pill"
@@ -64,9 +54,12 @@ export const FlipbookEntry: React.FC = () => {
       onPreloadSchool={handlePreloadSchool}
       onSelectSchool={(id) => {
         if (id === 'ctech' && typeof window !== 'undefined') {
-          window.sessionStorage.setItem('flipbook_skip_intro', '1');
+          try {
+            window.sessionStorage.setItem('flipbook_skip_intro', '1');
+          } catch {
+            // ignore storage errors
+          }
         }
-        setShowRiffle(true);
         setSearchParams({ school: id });
       }}
     />

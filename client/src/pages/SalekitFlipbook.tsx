@@ -76,6 +76,10 @@ import {
   playBookOpenSound,
   playPageFlipSound,
 } from '../utils/flipSound';
+import {
+  trackFlipbookEvent,
+  useFlipbookAnalytics,
+} from '../utils/flipbookAnalytics';
 import { useAppMode } from '../context/ModeContext';
 import { SafeImage } from '../components/SafeImage';
 import { RoadmapSCurve } from '../components/RoadmapSCurve';
@@ -245,6 +249,37 @@ function getKnowledgeIcon(id: string, kIdx: number) {
   return [BookOpen, Compass, Sparkles][kIdx % 3];
 }
 
+function resolveCtechPageLabel(pageIdx: number): string {
+  if (pageIdx >= 16 && pageIdx <= 49) {
+    const major = CTECH_MAJORS[pageIdx - 16];
+    if (major) return `Ngành: ${major.name}`;
+  }
+  const fixed: Record<number, string> = {
+    0: 'Bìa CTECH',
+    1: 'Tổng quan CTECH',
+    2: 'Lời mở đầu CTECH',
+    3: 'Tâm thư Hiệu trưởng',
+    4: 'Mục lục CTECH',
+    5: 'Lịch sử hình thành',
+    6: 'Sứ mệnh & Tầm nhìn',
+    7: 'Mô hình 5C',
+    8: 'Lộ trình đào tạo',
+    9: 'Cơ sở vật chất & VR 360',
+    10: 'VR Tour 360',
+    11: 'Đối tác Trong nước',
+    12: 'Đối tác Quốc tế',
+    13: 'Chứng thực & Hình ảnh',
+    14: 'Sơ đồ 7 Khoa – 34 Ngành',
+    15: 'Chào mừng Khối Chuyên ngành',
+    50: 'Sự kiện & Lễ hội Sinh viên',
+    62: 'Cam kết CTECH & Nhập học',
+    63: 'Bìa sau & Kết nối CTECH',
+  };
+  if (fixed[pageIdx]) return fixed[pageIdx];
+  if (pageIdx >= 51 && pageIdx <= 61) return `Hoạt động & Poster (Trang ${pageIdx + 1})`;
+  return `Trang ${pageIdx + 1}`;
+}
+
 export const SalekitFlipbook: React.FC = () => {
   const { isFullscreen } = useAppMode();
   const sourceRef = useRef<HTMLDivElement | null>(null);
@@ -308,6 +343,8 @@ export const SalekitFlipbook: React.FC = () => {
   useEffect(() => {
     preloadFlipSounds();
   }, []);
+
+  useFlipbookAnalytics('ctech', currentPage, resolveCtechPageLabel);
 
   useEffect(() => {
     currentPageRef.current = currentPage;
@@ -733,6 +770,12 @@ export const SalekitFlipbook: React.FC = () => {
   }, [triggerFlipPrev]);
 
   const enterPresentation = useCallback(() => {
+    trackFlipbookEvent({
+      school: 'ctech',
+      eventType: 'slide_mode',
+      pageNum: currentPageRef.current + 1,
+      targetLabel: resolveCtechPageLabel(currentPageRef.current),
+    });
     setShowTocDrawer(false);
     setZoomed(false);
     setIsPresenting(true);
@@ -1998,6 +2041,14 @@ export const SalekitFlipbook: React.FC = () => {
                             target="_blank"
                             rel="noreferrer"
                             className="mj-action-btn primary"
+                            onClick={() =>
+                              trackFlipbookEvent({
+                                school: 'ctech',
+                                eventType: 'cta_click',
+                                pageNum: 17 + idx,
+                                targetLabel: `Chi tiết: ${major.name}`,
+                              })
+                            }
                             title={`Xem chi tiết ngành ${major.name} trên ctech.edu.vn`}
                           >
                             Chi tiết <ExternalLink size={11} />
@@ -2525,7 +2576,18 @@ export const SalekitFlipbook: React.FC = () => {
               </div>
 
               <div className="cm-cta-row" {...stopFlipProps}>
-                <Link to="/dang-ky" className="cm-cta-btn">
+                <Link
+                  to="/dang-ky"
+                  className="cm-cta-btn"
+                  onClick={() =>
+                    trackFlipbookEvent({
+                      school: 'ctech',
+                      eventType: 'cta_click',
+                      pageNum: TOTAL_PAGES - 1,
+                      targetLabel: 'Đăng ký tư vấn ngay (CTECH)',
+                    })
+                  }
+                >
                   <span>ĐĂNG KÝ TƯ VẤN NGAY</span>
                   <ArrowRight size={15} />
                 </Link>
@@ -2563,7 +2625,18 @@ export const SalekitFlipbook: React.FC = () => {
               </div>
 
               <div className="bk-actions" {...stopFlipProps}>
-                <Link to="/dang-ky" className="bk-btn-gold">
+                <Link
+                  to="/dang-ky"
+                  className="bk-btn-gold"
+                  onClick={() =>
+                    trackFlipbookEvent({
+                      school: 'ctech',
+                      eventType: 'cta_click',
+                      pageNum: TOTAL_PAGES,
+                      targetLabel: 'Đăng ký tuyển sinh (CTECH)',
+                    })
+                  }
+                >
                   <span>ĐĂNG KÝ TUYỂN SINH</span>
                   <ArrowRight size={15} />
                 </Link>

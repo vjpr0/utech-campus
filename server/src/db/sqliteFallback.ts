@@ -2,12 +2,15 @@ import { DatabaseSync } from 'node:sqlite';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import type {
-  DbAdapter,
-  LecturerRow,
-  MajorRow,
-  NewsRow,
-  ReviewRow,
+import {
+  buildAnalyticsDayBuckets,
+  type DbAdapter,
+  type FlipbookAnalyticsSummary,
+  type FlipbookEventInput,
+  type LecturerRow,
+  type MajorRow,
+  type NewsRow,
+  type ReviewRow,
 } from './adapter.js';
 import {
   SEED_LECTURERS,
@@ -168,6 +171,19 @@ export class SqliteFallbackAdapter implements DbAdapter {
         key TEXT PRIMARY KEY,
         value TEXT NOT NULL
       );
+
+      CREATE TABLE IF NOT EXISTS flipbook_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        school TEXT NOT NULL DEFAULT 'ctech',
+        session_id TEXT NOT NULL,
+        event_type TEXT NOT NULL,
+        page_num INTEGER NOT NULL DEFAULT 1,
+        target_label TEXT NOT NULL DEFAULT '',
+        duration_ms INTEGER NOT NULL DEFAULT 0,
+        device_type TEXT NOT NULL DEFAULT 'desktop',
+        ref_code TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL
+      );
     `);
 
     this.ensureColumn('majors', 'school', "TEXT NOT NULL DEFAULT 'ctech'");
@@ -184,9 +200,12 @@ export class SqliteFallbackAdapter implements DbAdapter {
       CREATE INDEX IF NOT EXISTS idx_reviews_role ON reviews(role_type);
       CREATE INDEX IF NOT EXISTS idx_registrations_status_created ON registrations(status, created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_registrations_school_created ON registrations(school, created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_registrations_dedup ON registrations(school, phone, created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_registrations_created ON registrations(created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_contacts_school_created ON contacts(school, created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_contacts_created ON contacts(created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_fb_events_school_created ON flipbook_events(school, created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_fb_events_created ON flipbook_events(created_at DESC);
     `);
 
     const countRow = this.db.prepare('SELECT COUNT(*) as count FROM majors').get() as {
@@ -440,6 +459,29 @@ export class SqliteFallbackAdapter implements DbAdapter {
     return { id: Number(res.lastInsertRowid) };
   }
 
+  async findRecentRegistration(input: {
+    school: SchoolCode;
+    phone: string;
+    major_interest: string;
+    withinMinutes: number;
+  }): Promise<{ id: number } | null> {
+    const safeMinutes = Math.max(1, Math.min(1440, Math.floor(input.withinMinutes)));
+    const cutoffIso = new Date(Date.now() - safeMinutes * 60_000).toISOString();
+    const row = this.db
+      .prepare(
+        `SELECT id
+         FROM registrations
+         WHERE school = ?
+           AND phone = ?
+           AND major_interest = ?
+           AND created_at >= ?
+         ORDER BY id DESC
+         LIMIT 1`
+      )
+      .get(input.school, input.phone, input.major_interest, cutoffIso) as { id: number } | undefined;
+    return row ? { id: row.id } : null;
+  }
+
   async getRegistrations(opts?: {
     page?: number;
     limit?: number;
@@ -540,6 +582,162 @@ export class SqliteFallbackAdapter implements DbAdapter {
           .prepare('SELECT * FROM contacts ORDER BY id DESC LIMIT ?')
           .all(cap)) as unknown as Record<string, unknown>[];
     return { rows };
+  }
+
+  async recordFlipbookEvent(input: FlipbookEventInput): Promise<void> {
+    const createdAt = new Date().toISOString();
+    this.db
+      .prepare(
+        `INSERT INTO flipbook_events (school, session_id, event_type, page_num, target_label, duration_ms, device_type, ref_code, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        input.school,
+        input.session_id,
+        input.event_type,
+        input.page_num,
+        input.target_label,
+        input.duration_ms,
+        input.device_type,
+        input.ref_code,
+        createdAt
+      );
+  }
+
+  async getFlipbookAnalyticsSummary(opts: {
+    school: SchoolFilter;
+    days: number;
+  }): Promise<FlipbookAnalyticsSummary> {
+    const safeDays = Math.max(1, Math.min(30, opts.days || 7));
+    const cutoffIso = new Date(Date.now() - safeDays * 86_400_000).toISOString();
+    const rows = this.db
+      .prepare(
+        `SELECT school, session_id, event_type, page_num, target_label, duration_ms, device_type, ref_code, created_at
+         FROM flipbook_events WHERE created_at >= ? ORDER BY id DESC LIMIT 50000`
+      )
+      .all(cutoffIso) as unknown as {
+      school: string;
+      session_id: string;
+      event_type: string;
+      page_num: number;
+      target_label: string;
+      duration_ms: number;
+      device_type: string;
+      ref_code: string;
+      created_at: string;
+    }[];
+
+    const bySchool: Record<SchoolCode, number> = { ctech: 0, utech: 0, thpt: 0 };
+    const buckets = buildAnalyticsDayBuckets(safeDays);
+    const bucketMap = new Map(buckets.map((b) => [b.date, b]));
+
+    const sessions = new Set<string>();
+    const mobileSessions = new Set<string>();
+    const desktopSessions = new Set<string>();
+    const pageAgg = new Map<
+      string,
+      { school: SchoolCode; pageNum: number; label: string; views: number; sumMs: number; durCount: number }
+    >();
+    const refAgg = new Map<string, number>();
+
+    let totalOpens = 0;
+    let totalPageViews = 0;
+    let totalCtaClicks = 0;
+    let totalSlideModes = 0;
+    let totalDurMs = 0;
+    let totalDurCount = 0;
+
+    for (const r of rows) {
+      const code = parseSchoolParam(r.school, 'ctech');
+      if (r.event_type === 'book_open') {
+        bySchool[code] += 1;
+      }
+
+      if (opts.school !== 'all' && code !== opts.school) continue;
+
+      sessions.add(r.session_id);
+      if (r.device_type === 'mobile') mobileSessions.add(r.session_id);
+      else desktopSessions.add(r.session_id);
+
+      const d = new Date(r.created_at);
+      if (!Number.isNaN(d.getTime())) {
+        const dayKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+          d.getDate()
+        ).padStart(2, '0')}`;
+        const bucket = bucketMap.get(dayKey);
+        if (bucket) {
+          if (r.event_type === 'book_open') bucket.opens += 1;
+          else if (r.event_type === 'page_view') bucket.views += 1;
+        }
+      }
+
+      if (r.event_type === 'book_open') {
+        totalOpens += 1;
+        if (r.ref_code) {
+          refAgg.set(r.ref_code, (refAgg.get(r.ref_code) || 0) + 1);
+        }
+      } else if (r.event_type === 'page_view') {
+        totalPageViews += 1;
+        if (r.duration_ms > 0) {
+          totalDurMs += r.duration_ms;
+          totalDurCount += 1;
+        }
+        const key = `${code}:${r.page_num}`;
+        const existing = pageAgg.get(key) || {
+          school: code,
+          pageNum: r.page_num,
+          label: r.target_label || `Trang ${r.page_num}`,
+          views: 0,
+          sumMs: 0,
+          durCount: 0,
+        };
+        existing.views += 1;
+        if (r.target_label && existing.label.startsWith('Trang ')) {
+          existing.label = r.target_label;
+        }
+        if (r.duration_ms > 0) {
+          existing.sumMs += r.duration_ms;
+          existing.durCount += 1;
+        }
+        pageAgg.set(key, existing);
+      } else if (r.event_type === 'cta_click') {
+        totalCtaClicks += 1;
+      } else if (r.event_type === 'slide_mode') {
+        totalSlideModes += 1;
+      }
+    }
+
+    const topPages = Array.from(pageAgg.values())
+      .sort((a, b) => b.views - a.views || b.sumMs - a.sumMs)
+      .slice(0, 8)
+      .map((p) => ({
+        school: p.school,
+        pageNum: p.pageNum,
+        label: p.label,
+        views: p.views,
+        avgDurationSec: p.durCount > 0 ? Math.round(p.sumMs / p.durCount / 1000) : 0,
+      }));
+
+    const topRefs = Array.from(refAgg.entries())
+      .map(([refCode, opens]) => ({ refCode, opens }))
+      .sort((a, b) => b.opens - a.opens)
+      .slice(0, 5);
+
+    return {
+      days: safeDays,
+      school: opts.school,
+      totalOpens,
+      uniqueSessions: sessions.size,
+      totalPageViews,
+      totalCtaClicks,
+      totalSlideModes,
+      avgDurationSec: totalDurCount > 0 ? Math.round(totalDurMs / totalDurCount / 1000) : 0,
+      devices: { mobile: mobileSessions.size, desktop: desktopSessions.size },
+      bySchool,
+      dailyOpens: buckets,
+      topPages,
+      topRefs,
+    };
   }
 
   getPoolStats(): Record<string, number | string> {
