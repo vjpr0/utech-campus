@@ -1,0 +1,20 @@
+# Dell PowerEdge T330 Production Override
+# - Maps Nginx Gateway to port 8088 via .env (keeps port 80/8080 free for Cyberdeck AI)
+# - Caps container memory safely so PostgreSQL + Redis + 3x API + Nginx coexist with Ollama (gemma4:e4b)
+
+services:
+  db:
+    mem_limit: 768m
+
+  redis:
+    mem_limit: 320m
+
+  api:
+    deploy:
+      replicas: 3
+      resources:
+        limits:
+          memory: 256m
+
+  gateway:
+    mem_limit: 128m
