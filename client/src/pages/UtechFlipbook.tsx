@@ -53,6 +53,7 @@ import {
   Send,
   CheckCircle2,
   AlertCircle,
+  Wrench,
 } from 'lucide-react';
 import {
   preloadFlipSounds,
@@ -67,12 +68,15 @@ import {
 import { apiFetch } from '../utils/apiClient';
 import { useAppMode } from '../context/ModeContext';
 import { SafeImage } from '../components/SafeImage';
+import { UtechRoadmapSCurve } from '../components/UtechRoadmapSCurve';
+import {
+  DOMESTIC_PARTNER_GROUPS,
+  INTL_PARTNER_GROUPS,
+} from '../data/flipbookData';
 import {
   UTECH_LOGOS,
   UTECH_PHOTOS,
-  UTECH_PARTNERS,
   UTECH_CORE_4T,
-  UTECH_ROADMAP_4STEPS,
   UTECH_ECOSYSTEM_3TIERS,
   UTECH_FACULTIES,
   UTECH_MAJORS,
@@ -1458,24 +1462,28 @@ export const UtechFlipbook: React.FC = () => {
               </p>
 
               <div className="ut-4t-grid">
-                {UTECH_CORE_4T.map((item) => (
-                  <div key={item.num} className="ut-4t-card">
-                    <div className="ut-4t-top">
-                      <span className="ut-4t-num">CHUẨN {item.num}</span>
+                {UTECH_CORE_4T.map((item, idx) => {
+                  const CardIcon = [Wrench, Users, Zap, BriefcaseBusiness][idx % 4];
+                  return (
+                    <div key={item.num} className="ut-4t-card">
+                      <div className="ut-4t-top">
+                        <span className="ut-4t-num">CHUẨN {item.num}</span>
+                        <span className="ut-card-ico"><CardIcon size={15} /></span>
+                      </div>
+                      <h4>{item.title}</h4>
+                      <p>{item.desc}</p>
                     </div>
-                    <h4>{item.title}</h4>
-                    <p>{item.desc}</p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               <div className="ut-photo-duo">
                 <div className="ut-photo-card">
-                  <SafeImage src={UTECH_PHOTOS.overview1} alt="Sinh viên UTECH thực hành nhóm" />
+                  <SafeImage src="/brochure/utech/major-cntt.jpg" alt="Sinh viên UTECH thực hành nhóm" />
                   <span>Rèn tư duy độc lập &amp; tác phong chuẩn doanh nghiệp</span>
                 </div>
                 <div className="ut-photo-card">
-                  <SafeImage src={UTECH_PHOTOS.overview2} alt="Không gian học tập tại UTECH" />
+                  <SafeImage src="/brochure/utech/major-dien-tu.jpg" alt="Thực hành phòng Lab tại UTECH" />
                   <span>Kết nối giảng đường với thực tế sản xuất &amp; dịch vụ</span>
                 </div>
               </div>
@@ -1486,41 +1494,19 @@ export const UtechFlipbook: React.FC = () => {
               </div>
             </div>
 
-            {/* PAGE 08: 4-STEP PRACTICAL TRAINING ROADMAP */}
-            <div className="fb-leaf-node fb3d-page mv2-page">
-              <div className="mv2-head">
+            {/* PAGE 08: 4-STEP PRACTICAL TRAINING ROADMAP (S-CURVE) */}
+            <div className="fb-leaf-node fb3d-page rm-v2-page">
+              <div className="rm-v2-page-head">
                 <div className="fw2-bar-row">
                   <span className="fw2-eyebrow">CHƯƠNG TRÌNH ĐÀO TẠO CHÍNH QUY</span>
                   <span className="fw2-num-badge">08</span>
                 </div>
-                <h2>Lộ trình <span>4 Bước Thực hành</span></h2>
+                <h2>Lộ trình 4 Bước Thực hành</h2>
+                <p className="rm-v2-sub">
+                  Hành trình Đại học ứng dụng thực hành UTECH: học đến đâu, làm chủ kỹ năng đến đó · Chạm từng bước để xem chi tiết.
+                </p>
               </div>
-
-              <p className="hs2-intro">
-                Ở UTECH, việc học không dừng ở giảng đường. Mỗi chương trình được thiết kế xuyên suốt <strong>4 bước</strong> để sinh viên học đến đâu, làm chủ kỹ năng đến đó.
-              </p>
-
-              <div className="ut-steps-grid">
-                {UTECH_ROADMAP_4STEPS.map((st) => (
-                  <div key={st.step} className="ut-step-card">
-                    <span className="ut-step-badge">{st.step}</span>
-                    <h4>{st.title}</h4>
-                    <p>{st.desc}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="ut-photo-duo">
-                <div className="ut-photo-card">
-                  <SafeImage src={UTECH_PHOTOS.labResearch} alt="Thực hành phòng Lab UTECH" />
-                  <span>Bước 02 · Thực hành trực tiếp tại phòng Lab</span>
-                </div>
-                <div className="ut-photo-card">
-                  <SafeImage src={UTECH_PHOTOS.studentsGlobal} alt="Thực tập và hội nhập doanh nghiệp" />
-                  <span>Bước 03–04 · Thực tập doanh nghiệp &amp; Việc làm</span>
-                </div>
-              </div>
-
+              <UtechRoadmapSCurve />
               <div className="fb3d-page-foot">
                 <span>LỘ TRÌNH ĐÀO TẠO 4 BƯỚC</span>
                 <span>TRANG 08 / {TOTAL_PAGES}</span>
@@ -1556,6 +1542,11 @@ export const UtechFlipbook: React.FC = () => {
                 ))}
               </div>
 
+              <div className="ut-eco-banner">
+                <SafeImage src={UTECH_PHOTOS.missionCampus} alt="Không gian giảng đường hệ sinh thái UTECH" />
+                <span>Liên thông xuyên suốt từ Phổ thông · Cao đẳng · Đại học đến Doanh nghiệp</span>
+              </div>
+
               <div className="fb3d-page-foot">
                 <span>HỆ SINH THÁI GIÁO DỤC HẢI PHONG GROUP</span>
                 <span>TRANG 09 / {TOTAL_PAGES}</span>
@@ -1578,18 +1569,34 @@ export const UtechFlipbook: React.FC = () => {
 
               <div className="ut-4t-grid">
                 <div className="ut-4t-card">
+                  <div className="ut-4t-top">
+                    <span className="ut-4t-num">KHU 01</span>
+                    <span className="ut-card-ico"><Presentation size={15} /></span>
+                  </div>
                   <h4>Giảng đường tương tác</h4>
                   <p>Phòng học tích hợp trình chiếu, thảo luận nhóm và học liệu số phục vụ phương pháp lấy người học làm trung tâm.</p>
                 </div>
                 <div className="ut-4t-card">
+                  <div className="ut-4t-top">
+                    <span className="ut-4t-num">KHU 02</span>
+                    <span className="ut-card-ico"><Cpu size={15} /></span>
+                  </div>
                   <h4>Phòng Lab &amp; Xưởng thực hành</h4>
                   <p>Trang bị máy tính cấu hình cao, phần mềm mô phỏng tính toán, mạch điện tử, cảm biến và thiết bị điều khiển tự động.</p>
                 </div>
                 <div className="ut-4t-card">
+                  <div className="ut-4t-top">
+                    <span className="ut-4t-num">KHU 03</span>
+                    <span className="ut-card-ico"><BookOpen size={15} /></span>
+                  </div>
                   <h4>Thư viện &amp; Tự nghiên cứu</h4>
                   <p>Kho giáo trình chuyên ngành Kỹ thuật – CNTT – Kinh tế cùng tài liệu ngoại ngữ và nghiên cứu khoa học.</p>
                 </div>
                 <div className="ut-4t-card">
+                  <div className="ut-4t-top">
+                    <span className="ut-4t-num">KHU 04</span>
+                    <span className="ut-card-ico"><Users size={15} /></span>
+                  </div>
                   <h4>Không gian Campus Life</h4>
                   <p>Khu sinh hoạt câu lạc bộ học thuật, kỹ năng mềm và sự kiện hướng nghiệp cùng doanh nghiệp.</p>
                 </div>
@@ -1597,11 +1604,11 @@ export const UtechFlipbook: React.FC = () => {
 
               <div className="ut-photo-duo">
                 <div className="ut-photo-card">
-                  <SafeImage src={UTECH_PHOTOS.flycamCampus} alt="Toàn cảnh Campus UTECH" />
-                  <span>Khuôn viên học tập thoáng rộng</span>
+                  <SafeImage src={UTECH_PHOTOS.campusLife1} alt="Không gian thư viện và tự học UTECH" />
+                  <span>Không gian thư viện &amp; tự học hiện đại</span>
                 </div>
                 <div className="ut-photo-card">
-                  <SafeImage src={UTECH_PHOTOS.labResearch} alt="Phòng Lab UTECH" />
+                  <SafeImage src="/brochure/utech/major-tu-dong-hoa.jpg" alt="Phòng Lab Điều khiển và Tự động hóa UTECH" />
                   <span>Hệ thống phòng Lab thực hành chuyên sâu</span>
                 </div>
               </div>
@@ -1612,32 +1619,38 @@ export const UtechFlipbook: React.FC = () => {
               </div>
             </div>
 
-            {/* PAGE 11: PARTNERS DOMESTIC & FDI (1/2) */}
+            {/* PAGE 11: PARTNERS DOMESTIC & FDI (MIRRORED FROM CTECH) */}
             <div className="fb-leaf-node fb3d-page">
-              <span className="fb3d-eyebrow">MẠNG LƯỚI 500+ DOANH NGHIỆP ĐỐI TÁC (1/2)</span>
+              <div className="fw2-bar-row">
+                <span className="fb3d-eyebrow">MẠNG LƯỚI 500+ DOANH NGHIỆP ĐỐI TÁC (1/2)</span>
+                <span className="fw2-num-badge">11</span>
+              </div>
               <h2>Đồng hành Đào tạo &amp; Tuyển dụng</h2>
               <p className="fb3d-subnote">
-                Hơn 500+ doanh nghiệp đồng hành cùng UTECH từ khâu xây dựng chương trình, cử chuyên gia giảng dạy đến tiếp nhận thực tập và tuyển dụng sau tốt nghiệp.
+                Hơn 500+ doanh nghiệp trong Hệ sinh thái Hải Phong Group đồng hành cùng UTECH xây dựng chuẩn đầu ra, thực tập thực tế và tuyển dụng sau tốt nghiệp.
               </p>
 
-              <div className="ut-4t-grid" style={{ flex: 'unset', marginBottom: 10 }}>
-                {UTECH_PARTNERS.slice(0, 4).map((p) => (
-                  <div key={p.name} className="ut-eco-card" style={{ padding: '8px 10px' }}>
-                    <div className="ut-eco-logo" style={{ width: 52, height: 52 }}>
-                      <SafeImage src={p.logo} alt={p.name} />
+              <div className="fb3d-partner-sectors-logos">
+                {DOMESTIC_PARTNER_GROUPS.map((grp) => (
+                  <div key={grp.title} className={`p-logo-group ${grp.spanClass}`}>
+                    <div className="p-logo-group-head">
+                      <strong>{grp.title}</strong>
                     </div>
-                    <div>
-                      <span className="ut-eco-tier">{p.sector}</span>
-                      <h4>{p.name}</h4>
+                    <div className="p-logo-group-grid">
+                      {grp.items.map((it) => (
+                        <div key={it.name} className="p-logo-tile" title={it.name}>
+                          <SafeImage src={it.logo} alt={it.name} />
+                        </div>
+                      ))}
                     </div>
                   </div>
                 ))}
               </div>
 
               <div className="fb3d-partner-spotlight">
-                <SafeImage src={UTECH_PHOTOS.campusLife1} alt="Sinh viên UTECH kết nối doanh nghiệp" />
+                <SafeImage src="/brochure/pdf_library/p36_04.jpg" alt="Ngày hội Tuyển dụng & Hướng nghiệp Doanh nghiệp" />
                 <div>
-                  <strong>3 Trụ cột gắn kết Doanh nghiệp tại UTECH</strong>
+                  <strong>Mô hình 3 Nhà: Nhà trường – Doanh nghiệp – Sinh viên</strong>
                   <p>
                     1) Đồng xây dựng chuẩn đầu ra &amp; giáo trình · 2) Tiếp nhận sinh viên thực tập thực tế tại nhà máy/doanh nghiệp · 3) Trao học bổng, tài trợ thiết bị và tuyển dụng trực tiếp.
                   </p>
@@ -1650,36 +1663,39 @@ export const UtechFlipbook: React.FC = () => {
               </div>
             </div>
 
-            {/* PAGE 12: PARTNERS INTERNATIONAL & EMPLOYMENT (2/2) */}
+            {/* PAGE 12: PARTNERS INTERNATIONAL & ACADEMIC (MIRRORED FROM CTECH) */}
             <div className="fb-leaf-node fb3d-page">
-              <span className="fb3d-eyebrow">MẠNG LƯỚI HỢP TÁC &amp; VIỆC LÀM (2/2)</span>
-              <h2>Cơ hội Thực tập &amp; Việc làm Quốc tế</h2>
-              <p className="fb3d-subnote">
-                Với nền tảng Tiếng Anh chuyên ngành và Ngoại ngữ 2 (Tiếng Trung / Tiếng Nhật), sinh viên UTECH mở rộng cơ hội tại doanh nghiệp FDI và thị trường lao động khu vực.
-              </p>
+              <div className="fw2-bar-row">
+                <span className="fb3d-eyebrow">MẠNG LƯỚI HỢP TÁC &amp; VIỆC LÀM QUỐC TẾ (2/2)</span>
+                <span className="fw2-num-badge">12</span>
+              </div>
+              <h2>Đối tác Quốc tế &amp; Học viện Liên kết</h2>
 
-              <div className="ut-4t-grid" style={{ flex: 'unset', marginBottom: 10 }}>
-                {UTECH_PARTNERS.slice(4, 8).map((p) => (
-                  <div key={p.name} className="ut-eco-card" style={{ padding: '8px 10px' }}>
-                    <div className="ut-eco-logo" style={{ width: 52, height: 52 }}>
-                      <SafeImage src={p.logo} alt={p.name} />
+              <div className="fb3d-partner-sectors-logos intl-groups">
+                {INTL_PARTNER_GROUPS.map((grp) => (
+                  <div key={grp.title} className={`p-logo-group span-full ${grp.colsClass}`}>
+                    <div className="p-logo-group-head">
+                      <strong>{grp.title}</strong>
                     </div>
-                    <div>
-                      <span className="ut-eco-tier">{p.sector}</span>
-                      <h4>{p.name}</h4>
+                    <div className="p-logo-group-grid">
+                      {grp.items.map((it) => (
+                        <div key={it.name} className="p-logo-tile intl-tall" title={it.name}>
+                          <SafeImage src={it.logo} alt={it.name} />
+                        </div>
+                      ))}
                     </div>
                   </div>
                 ))}
               </div>
 
-              <div className="ut-photo-duo">
-                <div className="ut-photo-card">
-                  <SafeImage src={UTECH_PHOTOS.studentsGlobal} alt="Sinh viên UTECH hội nhập quốc tế" />
-                  <span>Cơ hội thực tập &amp; làm việc tại tập đoàn FDI</span>
+              <div className="fb3d-partner-photos-row tall">
+                <div className="p-photo-box">
+                  <SafeImage src="/brochure/p34_0.jpg" alt="Ký kết đối tác Hàn Quốc" />
+                  <span>Cơ hội thực tập &amp; làm việc tại doanh nghiệp FDI</span>
                 </div>
-                <div className="ut-photo-card">
-                  <SafeImage src={UTECH_PHOTOS.campusLife2} alt="Hoạt động sinh viên UTECH" />
-                  <span>Rèn kỹ năng mềm, thuyết trình &amp; làm việc nhóm</span>
+                <div className="p-photo-box">
+                  <SafeImage src="/brochure/p34_2.jpg" alt="Hợp tác Anabuki College Group Nhật Bản" />
+                  <span>Mở rộng lộ trình học thuật &amp; nhân lực quốc tế</span>
                 </div>
               </div>
 
@@ -1892,8 +1908,8 @@ export const UtechFlipbook: React.FC = () => {
                 ))}
               </div>
 
-              <div className="fb3d-partner-spotlight" style={{ marginTop: 10 }}>
-                <SafeImage src={UTECH_PHOTOS.labResearch} alt="Phòng thí nghiệm nghiên cứu ứng dụng UTECH" />
+              <div className="fb3d-partner-spotlight">
+                <SafeImage src="/brochure/utech/major-dien-tu.jpg" alt="Phòng thí nghiệm nghiên cứu ứng dụng UTECH" />
                 <div>
                   <strong>Gắn kết Nghiên cứu với Nhu cầu Sản xuất</strong>
                   <p>Sinh viên tham gia thiết kế hệ thống điều khiển, phần mềm quản trị, phân tích tài chính hoặc giải pháp dịch vụ du lịch – khách sạn thực tế.</p>
@@ -1921,9 +1937,12 @@ export const UtechFlipbook: React.FC = () => {
               </p>
 
               <div className="ut-guide-list">
-                {UTECH_ADMISSIONS_2027_RULES.map((item) => (
+                {UTECH_ADMISSIONS_2027_RULES.map((item, idx) => (
                   <div key={item.title} className="ut-guide-item">
-                    <strong>{item.title}</strong>
+                    <div className="ut-guide-head">
+                      <span className="ut-4t-num">ĐIỂM MỚI 0{idx + 1}</span>
+                      <strong>{item.title}</strong>
+                    </div>
                     <span>{item.desc}</span>
                   </div>
                 ))}
@@ -1950,9 +1969,12 @@ export const UtechFlipbook: React.FC = () => {
               </p>
 
               <div className="ut-guide-list">
-                {UTECH_ADMISSIONS_2027_TIPS.map((item) => (
+                {UTECH_ADMISSIONS_2027_TIPS.map((item, idx) => (
                   <div key={item.title} className="ut-guide-item">
-                    <strong>{item.title}</strong>
+                    <div className="ut-guide-head">
+                      <span className="ut-4t-num">KINH NGHIỆM 0{idx + 1}</span>
+                      <strong>{item.title}</strong>
+                    </div>
                     <span>{item.desc}</span>
                   </div>
                 ))}
@@ -1990,11 +2012,11 @@ export const UtechFlipbook: React.FC = () => {
 
               <div className="ut-photo-duo">
                 <div className="ut-photo-card">
-                  <SafeImage src={UTECH_PHOTOS.campusLife1} alt="Sinh viên UTECH trên giảng đường" />
+                  <SafeImage src={UTECH_PHOTOS.campusLife1} alt="Không gian tư vấn và học tập UTECH" />
                   <span>Tư vấn chọn ngành theo sở thích &amp; năng lực</span>
                 </div>
                 <div className="ut-photo-card">
-                  <SafeImage src={UTECH_PHOTOS.campusLife2} alt="Hoạt động sinh viên UTECH" />
+                  <SafeImage src="/brochure/utech/major-cntt.jpg" alt="Giảng viên và sinh viên UTECH thực hành" />
                   <span>Cộng đồng sinh viên thực hành năng động</span>
                 </div>
               </div>
