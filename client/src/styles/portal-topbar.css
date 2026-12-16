@@ -1,0 +1,12 @@
+/* Override monochrome white-to-green filter from salekit.css and enlarge pure Hai Phong lotus */
+.ct-topbar .ct-brand-logo.ct-brand-lotus {
+  height: 58px;
+  width: auto;
+  filter: none;
+}
+
+@media (max-width: 560px) {
+  .ct-topbar .ct-brand-logo.ct-brand-lotus {
+    height: 48px;
+  }
+}

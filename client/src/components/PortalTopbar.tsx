@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Home, BookOpenCheck, BookOpen } from 'lucide-react';
+import '../styles/portal-topbar.css';
 
 export const PortalTopbar: React.FC = () => {
   const { pathname } = useLocation();
@@ -10,11 +11,11 @@ export const PortalTopbar: React.FC = () => {
 
   return (
     <header className="ct-topbar">
-      <Link className="ct-brand" to="/" aria-label="CTECH, về tổng quan">
+      <Link className="ct-brand" to="/" aria-label="Hệ sinh thái Giáo dục Hải Phong, về tổng quan">
         <img
-          src="/brochure/ctech_logo_white.png"
-          alt="CTECH"
-          className="ct-brand-logo"
+          src="/brochure/haiphong_lotus_notext.png"
+          alt="Hệ sinh thái Giáo dục Hải Phong"
+          className="ct-brand-logo ct-brand-lotus"
         />
       </Link>
       <nav className="ct-nav" aria-label="Điều hướng chính">

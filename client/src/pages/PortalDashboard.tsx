@@ -47,10 +47,10 @@ export const PortalDashboard: React.FC = () => {
             <div className="ph-hero-copy">
               <span className="ph-eyebrow">
                 <Sparkles size={13} />
-                TRƯỜNG CAO ĐẲNG KỸ THUẬT – CÔNG NGHỆ BÁCH KHOA
+                HỆ SINH THÁI GIÁO DỤC HẢI PHONG
               </span>
               <h1>
-                CTECH EDUCATION
+                EDUCATION
                 <span className="ph-gold">ECOSYSTEM</span>
               </h1>
               <p className="ph-motto">
