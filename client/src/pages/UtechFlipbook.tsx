@@ -1467,8 +1467,8 @@ export const UtechFlipbook: React.FC = () => {
                   return (
                     <div key={item.num} className="ut-4t-card">
                       <div className="ut-4t-top">
-                        <span className="ut-4t-num">CHUẨN {item.num}</span>
-                        <span className="ut-card-ico"><CardIcon size={15} /></span>
+                        <span className="ut-4t-num is-t-badge">T{idx + 1}</span>
+                        <span className="ut-card-ico"><CardIcon size={16} /></span>
                       </div>
                       <h4>{item.title}</h4>
                       <p>{item.desc}</p>
@@ -1497,13 +1497,9 @@ export const UtechFlipbook: React.FC = () => {
             {/* PAGE 08: 4-STEP PRACTICAL TRAINING ROADMAP (S-CURVE) */}
             <div className="fb-leaf-node fb3d-page rm-v2-page">
               <div className="rm-v2-page-head">
-                <div className="fw2-bar-row">
-                  <span className="fw2-eyebrow">CHƯƠNG TRÌNH ĐÀO TẠO CHÍNH QUY</span>
-                  <span className="fw2-num-badge">08</span>
-                </div>
-                <h2>Lộ trình 4 Bước Thực hành</h2>
+                <h2>Lộ trình Đào tạo 4 Bước</h2>
                 <p className="rm-v2-sub">
-                  Hành trình Đại học ứng dụng thực hành UTECH: học đến đâu, làm chủ kỹ năng đến đó · Chạm từng bước để xem chi tiết.
+                  Hành trình Đại học ứng dụng thực hành từ Tân sinh viên đến Kỹ sư, Cử nhân thực hành · Chạm từng bước để xem chi tiết.
                 </p>
               </div>
               <UtechRoadmapSCurve />

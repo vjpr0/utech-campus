@@ -43,17 +43,18 @@ const UTECH_ROADMAP_STAGES: UtechStage[] = [
     title: UTECH_ROADMAP_4STEPS[0].title,
     metaStage: 'Đại học chính quy',
     metaMethod: 'Tư duy bài toán thật',
-    metaGoal: 'Nền tảng KH Kỹ thuật – Kinh tế',
+    metaGoal: '3 Khoa · 6 Ngành ĐH',
     icon: Compass,
-    x: 82,
-    y: 252,
-    cardX: 18,
-    cardY: 144,
-    cardW: 184,
-    progressPct: 12,
+    x: 78,
+    y: 254,
+    cardX: 16,
+    cardY: 148,
+    cardW: 166,
+    progressPct: 10,
     detailBullets: [
       UTECH_ROADMAP_4STEPS[0].desc,
-      'Định hướng lộ trình theo 3 Khoa · 6 Ngành Đại học ứng dụng thực hành của UTECH.',
+      'Định hướng lộ trình học tập theo 3 Khoa · 6 Ngành Đại học ứng dụng thực hành.',
+      'Rèn tư duy độc lập và phương pháp tự nghiên cứu lấy người học làm trung tâm.',
     ],
   },
   {
@@ -64,18 +65,19 @@ const UTECH_ROADMAP_STAGES: UtechStage[] = [
     short: 'Lab & Xưởng trường',
     title: UTECH_ROADMAP_4STEPS[1].title,
     metaStage: 'Song song lý thuyết',
-    metaMethod: 'Lab & Mô phỏng',
-    metaGoal: 'Thành thạo công cụ chuyên ngành',
+    metaMethod: 'Lab & Mô phỏng chuyên sâu',
+    metaGoal: 'Làm chủ công cụ ngành',
     icon: Wrench,
     x: 224,
-    y: 190,
-    cardX: 138,
-    cardY: 242,
-    cardW: 188,
-    progressPct: 44,
+    y: 198,
+    cardX: 144,
+    cardY: 244,
+    cardW: 166,
+    progressPct: 42,
     detailBullets: [
       UTECH_ROADMAP_4STEPS[1].desc,
-      'Rèn tay nghề trực tiếp trên thiết bị đo lường, mạch nhúng, điều khiển và phần mềm quản trị.',
+      'Thao tác trực tiếp trên thiết bị đo lường, mạch điện tử, tự động hóa và phần mềm quản trị.',
+      'Ứng dụng kiến thức giải quyết bài toán kỹ thuật – kinh tế ngay trong từng học phần.',
     ],
   },
   {
@@ -87,17 +89,18 @@ const UTECH_ROADMAP_STAGES: UtechStage[] = [
     title: UTECH_ROADMAP_4STEPS[2].title,
     metaStage: 'Môi trường DN thật',
     metaMethod: '500+ Đối tác đồng hành',
-    metaGoal: 'Tác phong & quy trình thực tế',
+    metaGoal: 'Tác phong công nghiệp',
     icon: Building2,
-    x: 366,
-    y: 126,
-    cardX: 214,
-    cardY: 36,
-    cardW: 188,
+    x: 368,
+    y: 124,
+    cardX: 354,
+    cardY: 168,
+    cardW: 170,
     progressPct: 74,
     detailBullets: [
       UTECH_ROADMAP_4STEPS[2].desc,
-      'Cọ xát quy trình sản xuất – dịch vụ tại tập đoàn công nghệ, nhà máy tự động và hệ thống lưu trú.',
+      'Cọ xát quy trình vận hành tại doanh nghiệp công nghệ, nhà máy sản xuất và khách sạn – lữ hành.',
+      'Tiếp nhận phản hồi chuyên môn trực tiếp từ chuyên gia và nhà tuyển dụng đối tác.',
     ],
   },
   {
@@ -107,26 +110,27 @@ const UTECH_ROADMAP_STAGES: UtechStage[] = [
     stepShort: 'BƯỚC 04 · LÀM VIỆC',
     short: 'Hội nhập & Lập nghiệp',
     title: UTECH_ROADMAP_4STEPS[3].title,
-    metaStage: 'Đầu ra Kỹ sư / Cử nhân',
+    metaStage: 'Kỹ sư · Cử nhân ĐH',
     metaMethod: 'Anh · Trung · Nhật',
-    metaGoal: 'Làm việc độc lập & hội nhập',
+    metaGoal: 'Tự chủ chuyên môn',
     icon: GraduationCap,
-    x: 502,
-    y: 60,
-    cardX: 374,
-    cardY: 148,
-    cardW: 188,
+    x: 508,
+    y: 58,
+    cardX: 292,
+    cardY: 16,
+    cardW: 176,
     progressPct: 100,
     detailBullets: [
       UTECH_ROADMAP_4STEPS[3].desc,
-      'Tạo giá trị thực tiễn ngay khi tốt nghiệp cùng mạng lưới tuyển dụng trong nước & FDI.',
+      'Kết nối tuyển dụng trực tiếp cùng chuỗi doanh nghiệp trong nước và tập đoàn FDI.',
+      'Sẵn sàng thích ứng công nghệ mới, phát triển sự nghiệp bền vững ngay khi tốt nghiệp.',
     ],
   },
 ];
 
-// Smooth ascending diagonal S-Curve passing through all 4 milestone coordinates
+// Smooth organic ascending S-curve passing directly through all 4 milestone coordinates
 const UTECH_JOURNEY_PATH =
-  'M 44 268 C 60 261, 68 258, 82 252 C 132 230, 174 212, 224 190 C 274 168, 316 148, 366 126 C 416 104, 456 82, 502 60';
+  'M 42 268 C 56 262, 66 258, 78 254 C 134 238, 170 222, 224 198 C 278 174, 314 148, 368 124 C 422 100, 466 76, 508 58';
 
 export const UtechRoadmapSCurve: React.FC = () => {
   const [activeIdx, setActiveIdx] = useState<number>(0);
@@ -195,17 +199,17 @@ export const UtechRoadmapSCurve: React.FC = () => {
           ))}
 
           <path
-            d={`${UTECH_JOURNEY_PATH} L 502 308 L 44 308 Z`}
+            d={`${UTECH_JOURNEY_PATH} L 508 308 L 42 308 Z`}
             fill="url(#utRmAreaFill)"
           />
 
-          <circle cx="502" cy="60" r="58" fill="url(#utRmPeakHalo)" />
+          <circle cx="508" cy="58" r="56" fill="url(#utRmPeakHalo)" />
 
           <path
             d={UTECH_JOURNEY_PATH}
             fill="none"
             stroke="rgba(255,255,255,0.18)"
-            strokeWidth="13"
+            strokeWidth="12"
             strokeLinecap="round"
           />
           <path
@@ -221,7 +225,7 @@ export const UtechRoadmapSCurve: React.FC = () => {
             d={UTECH_JOURNEY_PATH}
             fill="none"
             stroke="url(#utRmTrackGlow)"
-            strokeWidth="6.5"
+            strokeWidth="6"
             strokeLinecap="round"
             pathLength={100}
             strokeDasharray="100"
@@ -236,7 +240,7 @@ export const UtechRoadmapSCurve: React.FC = () => {
             const isReached = idx <= activeIdx;
             const isSummit = idx === UTECH_ROADMAP_STAGES.length - 1;
             const cardCenterX = st.cardX + st.cardW / 2;
-            const attachY = st.cardY < st.y ? st.cardY + 52 : st.cardY;
+            const attachY = st.cardY < st.y ? st.cardY + 46 : st.cardY;
 
             return (
               <g
@@ -250,10 +254,10 @@ export const UtechRoadmapSCurve: React.FC = () => {
                 <line
                   x1={st.x}
                   y1={st.y}
-                  x2={Math.min(st.cardX + st.cardW - 22, Math.max(st.cardX + 22, cardCenterX))}
-                  y2={attachY}
-                  stroke={isActive ? '#f7ca44' : 'rgba(255,255,255,0.3)'}
-                  strokeWidth={isActive ? 2 : 1.3}
+                  x2={isSummit ? st.cardX + st.cardW : Math.min(st.cardX + st.cardW - 18, Math.max(st.cardX + 18, cardCenterX))}
+                  y2={isSummit ? st.cardY + 23 : attachY}
+                  stroke={isActive ? '#f7ca44' : 'rgba(255,255,255,0.28)'}
+                  strokeWidth={isActive ? 1.8 : 1.2}
                   strokeDasharray={isActive ? 'none' : '3 3'}
                 />
 
@@ -262,39 +266,39 @@ export const UtechRoadmapSCurve: React.FC = () => {
                     x={st.cardX}
                     y={st.cardY}
                     width={st.cardW}
-                    height="52"
-                    rx="12"
+                    height="46"
+                    rx="11"
                     fill={
                       isActive
                         ? '#ffffff'
                         : isSummit
                           ? 'rgba(247, 202, 68, 0.16)'
-                          : 'rgba(255, 255, 255, 0.12)'
+                          : 'rgba(255, 255, 255, 0.11)'
                     }
                     stroke={
                       isActive
                         ? '#f7ca44'
                         : isSummit
                           ? 'rgba(247, 202, 68, 0.55)'
-                          : 'rgba(255, 255, 255, 0.26)'
+                          : 'rgba(255, 255, 255, 0.24)'
                     }
-                    strokeWidth={isActive ? 2.2 : 1.1}
+                    strokeWidth={isActive ? 2 : 1.1}
                   />
                   <text
-                    x={st.cardX + 12}
-                    y={st.cardY + 19}
+                    x={st.cardX + 11}
+                    y={st.cardY + 17}
                     fill={isActive ? '#0a784a' : '#fde07a'}
-                    fontSize="10"
+                    fontSize="9.5"
                     fontWeight="800"
                     letterSpacing="0.06em"
                   >
                     {st.stepShort}
                   </text>
                   <text
-                    x={st.cardX + 12}
-                    y={st.cardY + 39}
+                    x={st.cardX + 11}
+                    y={st.cardY + 34}
                     fill={isActive ? '#063d2b' : '#ffffff'}
-                    fontSize="12.5"
+                    fontSize="11.5"
                     fontWeight="900"
                   >
                     {st.short}
@@ -302,19 +306,19 @@ export const UtechRoadmapSCurve: React.FC = () => {
                 </g>
 
                 {isActive && (
-                  <circle cx={st.x} cy={st.y} r="28" fill="#f7ca44" opacity="0.22" />
+                  <circle cx={st.x} cy={st.y} r="26" fill="#f7ca44" opacity="0.22" />
                 )}
 
                 <circle
                   cx={st.x}
                   cy={st.y}
-                  r={isActive ? 21 : isSummit ? 20 : 18}
+                  r={isActive ? 19 : isSummit ? 18 : 16}
                   fill={isActive ? '#f7ca44' : isReached ? '#0d8a58' : '#06402c'}
-                  stroke={isActive ? '#ffffff' : isReached ? '#f7ca44' : 'rgba(255,255,255,0.52)'}
-                  strokeWidth={isActive ? 2.8 : 2}
+                  stroke={isActive ? '#ffffff' : isReached ? '#f7ca44' : 'rgba(255,255,255,0.5)'}
+                  strokeWidth={isActive ? 2.6 : 2}
                 />
 
-                <foreignObject x={st.x - 12} y={st.y - 12} width="24" height="24" style={{ pointerEvents: 'none' }}>
+                <foreignObject x={st.x - 11} y={st.y - 11} width="22" height="22" style={{ pointerEvents: 'none' }}>
                   <div
                     style={{
                       display: 'grid',
@@ -324,7 +328,7 @@ export const UtechRoadmapSCurve: React.FC = () => {
                       color: isActive ? '#063d2b' : '#ffffff',
                     }}
                   >
-                    <Icon size={isActive ? 18 : 15} strokeWidth={2.2} />
+                    <Icon size={isActive ? 16 : 14} strokeWidth={2.2} />
                   </div>
                 </foreignObject>
               </g>
@@ -385,7 +389,7 @@ export const UtechRoadmapSCurve: React.FC = () => {
         <ul className="rm-v2-bullets">
           {activeStage.detailBullets.map((b) => (
             <li key={b}>
-              <CheckCircle2 size={14} className="rm-v2-chk" />
+              <CheckCircle2 size={13} className="rm-v2-chk" />
               <span>{b}</span>
             </li>
           ))}
