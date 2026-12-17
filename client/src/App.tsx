@@ -23,6 +23,7 @@ const AdminDashboard = lazy(() => import('./pages/AdminDashboard').then(m => ({ 
 const SalekitHub = lazy(() => import('./pages/SalekitHub').then(m => ({ default: m.SalekitHub })));
 // Isolated multi-school flipbook gateway & UTECH standalone handbook (keeps SalekitFlipbook.tsx untouched)
 const FlipbookEntry = lazy(() => import('./pages/FlipbookEntry').then(m => ({ default: m.FlipbookEntry })));
+const SalekitThptFlipbook = lazy(() => import('./pages/SalekitThptFlipbook').then(m => ({ default: m.SalekitThptFlipbook })));
 const UtechFlipbook = lazy(() => import('./pages/UtechFlipbook').then(m => ({ default: m.UtechFlipbook })));
 const AcademyPortal = lazy(() => import('./pages/AcademyPortal').then(m => ({ default: m.AcademyPortal })));
 const PortalDashboard = lazy(() => import('./pages/PortalDashboard').then(m => ({ default: m.PortalDashboard })));
@@ -42,6 +43,7 @@ const AppLayout: React.FC = () => {
     pathname === '/' ||
     pathname.startsWith('/dao-tao') ||
     pathname.startsWith('/salekit/flipbook') ||
+    pathname.startsWith('/salekit/thpt') ||
     pathname.startsWith('/utech/flipbook');
 
   return (
@@ -55,6 +57,7 @@ const AppLayout: React.FC = () => {
             <Route path="/trang-chu" element={<Home />} />
             <Route path="/salekit" element={<SalekitHub />} />
             <Route path="/salekit/flipbook" element={<FlipbookEntry />} />
+            <Route path="/salekit/thpt" element={<SalekitThptFlipbook />} />
             <Route path="/utech/flipbook" element={<UtechFlipbook />} />
             <Route path="/dao-tao" element={<AcademyPortal />} />
             <Route path="/gioi-thieu" element={<About />} />

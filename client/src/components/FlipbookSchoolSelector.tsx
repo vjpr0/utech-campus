@@ -2,8 +2,6 @@
  * 3-School Flipbook Selector Gateway (THPT Hà Nội · CTECH · UTECH)
  * --------------------------------------------------------------------------
  * CONVENTION FOR CO-AUTHORS:
- *   - To enable THPT Hà Nội later: set `ready: true` on the `thpt` entry below
- *     and wire the lazy import inside `client/src/pages/FlipbookEntry.tsx`.
  *   - Do NOT modify `SalekitFlipbook.tsx` for selector logic; all gateway UI
  *     and FLIP animation live strictly here + `utech-flipbook.css`.
  */
@@ -32,9 +30,9 @@ export const SCHOOL_REGISTRY: SchoolOption[] = [
     tier: 'BẬC PHỔ THÔNG',
     shortName: 'THPT Hà Nội',
     fullName: 'Trường Trung học Phổ thông Hà Nội',
-    badgeText: 'Đang cập nhật',
+    badgeText: '44 trang',
     logo: UTECH_LOGOS.thpt,
-    ready: false,
+    ready: true,
   },
   {
     id: 'ctech',
@@ -56,7 +54,8 @@ export const SCHOOL_REGISTRY: SchoolOption[] = [
   },
 ];
 
-async function getSchoolAssetUrls(id: 'ctech' | 'utech'): Promise<string[]> {
+async function getSchoolAssetUrls(id: SchoolFlipbookId): Promise<string[]> {
+  if (id === 'thpt') return [UTECH_LOGOS.thpt];
   if (id === 'ctech') {
     const [{ BOOK_LOGOS, PARTNER_BRANDS, BOOK_MAJORS }, { REAL_IMAGES }] = await Promise.all([
       import('../data/flipbookData'),
@@ -99,8 +98,8 @@ interface FlightState {
 }
 
 interface FlipbookSchoolSelectorProps {
-  onSelectSchool: (id: 'ctech' | 'utech') => void;
-  onPreloadSchool?: (id: 'ctech' | 'utech') => Promise<unknown>;
+  onSelectSchool: (id: SchoolFlipbookId) => void;
+  onPreloadSchool?: (id: SchoolFlipbookId) => Promise<unknown>;
 }
 
 export const FlipbookSchoolSelector: React.FC<FlipbookSchoolSelectorProps> = ({
@@ -114,7 +113,7 @@ export const FlipbookSchoolSelector: React.FC<FlipbookSchoolSelectorProps> = ({
   const [progress, setProgress] = useState(0);
   const [exiting, setExiting] = useState(false);
 
-  const finishSelection = (id: 'ctech' | 'utech') => {
+  const finishSelection = (id: SchoolFlipbookId) => {
     if (completedRef.current) return;
     completedRef.current = true;
     setExiting(true);
@@ -133,7 +132,6 @@ export const FlipbookSchoolSelector: React.FC<FlipbookSchoolSelectorProps> = ({
 
   const handleChoose = (school: SchoolOption) => {
     if (!school.ready || flight) return;
-    if (school.id !== 'ctech' && school.id !== 'utech') return;
 
     completedRef.current = false;
     setProgress(0);
@@ -164,7 +162,6 @@ export const FlipbookSchoolSelector: React.FC<FlipbookSchoolSelectorProps> = ({
   useEffect(() => {
     if (!flight) return;
     const schoolId = flight.school.id;
-    if (schoolId !== 'ctech' && schoolId !== 'utech') return;
 
     const raf1 = requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -338,11 +335,11 @@ export const FlipbookSchoolSelector: React.FC<FlipbookSchoolSelectorProps> = ({
                 : 'Sẵn sàng · Chúc bạn có những phút giây thú vị!'}
             </p>
 
-            {(flight.school.id === 'ctech' || flight.school.id === 'utech') && (
+            {flight.school.ready && (
               <button
                 type="button"
                 className="fb-intro-skip"
-                onClick={() => finishSelection(flight.school.id as 'ctech' | 'utech')}
+                onClick={() => finishSelection(flight.school.id)}
               >
                 Vào ngay →
               </button>

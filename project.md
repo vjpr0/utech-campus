@@ -1,16 +1,24 @@
 # CTECH / UTECH Campus — Salekit Flipbook (Hồ sơ bàn giao dự án)
 
-> **Cập nhật lần cuối:** 2026-12-11 (Windows: Hoàn thành Chuyên đề 1 Admin CRM + JWT, Chuyên đề 2 Flipbook Analytics, Chuyên đề 3 Tối ưu Wifi/Dedup/Quick-Register/CDN Cache, `/audit` & `/deep-security-audit`)  
-> **Thư mục mã nguồn (Mac):** `/Users/mr.steve/Documents/GitHub/utech-campus`  
+> **Cập nhật lần cuối:** 2026-12-17 — **Cẩm nang THPT Hà Nội V3 · 44 trang**\
+> **Thư mục mã nguồn (Mac):** `/Volumes/DATA/Dự Án/THPT HÀ NỘI/utech-campus`\
+> **Phiên trước:** 2026-12-11 (Windows: Hoàn thành Chuyên đề 1 Admin CRM + JWT, Chuyên đề 2 Flipbook Analytics, Chuyên đề 3 Tối ưu Wifi/Dedup/Quick-Register/CDN Cache, `/audit` & `/deep-security-audit`)
 > **Thư mục mã nguồn (Windows):** `c:\Users\Quick\Desktop\it\utech-campus`  
-> **GitHub Repository:** `https://github.com/vjpr0/utech-campus.git` (Private · nhánh `main`)  
-> **Chạy local xem cẩm nang:** `npm run dev` → mở `http://localhost:5173/salekit/flipbook`  
+> **GitHub Repository:** `https://github.com/vjpr0/utech-campus.git` (Private · nhánh THPT `feat/thpt-flipbook-v3`)\
+> **Chạy local:** `cd client && npm run dev`\
+> - CTECH: `http://localhost:5173/salekit/flipbook`\
+> - THPT: `http://localhost:5173/salekit/thpt`\
+> **Nguồn nội dung THPT:** file Word `THPT_Ha_Noi_Noi_dung_cam_nang_2027_2028_V3.docx` (03/12/2026) — đã map vào `thptData.ts`\
 > *(Server SQLite có thể báo `no such table: majors` — không ảnh hưởng xem flipbook vì dữ liệu trang là tĩnh ở frontend.)*
 
 ---
 
 ## 1. Cấu trúc tệp trọng tâm
 
+- `client/src/pages/SalekitThptFlipbook.tsx`: Sách lật **THPT Hà Nội** (44 trang, `PAGE_IDS` trong file); route `/salekit/thpt`. Tách khỏi CTECH — **không sửa** `SalekitFlipbook.tsx` khi chỉ làm THPT.
+- `client/src/data/thptData.ts`: Dữ liệu THPT (A–H, 4 nhóm chương trình, FAQ lưu để đối chiếu); `null` = `[CHỜ BỔ SUNG]`.
+- `client/src/styles/thpt-flipbook.css`: CSS riêng class `th-*`.
+- `THPT-yeu-cau-noi-dung.md`: Checklist nội dung gửi nhà trường.
 - `client/src/pages/SalekitFlipbook.tsx`: Giao diện sách lật 64 trang (`TOTAL_PAGES = 64`):
   - Trang 01: Bìa trước
   - Trang 02–04: Giới thiệu, Lời mở đầu & Tâm thư
@@ -288,6 +296,37 @@
 - **Phiên 2026-12-03:** Dữ liệu 34 ngành V2, mobile/tablet + scaled-spread, tiêu đề ngành ĐTYC, âm thanh nhẹ, trang chủ Portal, script verify V2.
 
 - **Phiên 2026-12-03 (Chiều):** Hoàn thiện bộ `load-test/` + Web UI `:4100`, vá 100% lỗ hổng Red-Team trên `server/src/` (pass 5/5 [redteamVerify.mjs](load-test/redteamVerify.mjs)) và đồng bộ 34 ngành V2 (`SEED_MAJORS` + `syncMajorsCatalog`) vào PostgreSQL & Redis.
+
+### Cẩm nang THPT Hà Nội — 44 trang · 17/12/2026
+
+Trên `main`, mở trực tiếp `/salekit/thpt` hoặc chọn THPT Hà Nội ở `/salekit/flipbook`. Nhánh nguồn `feat/thpt-flipbook-v3` tại [vjpr0/utech-campus](https://github.com/vjpr0/utech-campus/tree/feat/thpt-flipbook-v3). Từ thư mục gốc repo, chạy `cd client && npm run dev -- --port 5178` rồi mở [sách THPT](http://127.0.0.1:5178/salekit/thpt).
+
+#### Bố cục hiện tại
+
+| Trang | Nội dung |
+| --- | --- |
+| 01–08 | Bìa, tổng quan, thư ngỏ của Ban Giám hiệu, mục lục, hệ sinh thái, sứ mệnh và mô hình 5C. |
+| 09–14 | 9 đặc quyền, hành trình 3 năm, chân dung học sinh, không gian học tập và đời sống học đường. |
+| 15–18 | Bản đồ 5 tòa nhà, VR Tour và đối tác trong nước, quốc tế. |
+| 19–26 | Chương trình học, môn học, 4 nhóm chương trình với mục chọn dọc, ngoại ngữ và STEM. |
+| 27–30 | Hướng nghiệp, cơ hội sau lớp 12, phối hợp với gia đình, bán trú và nội trú, hoạt động theo sở thích. |
+| 31–39 | Poster và các trang ảnh hoạt động. |
+| 40–44 | Tuyển sinh, hồ sơ, 5 bước đăng ký, mục “Chọn trường cùng con” ở trang 43 và bìa sau. |
+
+#### Nội dung và hình ảnh
+
+- Tiếng Anh học 10–15 tiết/tuần, trong đó 3 tiết với giáo viên bản ngữ. Sĩ số ở trang 40 là 30–35 học sinh/lớp.
+- Giữ nguyên nội dung đã chốt. Không hiển thị FAQ, trang “Nhịp học lớp 10” hay các mục chưa có thông tin. Giữ dữ liệu gốc để đối chiếu. Trong dữ liệu V3, `null` tương ứng với `[CHỜ BỔ SUNG]`.
+- Không công bố học phí nội bộ. Chỉ cập nhật học phí, học bổng và tổ hợp môn lớp 10 khi trường xác nhận. Bốn nhóm chương trình hiện tại không phải tổ hợp môn xét tuyển.
+- Trang 13 giữ ảnh lớp học và thư viện ở nửa trên. Nửa dưới dùng ba ảnh minh họa từ `client/public/brochure/ctech_official/` gồm giá ống nghiệm (`p19_02.jpg`), thực hành mạch điện (`p13_06.jpg`) và mô hình cơ thể người (`p16_03.jpg`). Ưu tiên thay bằng ảnh phòng thực hành của THPT Hà Nội khi trường cung cấp.
+- Đối chiếu yêu cầu ban đầu trong [THPT-yeu-cau-noi-dung.md](./THPT-yeu-cau-noi-dung.md).
+
+#### Tiếp tục triển khai
+
+- Chỉ chỉnh mã THPT trong `client/src/pages/SalekitThptFlipbook.tsx`, `client/src/data/thptData.ts` và `client/src/styles/thpt-flipbook.css`. Giữ nguyên `SalekitFlipbook.tsx` của CTECH.
+- Khi đổi thứ tự, kiểm tra `PAGE_IDS`, `TOC_ITEMS` và các liên kết nội bộ. Số trang được tính theo ID.
+- Điện thoại và máy tính bảng dọc hiển thị một trang. Khi kiểm tra trên thiết bị thật, thử xoay màn hình, vuốt lật, mở mục lục và chọn từng mục trong nhóm chương trình.
+- Đã kiểm tra TypeScript, `git diff --check` và xem trực tiếp cụm ba ảnh trang 13 trên bản local.
 
 ### ⚠️ Có thể làm thêm (không bắt buộc)
 - Kiểm tra trực quan đủ 64 trang / 34 ngành trên trình duyệt (Playwright).

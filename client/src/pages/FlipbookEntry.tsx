@@ -4,14 +4,15 @@
  * CONVENTION FOR CO-AUTHORS:
  *   - Routes ?school=ctech -> untouched CTECH `SalekitFlipbook.tsx`
  *   - Routes ?school=utech -> isolated 24-page `UtechFlipbook.tsx`
- *   - Slot reserved for THPT: add `const ThptFlipbook = lazy(...)` and handle
- *     `school === 'thpt'` cleanly without altering CTECH or UTECH source files.
+ *   - Routes ?school=thpt -> THPT Hà Nội
  */
 import React, { Suspense, lazy } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowLeftRight } from 'lucide-react';
-import { FlipbookSchoolSelector } from '../components/FlipbookSchoolSelector';
+import { FlipbookSchoolSelector, type SchoolFlipbookId } from '../components/FlipbookSchoolSelector';
 
+const loadThptFlipbook = () => import('./SalekitThptFlipbook').then((m) => ({ default: m.SalekitThptFlipbook }));
+const ThptFlipbook = lazy(loadThptFlipbook);
 const loadCtechFlipbook = () => import('./SalekitFlipbook').then((m) => ({ default: m.SalekitFlipbook }));
 const loadUtechFlipbook = () => import('./UtechFlipbook').then((m) => ({ default: m.UtechFlipbook }));
 
@@ -22,7 +23,8 @@ export const FlipbookEntry: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const school = searchParams.get('school');
 
-  const handlePreloadSchool = (id: 'ctech' | 'utech'): Promise<unknown> => {
+  const handlePreloadSchool = (id: SchoolFlipbookId): Promise<unknown> => {
+    if (id === 'thpt') return loadThptFlipbook();
     if (id === 'ctech') return loadCtechFlipbook();
     return loadUtechFlipbook();
   };
@@ -31,11 +33,11 @@ export const FlipbookEntry: React.FC = () => {
     setSearchParams({});
   };
 
-  if (school === 'ctech' || school === 'utech') {
+  if (school === 'ctech' || school === 'utech' || school === 'thpt') {
     return (
       <>
         <Suspense fallback={<div style={{ minHeight: '100vh', background: '#f4f9f6' }} />}>
-          {school === 'ctech' ? <SalekitFlipbook /> : <UtechFlipbook />}
+          {school === 'ctech' ? <SalekitFlipbook /> : school === 'thpt' ? <ThptFlipbook /> : <UtechFlipbook />}
         </Suspense>
         <button
           type="button"
