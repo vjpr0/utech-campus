@@ -18,7 +18,6 @@ export interface SchoolOption {
   tier: string;
   shortName: string;
   fullName: string;
-  badgeText: string;
   logo: string;
   darkLogoPad?: boolean;
   ready: boolean;
@@ -30,7 +29,6 @@ export const SCHOOL_REGISTRY: SchoolOption[] = [
     tier: 'BẬC PHỔ THÔNG',
     shortName: 'THPT Hà Nội',
     fullName: 'Trường Trung học Phổ thông Hà Nội',
-    badgeText: '44 trang',
     logo: UTECH_LOGOS.thpt,
     ready: true,
   },
@@ -39,7 +37,6 @@ export const SCHOOL_REGISTRY: SchoolOption[] = [
     tier: 'BẬC CAO ĐẲNG',
     shortName: 'CTECH',
     fullName: 'Trường Cao đẳng Kỹ thuật – Công nghệ Bách Khoa',
-    badgeText: 'Sẵn sàng',
     logo: UTECH_LOGOS.ctechColor,
     ready: true,
   },
@@ -48,7 +45,6 @@ export const SCHOOL_REGISTRY: SchoolOption[] = [
     tier: 'BẬC ĐẠI HỌC',
     shortName: 'UTECH',
     fullName: 'Trường Đại học Kỹ thuật – Công nghệ Bách Khoa',
-    badgeText: 'Mới',
     logo: UTECH_LOGOS.color,
     ready: true,
   },
@@ -262,8 +258,6 @@ export const FlipbookSchoolSelector: React.FC<FlipbookSchoolSelectorProps> = ({
                 isDimmed ? 'is-dimmed' : ''
               } ${isSelected ? 'is-selected-source' : ''}`}
             >
-              <span className={`fsel-badge ${!school.ready ? 'muted' : ''}`}>{school.badgeText}</span>
-
               <div
                 ref={(el) => {
                   logoRefs.current[school.id] = el;
