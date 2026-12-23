@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { Link } from 'react-router-dom';
 import { PageFlip } from 'page-flip/dist/js/page-flip.module.js';
 import {
+  KeyRound,
+  Landmark,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
@@ -826,7 +828,29 @@ const ComboPage: React.FC<{ index: number; onOverview: () => void }> = ({ index,
 
 /* ------------------------------------------------------------------------ */
 
+// Some Georgia versions give the tone mark its own advance width.
+// Check each face used by the book before choosing a font for the whole spread.
+function canUseVietnameseGeorgia() {
+  if (typeof document === 'undefined') return false;
+  const ctx = document.createElement('canvas').getContext('2d');
+  if (!ctx) return false;
+  const vowels = 'âăêôơưÂĂÊÔƠƯ';
+  for (const style of ['normal', 'bold', 'italic', 'italic bold']) {
+    ctx.font = style + ' 64px Georgia, monospace';
+    const width = (text: string) => ctx.measureText(text).width;
+    if (width('W') === width('i')) return false;
+    for (const vowel of vowels) {
+      const base = width(vowel);
+      for (const tone of ['\u0300', '\u0301', '\u0309', '\u0303', '\u0323']) {
+        if (Math.abs(width((vowel + tone).normalize('NFC')) - base) > 1) return false;
+      }
+    }
+  }
+  return true;
+}
+
 export const SalekitThptFlipbook: React.FC = () => {
+  const [useGeorgia] = useState(canUseVietnameseGeorgia);
   const { isFullscreen } = useAppMode();
   const sourceRef = useRef<HTMLDivElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -1567,7 +1591,7 @@ export const SalekitThptFlipbook: React.FC = () => {
 
   return (
     <div
-      className={`fb3d-app-shell th-book ${isCompact ? 'th-single' : ''} ${isFullscreen || isPresenting ? 'is-fullscreen' : ''} ${isPresenting ? 'is-presenting' : ''} ${isPresenting && laserOn ? 'has-laser' : ''}`}
+      className={`fb3d-app-shell th-book ${useGeorgia ? 'th-georgia' : ''} ${isCompact ? 'th-single' : ''} ${isFullscreen || isPresenting ? 'is-fullscreen' : ''} ${isPresenting ? 'is-presenting' : ''} ${isPresenting && laserOn ? 'has-laser' : ''}`}
     >
       {isPresenting && laserOn && (
         <div
@@ -2130,10 +2154,10 @@ export const SalekitThptFlipbook: React.FC = () => {
                   <CalendarDays size={26} aria-hidden="true" /><div><span>{label}</span><strong>{date}</strong></div>
                 </div>
               ))}
-              <AdmissionList heading={THPT_ADMISSION.documents.length + ' giấy tờ cơ bản'} items={THPT_ADMISSION.documents}
-                icons={[FilePenLine, ScrollText, GraduationCap, BookOpen, IdCard, Camera, House]} />
+              <AdmissionList heading={THPT_ADMISSION.documents.length + ' mục cần chuẩn bị'} items={THPT_ADMISSION.documents}
+                icons={[FilePenLine, ScrollText, GraduationCap, BookOpen, IdCard, Camera, House, KeyRound]} />
               <AdmissionList heading="Bổ sung theo từng trường hợp" items={THPT_ADMISSION.additionalDocuments}
-                icons={[FileBadge, Award]} />
+                icons={[FileBadge, Award, Landmark]} />
               <button type="button" className="th-book-link" onClick={() => jumpTo(pageIdx('registration'))} {...stopFlipProps}>
                 Xem quy trình đăng ký <ArrowRight size={15} />
               </button>

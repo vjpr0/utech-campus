@@ -1,10 +1,10 @@
 # CTECH / UTECH Campus — Salekit Flipbook (Hồ sơ bàn giao dự án)
 
-> **Cập nhật lần cuối:** 2026-12-17 — **Cẩm nang THPT Hà Nội V3 · 44 trang**\
+> **Cập nhật lần cuối:** 2026-12-23 — **Cẩm nang THPT Hà Nội V3 · 44 trang**\
 > **Thư mục mã nguồn (Mac):** `/Volumes/DATA/Dự Án/THPT HÀ NỘI/utech-campus`\
 > **Phiên trước:** 2026-12-11 (Windows: Hoàn thành Chuyên đề 1 Admin CRM + JWT, Chuyên đề 2 Flipbook Analytics, Chuyên đề 3 Tối ưu Wifi/Dedup/Quick-Register/CDN Cache, `/audit` & `/deep-security-audit`)
 > **Thư mục mã nguồn (Windows):** `c:\Users\Quick\Desktop\it\utech-campus`  
-> **GitHub Repository:** `https://github.com/vjpr0/utech-campus.git` (Private · nhánh THPT `feat/thpt-flipbook-v3`)\
+> **GitHub Repository:** `https://github.com/vjpr0/utech-campus.git` (Private · nhánh triển khai `main`)\
 > **Chạy local:** `cd client && npm run dev`\
 > - CTECH: `http://localhost:5173/salekit/flipbook`\
 > - THPT: `http://localhost:5173/salekit/thpt`\
@@ -297,9 +297,17 @@
 
 - **Phiên 2026-12-03 (Chiều):** Hoàn thiện bộ `load-test/` + Web UI `:4100`, vá 100% lỗ hổng Red-Team trên `server/src/` (pass 5/5 [redteamVerify.mjs](load-test/redteamVerify.mjs)) và đồng bộ 34 ngành V2 (`SEED_MAJORS` + `syncMajorsCatalog`) vào PostgreSQL & Redis.
 
-### Cẩm nang THPT Hà Nội — 44 trang · 17/12/2026
+### Cẩm nang THPT Hà Nội — 44 trang · 23/12/2026
 
-Trên `main`, mở trực tiếp `/salekit/thpt` hoặc chọn THPT Hà Nội ở `/salekit/flipbook`. Nhánh nguồn `feat/thpt-flipbook-v3` tại [vjpr0/utech-campus](https://github.com/vjpr0/utech-campus/tree/feat/thpt-flipbook-v3). Từ thư mục gốc repo, chạy `cd client && npm run dev -- --port 5178` rồi mở [sách THPT](http://127.0.0.1:5178/salekit/thpt).
+Vercel triển khai từ [nhánh main](https://github.com/vjpr0/utech-campus/tree/main). Mở [sách THPT](https://utech-campus-client.vercel.app/salekit/thpt) hoặc [màn hình chọn trường](https://utech-campus-client.vercel.app/salekit/flipbook). Nhánh ban đầu `feat/thpt-flipbook-v3` đã được hợp nhất tại `40b0b5a`. Để chạy local, dùng `cd client && npm run dev -- --port 5178` rồi mở [sách THPT local](http://127.0.0.1:5178/salekit/thpt).
+
+#### Cập nhật ngày 23/12/2026
+
+- Phông tiêu đề ưu tiên Georgia. Khi thiếu Georgia hoặc phát hiện độ rộng nguyên âm có dấu bất thường ở kiểu thường, đậm, nghiêng hay đậm nghiêng, sách dùng Lora nhúng trong `thpt-flipbook.css`. Phép đo độ rộng không phát hiện mọi lỗi vị trí dấu. Kiểm tra trực quan trang 5–6 trên thiết bị từng gặp lỗi.
+- Trang 7 dùng “Khám phá năng lực bản thân để định hướng nghề nghiệp sớm”. Trang 10 dùng “Đa dạng hình thức xét tuyển”. Trang 13 dùng “Phòng thí nghiệm và không gian thực hành”.
+- Trang 41 gồm 8 mục cần chuẩn bị và 3 mục theo từng trường hợp. Giấy khai sinh chấp nhận bản sao có công chứng hoặc trích lục. Học bạ THCS dùng bản gốc. Danh sách bổ sung mã định danh cùng mật khẩu tra cứu CSDL ngành và giấy xác nhận của UBND xã/phường cho học sinh tốt nghiệp các năm trước. Trang sách chỉ hiển thị hướng dẫn, không thu thập mật khẩu.
+- Trang 42 đổi bước 2 thành “Nộp hồ sơ và lệ phí xét tuyển”. Bước 5 ghi “Nộp hồ sơ bản gốc và hoàn tất chi phí theo thông báo.”
+- Khi kiểm tra sau triển khai, mở trang 41–42 để xem chân trang, sau đó đổi trường tại cổng chung và thử lật sách CTECH 64 trang.
 
 #### Bố cục hiện tại
 

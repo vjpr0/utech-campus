@@ -386,7 +386,7 @@ export const THPT_PROGRAM = {
       body: 'Campus 22.000 m², 5 tòa nhà, phòng học thông minh, lab, xưởng, thư viện số và khu thể thao.',
     },
     {
-      title: 'Khám phá nghề sớm',
+      title: 'Khám phá năng lực bản thân để định hướng nghề nghiệp sớm',
       body: 'Hệ sinh thái 7 khoa, 34 ngành nghề giúp học sinh tiếp cận nhiều lĩnh vực và trải nghiệm thực hành.',
     },
     {
@@ -550,7 +550,7 @@ export const THPT_PRIVILEGES = {
       body: 'Giao lưu với sinh viên quốc tế và tham gia câu lạc bộ ngôn ngữ, âm nhạc hay nghệ thuật giúp các em tự tin chia sẻ văn hóa của mình.',
     },
     {
-      title: 'Hai phương thức xét tuyển',
+      title: 'Đa dạng hình thức xét tuyển',
       body: 'Học sinh có thể xét học bạ THCS kết hợp phỏng vấn đánh giá năng lực hoặc dùng kết quả thi vào lớp 10 do Sở GD&ĐT tổ chức.',
     },
   ],
@@ -606,7 +606,7 @@ export const THPT_CAMPUS = [
   },
   {
     photo: THPT_PHOTOS.stem,
-    title: 'Phòng thí nghiệm và xưởng thực hành',
+    title: 'Phòng thí nghiệm và không gian thực hành',
     detail: 'Học sinh khám phá STEM với máy in 3D và bộ kit robot.',
   },
 ];
@@ -737,26 +737,28 @@ export const THPT_ADMISSION = {
   /** C4 */
   documents: [
     '01 Phiếu đăng ký xét tuyển theo mẫu của trường',
-    '01 Giấy khai sinh (bản sao có công chứng)',
+    '01 Giấy khai sinh (bản sao có công chứng hoặc trích lục)',
     '01 Bằng tốt nghiệp THCS (bản chính hoặc bản sao công chứng), hoặc Giấy chứng nhận tốt nghiệp THCS tạm thời do trường THCS cấp',
-    '01 Học bạ THCS bản chính',
+    '01 Học bạ THCS (bản gốc)',
     '01 CCCD/Thẻ căn cước học sinh (bản công chứng) hoặc giấy định danh',
     '02 ảnh 3×4, ghi họ tên và ngày sinh phía sau',
     'Giấy tờ chứng minh cư trú tại Hà Nội',
+    'Mã định danh học sinh (do Bộ GD&ĐT cấp) và mật khẩu tra cứu trên hệ thống CSDL ngành',
   ],
   additionalDocuments: [
     'Phiếu báo điểm thi vào lớp 10 nếu xét bằng điểm thi',
     'Giấy xác nhận ưu tiên nếu thuộc diện ưu tiên',
+    'Giấy xác nhận của UBND xã/phường nếu học sinh tốt nghiệp các năm trước',
   ],
   /** C5 */
   timeline: [{ label: 'Nhận hồ sơ', date: '01/11/2026 – 30/08/2027' }],
   /** C6 */
   registrationSteps: [
     { title: 'Đăng ký thông tin', body: 'Học sinh lớp 9 có thể đăng ký tư vấn trước trên website hoặc tại trường, rồi bổ sung giấy tờ tốt nghiệp THCS khi có.' },
-    { title: 'Nộp hồ sơ và lệ phí', body: 'Nộp trực tuyến hoặc tại Phòng Tuyển sinh, số 60 Quốc lộ 1A, Thường Tín. Lệ phí 100.000 đồng/hồ sơ.' },
+    { title: 'Nộp hồ sơ và lệ phí xét tuyển', body: 'Nộp trực tuyến hoặc tại Phòng Tuyển sinh, số 60 Quốc lộ 1A, Thường Tín. Lệ phí 100.000 đồng/hồ sơ.' },
     { title: 'Tham gia xét tuyển', body: 'Xét theo phương thức đã đăng ký. Phỏng vấn Toán, Ngữ văn nếu áp dụng.' },
     { title: 'Nhận kết quả', body: 'Nhận thông báo qua email, SMS hoặc trực tiếp.' },
-    { title: 'Xác nhận nhập học', body: 'Nộp hồ sơ bản gốc và hoàn tất phí.' },
+    { title: 'Xác nhận nhập học', body: 'Nộp hồ sơ bản gốc và hoàn tất chi phí theo thông báo.' },
   ],
   applicationDetails: null as Pending<string[]>,
   /**
