@@ -30,6 +30,24 @@
   ],
   "rewrites": [
     {
+      "source": "/salekit/flipbook",
+      "has": [{ "type": "query", "key": "school", "value": "thpt" }],
+      "destination": "/flipbook-thpt.html"
+    },
+    {
+      "source": "/salekit/flipbook",
+      "has": [{ "type": "query", "key": "school", "value": "ctech" }],
+      "destination": "/flipbook-ctech.html"
+    },
+    {
+      "source": "/salekit/flipbook",
+      "has": [{ "type": "query", "key": "school", "value": "utech" }],
+      "destination": "/flipbook-utech.html"
+    },
+    { "source": "/salekit/flipbook", "destination": "/flipbook-all.html" },
+    { "source": "/salekit/thpt", "destination": "/flipbook-thpt.html" },
+    { "source": "/utech/flipbook", "destination": "/flipbook-utech.html" },
+    {
       "source": "/api/:path*",
       "destination": "https://rick-mysimon-persian-discrete.trycloudflare.com/api/:path*"
     },

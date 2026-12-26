@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { previewKey, previews, previewTags } from './data/flipbookPreview';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ModeProvider } from './context/ModeContext';
@@ -38,7 +39,27 @@ function ScrollToTop() {
 }
 
 const AppLayout: React.FC = () => {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const key = previewKey(pathname, search);
+  useEffect(() => {
+    if (!key) return;
+    document.title = previews[key].title;
+    for (const [name, content] of Object.entries(previewTags(key))) {
+      const attr = name.startsWith('og:') ? 'property' : 'name';
+      const meta = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${name}"]`) ?? document.createElement('meta');
+      meta.setAttribute(attr, name);
+      meta.content = content;
+      if (!meta.isConnected) document.head.appendChild(meta);
+    }
+    return () => {
+      document.title = previews.utech.title;
+      for (const name of Object.keys(previewTags(key))) {
+        const meta = document.head.querySelector<HTMLMetaElement>(`meta[property="${name}"],meta[name="${name}"]`);
+        if (name === 'description' && meta) meta.content = 'UTECH Future Campus - Trường Đại học Kỹ thuật – Công nghệ Bách Khoa. Tiên phong đào tạo kỹ sư công nghệ, trí tuệ nhân tạo, vi mạch và tự động hóa.';
+        else meta?.remove();
+      }
+    };
+  }, [key]);
   const isPortalShell =
     pathname === '/' ||
     pathname.startsWith('/dao-tao') ||
