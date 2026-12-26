@@ -18,6 +18,9 @@ for (const row of v2) {
     continue;
   }
   if (m.name !== row.name) errors.push(`#${row.id} name mismatch: ${m.name} vs ${row.name}`);
+  if (m.faculty.replace(/^Khoa\s*\d+:\s*/, '') !== row.faculty) {
+    errors.push(`#${row.id} faculty mismatch: ${m.faculty} vs ${row.faculty}`);
+  }
   if (m.trainingGroup !== row.training_group) {
     errors.push(`#${row.id} trainingGroup: ${m.trainingGroup} vs ${row.training_group}`);
   }
@@ -33,6 +36,9 @@ for (const row of v2) {
   }
 }
 
+if (CTECH_MAJORS_DATA.length !== 34 || new Set(CTECH_MAJORS_DATA.map(m => m.id)).size !== 34) {
+  errors.push('Expected 34 distinct CTECH major pages');
+}
 const facNums = CTECH_MAJORS_DATA.map((m) => Number(m.faculty.match(/^Khoa\s*(\d+)/)?.[1]));
 if (facNums.some((n, i) => i > 0 && n < facNums[i - 1])) errors.push('Page order is not grouped by faculty');
 

@@ -112,7 +112,7 @@ export const FlipbookIntro: React.FC<FlipbookIntroProps> = ({ vrReady, onComplet
           </div>
         </div>
 
-        <h2 className="fb-intro-title">Cẩm nang Tương tác Tuyển sinh & Đào tạo</h2>
+        <h2 className="fb-intro-title">Cẩm Nang CTECH</h2>
 
         {/* Circular SVG Progress Ring */}
         <div className="fb-intro-loader">

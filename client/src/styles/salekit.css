@@ -12369,7 +12369,7 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
-  padding: 15px 15px;
+  padding: 12px;
   border-radius: 15px;
   background: #ffffff;
   border: 1px solid #d1e7da;
@@ -12417,7 +12417,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 8px 10px 8px 18px;
+  padding: 4px 8px 4px 18px;
   border-radius: 10px;
   background: #f5fbf8;
   border: 1px solid #deede4;
@@ -12441,6 +12441,14 @@
 .mv2-org-card li strong {
   color: #063d2b;
   font-weight: 800;
+}
+
+.mv2-dept-list {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .mv2-org-photo {
@@ -13418,6 +13426,26 @@
 
 .tc2-logo-line:last-child {
   background: linear-gradient(90deg, rgba(255, 226, 122, 0.8) 0%, rgba(255, 226, 122, 0) 100%);
+}
+
+.ctech-toc .tc2-row {
+  padding-block: 3px;
+}
+
+.ctech-toc .tc2-num {
+  height: 29px;
+}
+
+.ctech-toc .tc2-logo {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+}
+
+.ctech-toc .tc2-logo img {
+  height: 92px;
+  max-height: 90%;
+  object-fit: contain;
 }
 
 .tc2-page .fb3d-page-foot {

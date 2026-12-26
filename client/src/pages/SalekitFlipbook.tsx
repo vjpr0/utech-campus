@@ -115,33 +115,44 @@ const CTECH_MAJORS = CTECH_MAJORS_DATA;
 const ON_DEMAND_SHOW_FULL_DURATION = new Set([5]);
 const TOTAL_PAGES = 16 + CTECH_MAJORS.length + 14; // 16 intro (incl. greeting) + 34 CTECH majors + 14 closing = 64 pages
 
-const TOC_ITEMS = [
-  { pageNum: '01', pageIdx: 0, label: 'Bìa & Tổng quan CTECH' },
-  { pageNum: '03', pageIdx: 2, label: 'Lời nói đầu & Tâm thư Hiệu trưởng (TS. Lê Kim Dung)' },
-  { pageNum: '06', pageIdx: 5, label: 'Lịch sử Hình thành (2008 · 2019) & Sứ mệnh – Tầm nhìn' },
-  { pageNum: '08', pageIdx: 7, label: 'Mô hình Trường Thực nghiệm Đạt chuẩn 5C' },
-  { pageNum: '09', pageIdx: 8, label: 'Lộ trình Đào tạo Toàn diện (Roadmap)' },
-  { pageNum: '10', pageIdx: 9, label: 'Cơ sở vật chất 22.000m² & Trải nghiệm VR Tour 360°' },
-  { pageNum: '12', pageIdx: 11, label: 'Mạng lưới 500+ Đối tác Trong nước & Quốc tế (2 Trang)' },
-  { pageNum: '15', pageIdx: 14, label: 'Sơ đồ 7 Khoa – 34 Chuyên Ngành' },
-  { pageNum: '17', pageIdx: 16, label: '34 Chuyên Ngành chi tiết' },
-  { pageNum: String(TOTAL_PAGES - 13), pageIdx: TOTAL_PAGES - 14, label: 'Sự kiện, Lễ hội Quốc tế & Triết lý Giáo dục' },
-  { pageNum: String(TOTAL_PAGES - 11), pageIdx: TOTAL_PAGES - 12, label: 'Môi trường Năng động · Học bổng · Kỹ năng nghề (8 Trang)' },
-];
+const CTECH_DEPARTMENTS = [
+  'Phòng Tổ chức Hành chính',
+  'Phòng Đào Tạo',
+  'Phòng Khảo thí và Đảm bảo chất lượng',
+  'Phòng Kế toán',
+  'Phòng Công tác HSSV',
+  'Phòng Tuyển sinh và Truyền thông',
+  'Phòng Quan hệ đối tác và Tổng hợp',
+].join(', ');
 
+const TOC_ITEMS = [
+  { page: 1, label: 'Bìa & Tổng quan CTECH' },
+  { page: 3, label: 'Lời nói đầu & Tâm thư Hiệu trưởng (TS. Lê Kim Dung)' },
+  { page: 6, label: 'Lịch sử hình thành (2008 · 2019)' },
+  { page: 7, label: 'Sứ mệnh, tầm nhìn & Cơ cấu tổ chức' },
+  { page: 8, label: 'Mô hình trường thực nghiệm đạt chuẩn 5C' },
+  { page: 9, label: 'Lộ trình đào tạo toàn diện' },
+  { page: 10, label: 'Cơ sở vật chất 22.000 m² & VR Tour 360°' },
+  { page: 12, label: 'Mạng lưới 500+ đối tác trong nước & quốc tế' },
+  { page: 14, label: 'Việc làm & Học bổng quốc tế' },
+  { page: 15, label: 'Sơ đồ 7 khoa & 34 chuyên ngành' },
+  { page: 17, label: 'Chi tiết 34 chuyên ngành' },
+  { page: 51, label: 'Sự kiện & Triết lý giáo dục' },
+  { page: 53, label: 'Đời sống sinh viên & Kỹ năng nghề' },
+  { page: 61, label: 'Chia sẻ của phụ huynh & sinh viên' },
+  { page: 62, label: 'Học bổng & Quyền lợi xét tuyển' },
+  { page: 63, label: 'Cam kết của CTECH' },
+  { page: 64, label: 'Nhập học & Liên hệ' },
+].map(({ page, label }) => ({ pageNum: String(page).padStart(2, '0'), pageIdx: page - 1, label }));
+
+const TOC_FACULTIES = buildFacultyPuzzleGroups(CTECH_MAJORS);
 const TOC_FACULTY_FILTERS = [
   `Tất cả (${CTECH_MAJORS.length})`,
-  'Khoa 1',
-  'Khoa 2',
-  'Khoa 3',
-  'Khoa 4',
-  'Khoa 5',
-  'Khoa 6',
-  'Khoa 7',
+  ...TOC_FACULTIES.map(g => g.key),
 ];
 
 const TOC_FACULTY_LABELS: Record<string, string> = Object.fromEntries(
-  buildFacultyPuzzleGroups(CTECH_MAJORS).map((g) => [g.key, `${g.shortName} · ${g.majors.length}`]),
+  TOC_FACULTIES.map((g) => [g.key, `${g.shortName} · ${g.majors.length}`]),
 );
 
 /** Điện thoại & máy tính bảng dọc: hiển thị 1 trang, giữ bố cục gốc rồi thu phóng cho vừa màn hình */
@@ -974,6 +985,10 @@ export const SalekitFlipbook: React.FC = () => {
     slideMode === 'single'
       ? Math.min(TOTAL_PAGES, spreadLeftIdx + 1 + (singleSide === 'right' ? 1 : 0))
       : null;
+  const isPageVisible = (idx: number) =>
+    isCompact ? idx === currentPage : isPresenting && activeSlidePageNum !== null
+      ? idx === activeSlidePageNum - 1
+      : idx === spreadLeftIdx || idx === spreadLeftIdx + 1;
   const displayPageLabel = isCompact
     ? `Trang ${String(currentPage + 1).padStart(2, '0')} / ${TOTAL_PAGES}`
     : isPresenting && slideMode === 'single' && activeSlidePageNum !== null
@@ -1037,7 +1052,7 @@ export const SalekitFlipbook: React.FC = () => {
           </Link>
           <div className="fb3d-brand-pill">
             <BookOpen size={15} />
-            <span>Cẩm nang CTECH</span>
+            <span>Cẩm Nang CTECH</span>
           </div>
         </div>
 
@@ -1095,7 +1110,7 @@ export const SalekitFlipbook: React.FC = () => {
             <div className="tq-section-title">CÁC PHẦN CỦA CẨM NANG</div>
             <div className="tq-grid">
               {TOC_ITEMS.map((item) => {
-                const isCurrent = Math.abs(currentPage - item.pageIdx) <= 1;
+                const isCurrent = isPageVisible(item.pageIdx);
                 return (
                   <button
                     key={item.pageNum}
@@ -1126,14 +1141,14 @@ export const SalekitFlipbook: React.FC = () => {
             </div>
             <div className="tq-majors">
               {CTECH_MAJORS.map((m, idx) => {
-                if (tocFacultyFilter.startsWith('Khoa ') && !m.faculty.startsWith(tocFacultyFilter)) return null;
+                if (tocFacultyFilter.startsWith('Khoa ') && !m.faculty.startsWith(tocFacultyFilter + ":")) return null;
                 const pIdx = 16 + idx;
                 const MajIcon = getMajorVisualMeta(m.id).icon;
                 return (
                   <button
                     key={m.id}
                     type="button"
-                    className={`tq-major ${currentPage === pIdx ? 'active' : ''}`}
+                    className={`tq-major ${isPageVisible(pIdx) ? 'active' : ''}`}
                     onClick={() => flipTo(pIdx)}
                   >
                     <span className="tq-major-ico"><MajIcon size={14} /></span>
@@ -1406,9 +1421,9 @@ export const SalekitFlipbook: React.FC = () => {
             </div>
 
             {/* PAGE 5: HEYZINE-STYLE TOC (BRAND GREEN + GOLD ACCENT) */}
-            <div className="fb-leaf-node fb3d-page tc2-page">
+            <div className="fb-leaf-node fb3d-page tc2-page ctech-toc">
               <div className="tc2-head">
-                <span className="tc2-kicker">CẨM NANG TUYỂN SINH CTECH</span>
+                <span className="tc2-kicker">CẨM NANG CTECH</span>
                 <h2 className="tc2-title">
                   Mục lục
                 </h2>
@@ -1416,7 +1431,7 @@ export const SalekitFlipbook: React.FC = () => {
               </div>
 
               <div className="fb3d-toc-inner tc2-list" {...stopFlipProps}>
-                {TOC_ITEMS.slice(0, 9).map((it) => (
+                {TOC_ITEMS.filter(it => it.pageIdx < 50).map((it) => (
                   <button key={it.pageNum} type="button" className="tc2-row" onClick={() => flipTo(it.pageIdx)}>
                     <span className="tc2-num">{it.pageNum}</span>
                     <span className="tc2-label">{it.label}</span>
@@ -1424,22 +1439,11 @@ export const SalekitFlipbook: React.FC = () => {
                   </button>
                 ))}
 
-                <div className="tc2-extra">
-                  <button type="button" className="tc2-chip" onClick={() => flipTo(TOTAL_PAGES - 14)}>
-                    <span className="tc2-chip-num">{TOTAL_PAGES - 13}</span>
-                    <span>Sự kiện – Lễ hội &amp; Hoạt động Sinh viên CTECH</span>
-                  </button>
-                  <button type="button" className="tc2-chip" onClick={() => flipTo(TOTAL_PAGES - 2)}>
-                    <span className="tc2-chip-num">{TOTAL_PAGES - 1}</span>
-                    <span>CTECH Cam kết và Nhập học</span>
-                  </button>
+                <div className="tc2-logo">
+                  <span className="tc2-logo-line" aria-hidden="true" />
+                  <SafeImage src="/brochure/ctech_logo_white.png" alt="Logo Cao đẳng CTECH" />
+                  <span className="tc2-logo-line" aria-hidden="true" />
                 </div>
-              </div>
-
-              <div className="tc2-logo">
-                <span className="tc2-logo-line" aria-hidden="true" />
-                <SafeImage src="/brochure/ctech_logo_white.png" alt="Logo Cao đẳng CTECH" />
-                <span className="tc2-logo-line" aria-hidden="true" />
               </div>
 
               <div className="fb3d-page-foot">
@@ -1583,7 +1587,7 @@ export const SalekitFlipbook: React.FC = () => {
                   <ul>
                     <li><strong>Ban Quản trị &amp; Ban Giám hiệu:</strong> Định hướng chiến lược &amp; điều hành trực tiếp.</li>
                     <li><strong>Hội đồng Khoa học &amp; Đào tạo:</strong> Chuẩn hóa giáo trình gắn thực tiễn doanh nghiệp.</li>
-                    <li><strong>7 Phòng / Ban Chuyên môn:</strong> Tuyển sinh, Đào tạo, Công tác Sinh viên, Hợp tác Quốc tế.</li>
+                    <li><strong>7 phòng chuyên môn:</strong><span className="mv2-dept-list" title={CTECH_DEPARTMENTS}>{CTECH_DEPARTMENTS}</span></li>
                     <li><strong>7 Khoa Đào tạo Trực thuộc:</strong> Quản lý 34 chuyên ngành thực chiến 70%.</li>
                   </ul>
                 </div>

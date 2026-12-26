@@ -240,7 +240,7 @@ export const FlipbookSchoolSelector: React.FC<FlipbookSchoolSelectorProps> = ({
 
       <div className={`fsel-header ${flight ? 'is-fading' : ''}`}>
         <span className="fsel-kicker">HỆ SINH THÁI GIÁO DỤC HẢI PHONG GROUP</span>
-        <h1>Chọn Cẩm nang Tuyển sinh Điện tử</h1>
+        <h1>Chọn cẩm nang điện tử</h1>
         <p>Chọn đơn vị đào tạo để khởi tạo không gian sách lật 3D tương tác &amp; trình chiếu trực quan.</p>
       </div>
 

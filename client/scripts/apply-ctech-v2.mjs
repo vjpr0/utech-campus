@@ -13,16 +13,15 @@ const v2 = JSON.parse(
   fs.readFileSync(path.join(dataDir, 'ctech_34_nganh_app_data_v2.json'), 'utf8'),
 );
 
-const FACULTY_V2_TO_PREFIX = {
-  'Công nghệ thông tin': 'Khoa 1: Công nghệ thông tin',
-  'Công nghệ ô tô': 'Khoa 2: Công nghệ ô tô',
-  'Điện – Điện tử và Vi mạch bán dẫn': 'Khoa 3: Điện - điện tử và vi mạch bán dẫn',
-  'Kinh tế, Du lịch và Truyền thông': 'Khoa 4: Kinh tế, du lịch và truyền thông',
-  'Chăm sóc sức khỏe': 'Khoa 5: Chăm sóc sức khỏe',
-  'Ngoại ngữ': 'Khoa 6: Ngoại ngữ',
-  'Ngôn ngữ – Văn hóa Nhật Bản và Phát triển quốc tế':
-    'Khoa 7: Ngôn ngữ - văn hóa nhật bản và phát triển quốc tế',
-};
+const faculties = [
+  'Công nghệ ô tô',
+  'Điện - Điện tử và vi mạch bán dẫn',
+  'Công nghệ thông tin',
+  'Ngoại ngữ',
+  'Ngôn ngữ - Văn hóa Nhật Bản và Phát triển quốc tế',
+  'Kinh tế, Du lịch và truyền thông',
+  'Chăm sóc sức khỏe',
+];
 
 function escapeRegExp(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -75,8 +74,9 @@ function levelFor(row, oldBlock) {
 let text = fs.readFileSync(flipbookPath, 'utf8');
 
 for (const row of v2) {
-  const faculty = FACULTY_V2_TO_PREFIX[row.faculty];
-  if (!faculty) throw new Error(`Unknown faculty: ${row.faculty}`);
+  const facultyNumber = faculties.indexOf(row.faculty) + 1;
+  const faculty = `Khoa ${facultyNumber}: ${row.faculty}`;
+  if (!facultyNumber) throw new Error(`Unknown faculty: ${row.faculty}`);
   const { start, end, block } = extractCtechBlock(text, row.id);
   let next = block;
   next = replaceField(next, 'name', row.name);

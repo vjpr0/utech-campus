@@ -156,7 +156,7 @@ export const PortalDashboard: React.FC = () => {
                 <span className="ph-card-icon"><Compass size={22} /></span>
               </span>
               <span className="ph-card-body">
-                <h3>Cẩm nang CTECH</h3>
+                <h3>Cẩm Nang CTECH</h3>
                 <p>
                   Giới thiệu hệ sinh thái giáo dục, môi trường học tập 22.000m², danh mục 7 Khoa – 34 Chuyên ngành và trải nghiệm VR Tour 360°.
                 </p>

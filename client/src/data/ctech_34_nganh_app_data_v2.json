@@ -1,7 +1,7 @@
 [
   {
     "id": 1,
-    "name": "Công nghệ thông tin (Ứng dụng phần mềm)",
+    "name": "Công nghệ thông tin (ứng dụng phần mềm)",
     "code": "6480202",
     "faculty": "Công nghệ thông tin",
     "tagline": "Lập trình đa nền tảng, làm chủ dữ liệu và số hóa doanh nghiệp.",
@@ -107,7 +107,7 @@
     "id": 5,
     "name": "Vi mạch bán dẫn",
     "code": "",
-    "faculty": "Điện – Điện tử và Vi mạch bán dẫn",
+    "faculty": "Điện - Điện tử và vi mạch bán dẫn",
     "tagline": "Thiết kế phần cứng, kiểm thử vi mạch và công nghệ sản xuất phòng sạch.",
     "skills": [
       "Mạch điện tử tiên tiến, kỹ thuật xung số và vi điều khiển",
@@ -133,7 +133,7 @@
     "id": 6,
     "name": "Công nghệ kỹ thuật cơ điện tử",
     "code": "6510304",
-    "faculty": "Điện – Điện tử và Vi mạch bán dẫn",
+    "faculty": "Điện - Điện tử và vi mạch bán dẫn",
     "tagline": "Tích hợp cơ khí chính xác, điều khiển thông minh và robot công nghiệp.",
     "skills": [
       "Gia công nguội, lắp đặt mạch điện tử và đo lường cảm biến",
@@ -159,7 +159,7 @@
     "id": 7,
     "name": "Công nghệ kỹ thuật điều khiển và tự động hóa",
     "code": "6510305",
-    "faculty": "Điện – Điện tử và Vi mạch bán dẫn",
+    "faculty": "Điện - Điện tử và vi mạch bán dẫn",
     "tagline": "Thiết kế mạch điều khiển, lập trình PLC và vận hành dây chuyền công nghiệp.",
     "skills": [
       "Đo lường điện tử, kỹ thuật xung số và vẽ kỹ thuật điện bằng CAD",
@@ -185,7 +185,7 @@
     "id": 8,
     "name": "Công nghệ kỹ thuật điện, điện tử",
     "code": "6510303",
-    "faculty": "Điện – Điện tử và Vi mạch bán dẫn",
+    "faculty": "Điện - Điện tử và vi mạch bán dẫn",
     "tagline": "Thiết kế, sửa chữa bo mạch công nghiệp và thi công mạng lưới điện.",
     "skills": [
       "Đo lường điện tử, an toàn điện và vận hành máy điện",
@@ -263,7 +263,7 @@
     "id": 11,
     "name": "Quản trị kinh doanh",
     "code": "6340404",
-    "faculty": "Kinh tế, Du lịch và Truyền thông",
+    "faculty": "Kinh tế, Du lịch và truyền thông",
     "tagline": "Tổ chức bán hàng, kiểm soát tài chính và quản trị vận hành thực chiến.",
     "skills": [
       "Kinh tế học, pháp luật kinh doanh, nguyên lý kế toán và tài chính",
@@ -289,7 +289,7 @@
     "id": 12,
     "name": "Marketing",
     "code": "6340116",
-    "faculty": "Kinh tế, Du lịch và Truyền thông",
+    "faculty": "Kinh tế, Du lịch và truyền thông",
     "tagline": "Nghiên cứu thị trường, tiếp thị số (Digital) và truyền thông thương hiệu.",
     "skills": [
       "Nghiên cứu hành vi khách hàng, quản trị kênh phân phối và sản phẩm",
@@ -315,7 +315,7 @@
     "id": 13,
     "name": "Logistics",
     "code": "6340113",
-    "faculty": "Kinh tế, Du lịch và Truyền thông",
+    "faculty": "Kinh tế, Du lịch và truyền thông",
     "tagline": "Xử lý chứng từ xuất nhập khẩu, thủ tục hải quan và điều phối kho vận.",
     "skills": [
       "Tổng quan chuỗi cung ứng, kinh tế quốc tế và thanh toán quốc tế",
@@ -341,7 +341,7 @@
     "id": 14,
     "name": "Quan hệ công chúng",
     "code": "6320108",
-    "faculty": "Kinh tế, Du lịch và Truyền thông",
+    "faculty": "Kinh tế, Du lịch và truyền thông",
     "tagline": "Xây dựng hình ảnh thương hiệu, tổ chức sự kiện và làm chủ sân khấu.",
     "skills": [
       "Văn hóa truyền thông, quản trị thương hiệu và đạo đức báo chí",
@@ -367,7 +367,7 @@
     "id": 15,
     "name": "Truyền thông đa phương tiện",
     "code": "6320106",
-    "faculty": "Kinh tế, Du lịch và Truyền thông",
+    "faculty": "Kinh tế, Du lịch và truyền thông",
     "tagline": "Sản xuất video, kỹ xảo điện ảnh và sáng tạo nội dung số bắt nhịp xu hướng.",
     "skills": [
       "Mỹ thuật cơ bản, Photoshop, minh họa Illustrator và dàn trang InDesign",
@@ -393,7 +393,7 @@
     "id": 16,
     "name": "Hướng dẫn du lịch",
     "code": "6810103",
-    "faculty": "Kinh tế, Du lịch và Truyền thông",
+    "faculty": "Kinh tế, Du lịch và truyền thông",
     "tagline": "Thuyết minh tuyến điểm, điều hành tour và tinh tế trong văn hóa dịch vụ.",
     "skills": [
       "Văn hóa Việt Nam, lịch sử văn minh thế giới và tâm lý du khách",
@@ -419,7 +419,7 @@
     "id": 17,
     "name": "Kỹ thuật chế biến món ăn",
     "code": "6810207",
-    "faculty": "Kinh tế, Du lịch và Truyền thông",
+    "faculty": "Kinh tế, Du lịch và truyền thông",
     "tagline": "Làm chủ ẩm thực Á - Âu, kỹ thuật bánh tiệc và tư duy quản trị bếp sao.",
     "skills": [
       "Văn hóa ẩm thực, sinh lý dinh dưỡng và an toàn vệ sinh thực phẩm",
@@ -653,7 +653,7 @@
     "id": 26,
     "name": "Tiếng Nhật",
     "code": "6220212",
-    "faculty": "Ngôn ngữ – Văn hóa Nhật Bản và Phát triển quốc tế",
+    "faculty": "Ngôn ngữ - Văn hóa Nhật Bản và Phát triển quốc tế",
     "tagline": "Chuẩn quốc tế JLPT N3, văn hóa Omotenashi và cơ hội thực tập hưởng lương tại Nhật.",
     "skills": [
       "4 cấp độ ngữ pháp, đọc hiểu, nghe nói và viết văn bản tiếng Nhật",
@@ -677,9 +677,9 @@
   },
   {
     "id": 27,
-    "name": "Nông nghiệp công nghệ cao",
+    "name": "Nông nghiệp Công nghệ cao",
     "code": "6620131",
-    "faculty": "Kinh tế, Du lịch và Truyền thông",
+    "faculty": "Kinh tế, Du lịch và truyền thông",
     "tagline": "Nhân giống nuôi cấy mô, tự động hóa nhà màng và canh tác chuẩn VietGAP.",
     "skills": [
       "Sinh lý cây trồng, dinh dưỡng giá thể và quản lý dịch hại sinh học",
@@ -808,7 +808,7 @@
     "id": 32,
     "name": "Điện dân dụng",
     "code": "",
-    "faculty": "Điện – Điện tử và Vi mạch bán dẫn",
+    "faculty": "Điện - Điện tử và vi mạch bán dẫn",
     "tagline": "Khóa nghề cấp tốc 3 tháng: Lắp đặt mạng điện sinh hoạt và sửa chữa thiết bị gia dụng.",
     "skills": [
       "Quy tắc an toàn điện và sử dụng dụng cụ đo kiểm điện áp, dòng điện",
@@ -831,7 +831,7 @@
   },
   {
     "id": 33,
-    "name": "Chăm sóc sức khỏe người cao tuổi",
+    "name": "Nhân viên chăm sóc người cao tuổi",
     "code": "",
     "faculty": "Chăm sóc sức khỏe",
     "tagline": "Kỹ thuật hỗ trợ sinh hoạt, dinh dưỡng bệnh lý và xoa bóp bấm huyệt phục hồi.",
@@ -858,7 +858,7 @@
     "id": 34,
     "name": "Công nghệ kỹ thuật điều khiển tự động",
     "code": "5510305",
-    "faculty": "Điện – Điện tử và Vi mạch bán dẫn",
+    "faculty": "Điện - Điện tử và vi mạch bán dẫn",
     "tagline": "Đấu nối tủ điện công nghiệp, bảo dưỡng thiết bị điện và lập trình PLC căn bản.",
     "skills": [
       "An toàn điện, kỹ thuật đo lường cảm biến và linh kiện điện tử",
